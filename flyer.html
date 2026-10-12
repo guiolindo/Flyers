@@ -3,60 +3,83 @@
 <head>
 <meta charset="utf-8">
 <title>Do Processo ao Propósito</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@1,700;1,900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#120a2e;--bg2:#2a1260;--fg:#fff;--gold:#f5b81c;--soft:#cfc6ee;--w:1080px;--h:1350px;--m:76px}
+:root{--bg:#0c0720;--bg2:#1d0f45;--fg:#fff;--gold:#ffc83d;--gold2:#ff8a1f;--soft:#cdc3ef;--w:1080px;--h:1350px;--m:72px}
 *{box-sizing:border-box;margin:0}
-html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
 .flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;
- background:radial-gradient(900px 700px at 50% 38%,#4a2398 0%,var(--bg2) 38%,var(--bg) 78%)}
-.rays{position:absolute;inset:0;opacity:.18;
- background:repeating-conic-gradient(from 0deg at 50% 40%,#fff 0 3deg,transparent 3deg 12deg);
- -webkit-mask:radial-gradient(circle at 50% 40%,#000 0,transparent 70%);mask:radial-gradient(circle at 50% 40%,#000 0,transparent 70%)}
-.logo{position:absolute;top:56px;left:0;right:0;text-align:center}
-.logo img{height:74px}
-.date{position:absolute;top:168px;right:var(--m);z-index:5;background:var(--gold);color:#1a0d40;
- padding:14px 26px 12px;transform:rotate(-3deg);text-align:center;line-height:1;box-shadow:0 8px 0 rgba(0,0,0,.25)}
-.date b{display:block;font-family:Anton;font-weight:400;font-size:64px;letter-spacing:.5px;text-transform:uppercase}
-.date span{display:block;font-weight:800;font-size:34px;margin-top:6px}
-.arch{position:absolute;left:210px;top:170px;width:660px;height:650px;border-radius:330px 330px 0 0;overflow:hidden;
- border:6px solid var(--gold);border-bottom:0;background:linear-gradient(180deg,#f6b04a 0%,#f0a0b8 40%,#c58be8 75%,#8a52d6 100%);box-shadow:0 0 90px rgba(245,184,28,.28)}
-.arch img{position:absolute;width:720px;left:-40px;top:10px;mix-blend-mode:multiply;filter:brightness(1.35) saturate(1.1) contrast(1.02)}
-.arch::after{content:"";position:absolute;inset:0;
- background:linear-gradient(180deg,rgba(18,10,46,0) 0%,rgba(18,10,46,0) 70%,rgba(18,10,46,.6) 90%,var(--bg) 100%)}
-.tag{position:absolute;left:var(--m);top:560px;z-index:5;background:#fff;color:#1a0d40;padding:10px 20px;transform:rotate(-2deg);
- box-shadow:0 6px 0 rgba(0,0,0,.25);line-height:1.1}
-.tag small{display:block;font-weight:800;font-size:22px;letter-spacing:3px;color:#7a3fd1}
-.tag strong{font-family:Anton;font-weight:400;font-size:46px;text-transform:uppercase}
-.title{position:absolute;left:0;right:0;top:775px;text-align:center;z-index:4;font-family:Anton;text-transform:uppercase;line-height:.9}
-.title .l1{font-size:128px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35)}
-.title .l2{font-size:148px;color:var(--gold);text-shadow:0 7px 0 rgba(0,0,0,.35)}
-.verse{position:absolute;top:1046px;left:0;right:0;text-align:center;z-index:4;font-weight:800;font-size:30px;letter-spacing:5px;color:var(--soft);text-transform:uppercase}
-.foot{position:absolute;left:var(--m);right:var(--m);bottom:48px;display:flex;align-items:center;gap:36px;
- border-top:3px solid rgba(245,184,28,.6);padding-top:28px}
-.chip{background:#fff;border-radius:18px;padding:6px 14px;flex:none}
-.chip img{height:112px;display:block}
-.info{line-height:1.2}
-.info .s{font-weight:800;font-size:28px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
-.info .a{font-weight:800;font-size:44px;margin:4px 0 2px}
-.info .c{font-weight:700;font-size:32px}
-.info .p{font-weight:500;font-size:28px;color:var(--soft);margin-top:6px}
+ background:radial-gradient(700px 620px at 50% 40%,#3b1d86 0%,var(--bg2) 45%,var(--bg) 85%)}
+/* palavra gigante de fundo */
+.ghost{position:absolute;top:150px;left:-40px;right:-40px;text-align:center;font-family:Anton;font-size:300px;line-height:.85;
+ color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.09);letter-spacing:4px;white-space:nowrap}
+.ghost span{display:block}
+/* luz de palco */
+.beam{position:absolute;top:-200px;width:340px;height:1300px;background:linear-gradient(180deg,rgba(255,214,120,.22),rgba(255,214,120,0) 75%);filter:blur(18px)}
+.beam.l{left:120px;transform:rotate(18deg)} .beam.r{right:120px;transform:rotate(-18deg)}
+.glow{position:absolute;left:50%;top:470px;width:760px;height:760px;margin-left:-380px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,170,60,.55) 0%,rgba(255,120,30,.18) 40%,transparent 68%)}
+/* arco dourado atrás da pessoa */
+.ring{position:absolute;left:50%;top:300px;width:700px;height:700px;margin-left:-350px;border-radius:50%;
+ border:14px solid transparent;border-top-color:var(--gold);border-left-color:var(--gold2);transform:rotate(-20deg);
+ filter:drop-shadow(0 0 22px rgba(255,170,40,.7))}
+.noise{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay}
+.person{position:absolute;left:205px;top:250px;height:880px;
+ -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);-webkit-mask-composite:source-in;
+ mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);mask-composite:intersect;
+ filter:drop-shadow(0 0 30px rgba(0,0,0,.45)) contrast(1.04) saturate(1.06)}
+.fade{position:absolute;left:0;right:0;top:820px;height:530px;background:linear-gradient(180deg,rgba(12,7,32,0),rgba(12,7,32,.85) 35%,var(--bg) 60%)}
+.logo{position:absolute;top:50px;left:0;right:0;text-align:center}
+.logo img{height:64px;display:block;margin:0 auto}
+.logo small{display:block;margin-top:6px;font-weight:600;font-size:22px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
+.label{position:absolute;top:330px;line-height:1.15}
+.label small{display:block;font-weight:700;font-size:26px;color:var(--gold)}
+.label b{display:block;font-weight:700;font-size:36px}
+.label.l{left:var(--m)}
+.label.r{right:var(--m);text-align:right}
+.title{position:absolute;left:0;right:0;top:780px;text-align:center}
+.title .a{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:84px;line-height:1;
+ text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.title .b{font-family:Anton;font-size:200px;line-height:1.08;padding-top:6px;margin-top:-14px;text-transform:uppercase;letter-spacing:1px;
+ background:linear-gradient(180deg,#fff2b8 0%,var(--gold) 38%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 0 rgba(0,0,0,.4)) drop-shadow(0 0 28px rgba(255,150,40,.45))}
+.verse{margin-top:4px;font-weight:600;font-size:26px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
+.pill{position:absolute;left:50%;top:1146px;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;
+ border-radius:60px;overflow:hidden;box-shadow:0 0 34px rgba(255,150,40,.45)}
+.pill span{padding:12px 30px;font-weight:800;font-size:38px;line-height:1.1}
+.pill .d{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a0b3a}
+.pill .t{background:#fff;color:#1a0b3a}
+.foot{position:absolute;left:var(--m);right:var(--m);bottom:34px;display:flex;align-items:center;justify-content:center;gap:26px}
+.chip{background:#fff;border-radius:16px;padding:4px 10px;flex:none}
+.chip img{height:84px;display:block}
+.info{line-height:1.25}
+.info .s{font-weight:700;font-size:24px;color:var(--gold)}
+.info .a{font-weight:600;font-size:26px}
+.info .p{font-weight:500;font-size:20px;color:var(--soft)}
 </style>
 </head>
 <body><main class="flyer">
- <div class="rays"></div>
- <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"></div>
- <div class="arch"><img src="assets/preletora.jpg" alt=""></div>
- <div class="date"><b>Sáb · 17 Out</b><span>18H</span></div>
- <div class="tag"><small>PRELETORA</small><strong>Ketley Sara</strong></div>
- <h1 class="title"><div class="l1">Do processo</div><div class="l2">ao propósito</div></h1>
- <div class="verse">Gênesis 37 · 23,24</div>
+ <div class="ghost"><span>PROPÓSITO</span><span>PROCESSO</span></div>
+ <div class="beam l"></div><div class="beam r"></div>
+ <div class="glow"></div>
+ <div class="ring"></div>
+ <svg class="noise" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+ <img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara">
+ <div class="fade"></div>
+ <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"><small>Nova Contagem</small></div>
+ <div class="label l"><small>Preletora:</small><b>Ketley Sara</b></div>
+ <div class="label r"><small>Culto</small><b>Expansão</b></div>
+ <div class="title">
+  <div class="a">Do processo ao</div>
+  <div class="b">Propósito</div>
+  <div class="verse">Gênesis 37 · 23,24</div>
+ </div>
+ <div class="pill"><span class="d">SÁB · 17 de Outubro</span><span class="t">18h</span></div>
  <div class="foot">
   <div class="chip"><img src="assets/logo-igreja.png" alt="Igreja Pentecostal Deus é Amor"></div>
   <div class="info">
    <div class="s">Setorial Nova Contagem</div>
-   <div class="a">R. VL-6, 1000</div>
-   <div class="c">Nova Contagem, Contagem - MG</div>
+   <div class="a">R. VL-6, 1000 · Nova Contagem, Contagem - MG</div>
    <div class="p">Pastor responsável: [NOME DO PASTOR]</div>
   </div>
  </div>
