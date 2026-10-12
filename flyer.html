@@ -9,63 +9,101 @@
 *{box-sizing:border-box;margin:0}
 html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
 .flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;
- background:radial-gradient(700px 620px at 50% 40%,#3b1d86 0%,var(--bg2) 45%,var(--bg) 85%)}
-/* palavra gigante de fundo */
+ background:radial-gradient(760px 640px at 50% 42%,#45209a 0%,var(--bg2) 45%,var(--bg) 88%)}
+.abs{position:absolute}
+/* fumaça */
+.smoke{position:absolute;inset:0;opacity:.55;mix-blend-mode:screen}
+/* silhuetas fantasma da preletora (como nas suas peças) */
+.ghostp{position:absolute;height:1000px;top:150px;opacity:.22;filter:grayscale(1) brightness(1.1) blur(1.5px);mix-blend-mode:screen;
+ -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 45%,transparent 85%)}
+.ghostp.r{right:-420px;transform:scaleX(-1)}
+.ghostp.l{left:-470px}
+/* palavra gigante */
 .ghost{position:absolute;top:150px;left:-40px;right:-40px;text-align:center;font-family:Anton;font-size:300px;line-height:.85;
- color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.09);letter-spacing:4px;white-space:nowrap}
+ color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.10);letter-spacing:4px;white-space:nowrap}
 .ghost span{display:block}
-/* luz de palco */
-.beam{position:absolute;top:-200px;width:340px;height:1300px;background:linear-gradient(180deg,rgba(255,214,120,.22),rgba(255,214,120,0) 75%);filter:blur(18px)}
-.beam.l{left:120px;transform:rotate(18deg)} .beam.r{right:120px;transform:rotate(-18deg)}
-.glow{position:absolute;left:50%;top:470px;width:760px;height:760px;margin-left:-380px;border-radius:50%;
- background:radial-gradient(circle,rgba(255,170,60,.55) 0%,rgba(255,120,30,.18) 40%,transparent 68%)}
-/* arco dourado atrás da pessoa */
-.ring{position:absolute;left:50%;top:300px;width:700px;height:700px;margin-left:-350px;border-radius:50%;
- border:14px solid transparent;border-top-color:var(--gold);border-left-color:var(--gold2);transform:rotate(-20deg);
- filter:drop-shadow(0 0 22px rgba(255,170,40,.7))}
-.noise{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay}
+/* luzes de palco */
+.beam{position:absolute;top:-220px;width:300px;height:1400px;background:linear-gradient(180deg,rgba(255,214,120,.28),rgba(255,214,120,0) 70%);filter:blur(16px);mix-blend-mode:screen}
+.beam.l{left:60px;transform:rotate(24deg)} .beam.r{right:60px;transform:rotate(-24deg)}
+.beam.c{left:390px;width:300px;transform:none;opacity:.7}
+.glow{position:absolute;left:50%;top:430px;width:820px;height:820px;margin-left:-410px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,170,60,.6) 0%,rgba(255,120,30,.2) 40%,transparent 68%)}
+/* faixa dourada curva (swoosh) */
+.swoosh{position:absolute;left:-60px;top:470px;width:1200px;height:520px}
+.halftone{position:absolute;width:420px;height:420px;opacity:.35;
+ background:radial-gradient(circle,var(--gold) 2.2px,transparent 2.6px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(circle at var(--o),#000 0,transparent 70%);mask-image:radial-gradient(circle at var(--o),#000 0,transparent 70%)}
+.halftone.tl{left:-40px;top:220px;--o:0% 30%} .halftone.br{right:-40px;top:560px;--o:100% 60%}
+.bokeh{position:absolute;inset:0;filter:blur(.6px)}
 .person{position:absolute;left:205px;top:250px;height:880px;
  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);-webkit-mask-composite:source-in;
  mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);mask-composite:intersect;
- filter:drop-shadow(0 0 30px rgba(0,0,0,.45)) contrast(1.04) saturate(1.06)}
-.fade{position:absolute;left:0;right:0;top:820px;height:530px;background:linear-gradient(180deg,rgba(12,7,32,0),rgba(12,7,32,.85) 35%,var(--bg) 60%)}
+ filter:contrast(1.04) saturate(1.06)}
+.pwrap{position:absolute;inset:0;filter:drop-shadow(0 0 2px rgba(255,220,150,.9)) drop-shadow(0 0 26px rgba(255,160,50,.55))}
+.rim{position:absolute;left:205px;top:250px;height:880px;filter:brightness(0) invert(.85) sepia(1) saturate(6) hue-rotate(-5deg) blur(14px);opacity:.55;
+ -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 80%);mask-image:linear-gradient(180deg,#000 50%,transparent 80%)}
+.fade{position:absolute;left:0;right:0;top:830px;height:520px;background:linear-gradient(180deg,rgba(12,7,32,0),rgba(12,7,32,.8) 30%,rgba(12,7,32,.92) 55%,var(--bg) 100%)}
+.crowd{position:absolute;left:0;bottom:250px;fill:#05020f;opacity:.9}
+.stagelight{position:absolute;left:0;right:0;bottom:330px;height:160px;
+ background:radial-gradient(60% 100% at 50% 100%,rgba(255,160,50,.45),transparent 70%)}
+.flare{position:absolute;left:0;right:0;top:1006px;height:4px;
+ background:linear-gradient(90deg,transparent,rgba(255,220,140,.9) 30%,#fff 50%,rgba(255,220,140,.9) 70%,transparent);filter:blur(1px);
+ box-shadow:0 0 24px 6px rgba(255,170,60,.55)}
+.noise{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay}
+.vign{position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(5,2,15,.85)}
 .logo{position:absolute;top:50px;left:0;right:0;text-align:center}
 .logo img{height:64px;display:block;margin:0 auto}
 .logo small{display:block;margin-top:6px;font-weight:600;font-size:22px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
-.label{position:absolute;top:330px;line-height:1.15}
+.label{position:absolute;top:330px;line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .label small{display:block;font-weight:700;font-size:26px;color:var(--gold)}
 .label b{display:block;font-weight:700;font-size:36px}
 .label.l{left:var(--m)}
 .label.r{right:var(--m);text-align:right}
 .title{position:absolute;left:0;right:0;top:780px;text-align:center}
-.title .a{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:84px;line-height:1;
- text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.title .a{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:84px;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 .title .b{font-family:Anton;font-size:200px;line-height:1.08;padding-top:6px;margin-top:-14px;text-transform:uppercase;letter-spacing:1px;
  background:linear-gradient(180deg,#fff2b8 0%,var(--gold) 38%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 6px 0 rgba(0,0,0,.4)) drop-shadow(0 0 28px rgba(255,150,40,.45))}
+ filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 28px rgba(255,150,40,.5))}
 .verse{margin-top:4px;font-weight:600;font-size:26px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
-.pill{position:absolute;left:50%;top:1146px;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;
- border-radius:60px;overflow:hidden;box-shadow:0 0 34px rgba(255,150,40,.45)}
+.pill{position:absolute;left:50%;top:1140px;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;
+ border-radius:60px;overflow:hidden;box-shadow:0 0 34px rgba(255,150,40,.5)}
 .pill span{padding:12px 30px;font-weight:800;font-size:38px;line-height:1.1}
 .pill .d{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a0b3a}
 .pill .t{background:#fff;color:#1a0b3a}
-.foot{position:absolute;left:var(--m);right:var(--m);bottom:34px;display:flex;align-items:center;justify-content:center;gap:26px}
-.chip{background:#fff;border-radius:16px;padding:4px 10px;flex:none}
-.chip img{height:84px;display:block}
+.foot{position:absolute;left:var(--m);right:var(--m);bottom:30px;display:flex;align-items:center;justify-content:center;gap:24px}
+.foot img{height:104px;display:block;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .info{line-height:1.25}
 .info .s{font-weight:700;font-size:24px;color:var(--gold)}
 .info .a{font-weight:600;font-size:26px}
-.info .p{font-weight:500;font-size:20px;color:var(--soft)}
+.info .p{font-weight:600;font-size:20px;color:var(--soft);text-transform:uppercase;letter-spacing:1px}
 </style>
 </head>
 <body><main class="flyer">
+ <svg class="smoke" width="1080" height="1350"><defs>
+  <filter id="sm" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="5" seed="4"/>
+   <feColorMatrix values="0 0 0 0 .62  0 0 0 0 .45  0 0 0 0 1  0 0 0 1.6 -.75"/></filter>
+  <linearGradient id="smg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/></linearGradient>
+  <mask id="smm"><rect width="1080" height="1350" fill="url(#smg)"/></mask></defs>
+  <rect width="1080" height="1350" filter="url(#sm)" mask="url(#smm)"/></svg>
  <div class="ghost"><span>PROPÓSITO</span><span>PROCESSO</span></div>
+ <img class="ghostp l" src="assets/preletora-recorte.png" alt="">
+ <img class="ghostp r" src="assets/preletora-recorte.png" alt="">
  <div class="beam l"></div><div class="beam r"></div>
+ <div class="halftone tl"></div><div class="halftone br"></div>
  <div class="glow"></div>
- <div class="ring"></div>
- <svg class="noise" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
- <img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara">
+ <svg class="swoosh" viewBox="0 0 1200 520"><defs>
+  <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f" stop-opacity="0"/><stop offset=".25" stop-color="#ff8a1f"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient>
+  <filter id="swg"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path d="M0 470 C 300 120, 900 60, 1200 300 L 1200 340 C 900 120, 330 190, 0 520 Z" fill="url(#sw)" filter="url(#swg)" opacity=".95"/>
+  <path d="M0 400 C 320 60, 880 10, 1200 240" fill="none" stroke="#ffe39a" stroke-width="3" opacity=".7"/></svg>
+ <svg class="bokeh" width="1080" height="1350"><circle cx="136" cy="1091" r="1.5" fill="#c9a0ff" opacity="0.40"/><circle cx="430" cy="565" r="16" fill="#ffd36b" opacity="0.14"/><circle cx="206" cy="1233" r="16" fill="#ffffff" opacity="0.08"/><circle cx="649" cy="236" r="2.5" fill="#ffffff" opacity="0.45"/><circle cx="663" cy="199" r="3" fill="#ffb347" opacity="0.49"/><circle cx="685" cy="1200" r="6" fill="#ffd36b" opacity="0.12"/><circle cx="917" cy="1242" r="16" fill="#ffffff" opacity="0.12"/><circle cx="93" cy="235" r="6" fill="#c9a0ff" opacity="0.15"/><circle cx="895" cy="302" r="1.5" fill="#ffffff" opacity="0.26"/><circle cx="158" cy="734" r="1.5" fill="#ffffff" opacity="0.57"/><circle cx="1057" cy="1096" r="4" fill="#ffb347" opacity="0.44"/><circle cx="384" cy="372" r="6" fill="#ffb347" opacity="0.14"/><circle cx="871" cy="1045" r="3" fill="#c9a0ff" opacity="0.26"/><circle cx="384" cy="153" r="1.5" fill="#c9a0ff" opacity="0.58"/><circle cx="280" cy="903" r="6" fill="#ffffff" opacity="0.11"/><circle cx="1031" cy="532" r="3" fill="#c9a0ff" opacity="0.21"/><circle cx="212" cy="351" r="1.5" fill="#ffffff" opacity="0.41"/><circle cx="864" cy="216" r="2" fill="#ffb347" opacity="0.65"/><circle cx="516" cy="322" r="6" fill="#c9a0ff" opacity="0.07"/><circle cx="500" cy="960" r="2" fill="#ffb347" opacity="0.55"/><circle cx="1073" cy="151" r="16" fill="#ffb347" opacity="0.16"/><circle cx="660" cy="793" r="16" fill="#ffffff" opacity="0.14"/><circle cx="168" cy="740" r="1.5" fill="#ffd36b" opacity="0.16"/><circle cx="569" cy="1175" r="10" fill="#ffb347" opacity="0.18"/><circle cx="892" cy="358" r="4" fill="#ffb347" opacity="0.27"/><circle cx="825" cy="488" r="10" fill="#ffd36b" opacity="0.16"/><circle cx="983" cy="520" r="16" fill="#c9a0ff" opacity="0.14"/><circle cx="893" cy="1112" r="2.5" fill="#ffd36b" opacity="0.44"/><circle cx="943" cy="997" r="1.5" fill="#ffb347" opacity="0.58"/><circle cx="186" cy="655" r="2" fill="#ffffff" opacity="0.46"/><circle cx="737" cy="720" r="16" fill="#ffd36b" opacity="0.15"/><circle cx="954" cy="184" r="3" fill="#ffd36b" opacity="0.30"/><circle cx="548" cy="755" r="2" fill="#ffb347" opacity="0.39"/><circle cx="748" cy="631" r="16" fill="#ffb347" opacity="0.12"/><circle cx="755" cy="1110" r="4" fill="#ffb347" opacity="0.66"/><circle cx="907" cy="275" r="2" fill="#ffffff" opacity="0.37"/><circle cx="78" cy="392" r="2" fill="#ffffff" opacity="0.27"/><circle cx="847" cy="1134" r="2.5" fill="#ffffff" opacity="0.67"/><circle cx="154" cy="1118" r="16" fill="#ffd36b" opacity="0.09"/><circle cx="430" cy="671" r="3" fill="#c9a0ff" opacity="0.24"/><circle cx="1074" cy="576" r="10" fill="#ffffff" opacity="0.08"/><circle cx="100" cy="534" r="6" fill="#c9a0ff" opacity="0.13"/><circle cx="759" cy="554" r="4" fill="#ffd36b" opacity="0.43"/><circle cx="122" cy="1158" r="3" fill="#ffd36b" opacity="0.68"/><circle cx="91" cy="427" r="2.5" fill="#ffb347" opacity="0.30"/><circle cx="885" cy="1080" r="4" fill="#c9a0ff" opacity="0.37"/><circle cx="756" cy="221" r="1.5" fill="#ffb347" opacity="0.59"/><circle cx="459" cy="202" r="1.5" fill="#ffffff" opacity="0.50"/><circle cx="90" cy="1088" r="2" fill="#ffd36b" opacity="0.30"/><circle cx="490" cy="503" r="10" fill="#ffffff" opacity="0.17"/><circle cx="671" cy="169" r="3" fill="#ffb347" opacity="0.67"/><circle cx="283" cy="325" r="4" fill="#ffb347" opacity="0.50"/><circle cx="313" cy="685" r="2.5" fill="#ffd36b" opacity="0.30"/><circle cx="1074" cy="162" r="1.5" fill="#ffb347" opacity="0.55"/><circle cx="555" cy="398" r="16" fill="#c9a0ff" opacity="0.07"/><circle cx="709" cy="737" r="10" fill="#ffffff" opacity="0.18"/><circle cx="743" cy="1230" r="6" fill="#ffb347" opacity="0.08"/><circle cx="437" cy="513" r="1.5" fill="#ffd36b" opacity="0.61"/><circle cx="76" cy="957" r="4" fill="#ffd36b" opacity="0.39"/><circle cx="91" cy="1071" r="4" fill="#ffffff" opacity="0.48"/><circle cx="49" cy="329" r="4" fill="#ffffff" opacity="0.40"/><circle cx="393" cy="492" r="6" fill="#ffffff" opacity="0.09"/><circle cx="235" cy="327" r="6" fill="#c9a0ff" opacity="0.11"/><circle cx="301" cy="861" r="3" fill="#ffd36b" opacity="0.43"/><circle cx="98" cy="1043" r="2.5" fill="#ffd36b" opacity="0.37"/><circle cx="425" cy="459" r="3" fill="#ffb347" opacity="0.20"/><circle cx="710" cy="929" r="10" fill="#c9a0ff" opacity="0.15"/><circle cx="161" cy="938" r="2.5" fill="#c9a0ff" opacity="0.17"/><circle cx="793" cy="1038" r="2.5" fill="#ffd36b" opacity="0.65"/><circle cx="893" cy="780" r="3" fill="#ffd36b" opacity="0.20"/></svg>
+  <div class="pwrap"><img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara"></div>
  <div class="fade"></div>
+ <div class="stagelight"></div>
+ 
+ <div class="flare"></div>
+ <svg class="noise" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+ <div class="vign"></div>
  <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"><small>Nova Contagem</small></div>
  <div class="label l"><small>Preletora:</small><b>Ketley Sara</b></div>
  <div class="label r"><small>Culto</small><b>Expansão</b></div>
@@ -76,11 +114,11 @@ html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);fo
  </div>
  <div class="pill"><span class="d">SÁB · 17 de Outubro</span><span class="t">18h</span></div>
  <div class="foot">
-  <div class="chip"><img src="assets/logo-igreja.png" alt="Igreja Pentecostal Deus é Amor"></div>
+  <img src="assets/logo-igreja-recorte.png" alt="Igreja Pentecostal Deus é Amor">
   <div class="info">
    <div class="s">Setorial Nova Contagem</div>
    <div class="a">R. VL-6, 1000 · Nova Contagem, Contagem - MG</div>
-   <div class="p">Pastor responsável: [NOME DO PASTOR]</div>
+   <div class="p">Pastor responsável: Pb. José Marcos</div>
   </div>
  </div>
 </main></body></html>
