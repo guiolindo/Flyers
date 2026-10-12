@@ -7,6 +7,6 @@ const { chromium } = require('playwright');
   await p.evaluate(() => document.fonts.ready);
   console.log(await p.evaluate(() => document.fonts.check("100px Anton")));
   await p.screenshot({ path: `${name}.png` });
-  await p.pdf({ path: `${name}.pdf`, width: '1080px', height: '1350px', printBackground: true });
+  if(process.env.PDF) await p.pdf({ path: `${name}.pdf`, width: '1080px', height: '1350px', printBackground: true });
   await b.close();
 })();

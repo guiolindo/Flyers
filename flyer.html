@@ -3,118 +3,68 @@
 <head>
 <meta charset="utf-8">
 <title>Do Processo ao Propósito</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@1,700;1,900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Yellowtail&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c0720;--bg2:#1d0f45;--fg:#fff;--gold:#ffc83d;--gold2:#ff8a1f;--soft:#cdc3ef;--w:1080px;--h:1350px;--m:72px}
+:root{--paper:#efe5d3;--ink:#2a1a12;--terra:#c2502a;--deep:#6e2614;--sand:#e3d3b8;--w:1080px;--h:1350px;--m:70px}
 *{box-sizing:border-box;margin:0}
-html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
-.flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;
- background:radial-gradient(760px 640px at 50% 42%,#45209a 0%,var(--bg2) 45%,var(--bg) 88%)}
-.abs{position:absolute}
-/* fumaça */
-.smoke{position:absolute;inset:0;opacity:.55;mix-blend-mode:screen}
-/* silhuetas fantasma da preletora (como nas suas peças) */
-.ghostp{position:absolute;height:1000px;top:150px;opacity:.22;filter:grayscale(1) brightness(1.1) blur(1.5px);mix-blend-mode:screen;
- -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 45%,transparent 85%)}
-.ghostp.r{right:-420px;transform:scaleX(-1)}
-.ghostp.l{left:-470px}
-/* palavra gigante */
-.ghost{position:absolute;top:150px;left:-40px;right:-40px;text-align:center;font-family:Anton;font-size:300px;line-height:.85;
- color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.10);letter-spacing:4px;white-space:nowrap}
-.ghost span{display:block}
-/* luzes de palco */
-.beam{position:absolute;top:-220px;width:300px;height:1400px;background:linear-gradient(180deg,rgba(255,214,120,.28),rgba(255,214,120,0) 70%);filter:blur(16px);mix-blend-mode:screen}
-.beam.l{left:60px;transform:rotate(24deg)} .beam.r{right:60px;transform:rotate(-24deg)}
-.beam.c{left:390px;width:300px;transform:none;opacity:.7}
-.glow{position:absolute;left:50%;top:430px;width:820px;height:820px;margin-left:-410px;border-radius:50%;
- background:radial-gradient(circle,rgba(255,170,60,.6) 0%,rgba(255,120,30,.2) 40%,transparent 68%)}
-/* faixa dourada curva (swoosh) */
-.swoosh{position:absolute;left:-60px;top:470px;width:1200px;height:520px}
-.halftone{position:absolute;width:420px;height:420px;opacity:.35;
- background:radial-gradient(circle,var(--gold) 2.2px,transparent 2.6px) 0 0/18px 18px;
- -webkit-mask-image:radial-gradient(circle at var(--o),#000 0,transparent 70%);mask-image:radial-gradient(circle at var(--o),#000 0,transparent 70%)}
-.halftone.tl{left:-40px;top:220px;--o:0% 30%} .halftone.br{right:-40px;top:560px;--o:100% 60%}
-.bokeh{position:absolute;inset:0;filter:blur(.6px)}
-.person{position:absolute;left:205px;top:250px;height:880px;
- -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);-webkit-mask-composite:source-in;
- mask-image:linear-gradient(180deg,#000 62%,transparent 90%),linear-gradient(90deg,transparent 0%,#000 14%);mask-composite:intersect;
- filter:contrast(1.04) saturate(1.06)}
-.pwrap{position:absolute;inset:0;filter:drop-shadow(0 0 2px rgba(255,220,150,.9)) drop-shadow(0 0 26px rgba(255,160,50,.55))}
-.rim{position:absolute;left:205px;top:250px;height:880px;filter:brightness(0) invert(.85) sepia(1) saturate(6) hue-rotate(-5deg) blur(14px);opacity:.55;
- -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 80%);mask-image:linear-gradient(180deg,#000 50%,transparent 80%)}
-.fade{position:absolute;left:0;right:0;top:830px;height:520px;background:linear-gradient(180deg,rgba(12,7,32,0),rgba(12,7,32,.8) 30%,rgba(12,7,32,.92) 55%,var(--bg) 100%)}
-.crowd{position:absolute;left:0;bottom:250px;fill:#05020f;opacity:.9}
-.stagelight{position:absolute;left:0;right:0;bottom:330px;height:160px;
- background:radial-gradient(60% 100% at 50% 100%,rgba(255,160,50,.45),transparent 70%)}
-.flare{position:absolute;left:0;right:0;top:1006px;height:4px;
- background:linear-gradient(90deg,transparent,rgba(255,220,140,.9) 30%,#fff 50%,rgba(255,220,140,.9) 70%,transparent);filter:blur(1px);
- box-shadow:0 0 24px 6px rgba(255,170,60,.55)}
-.noise{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay}
-.vign{position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(5,2,15,.85)}
-.logo{position:absolute;top:50px;left:0;right:0;text-align:center}
-.logo img{height:64px;display:block;margin:0 auto}
-.logo small{display:block;margin-top:6px;font-weight:600;font-size:22px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
-.label{position:absolute;top:330px;line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.label small{display:block;font-weight:700;font-size:26px;color:var(--gold)}
-.label b{display:block;font-weight:700;font-size:36px}
-.label.l{left:var(--m)}
-.label.r{right:var(--m);text-align:right}
-.title{position:absolute;left:0;right:0;top:780px;text-align:center}
-.title .a{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:84px;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
-.title .b{font-family:Anton;font-size:200px;line-height:1.08;padding-top:6px;margin-top:-14px;text-transform:uppercase;letter-spacing:1px;
- background:linear-gradient(180deg,#fff2b8 0%,var(--gold) 38%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 28px rgba(255,150,40,.5))}
-.verse{margin-top:4px;font-weight:600;font-size:26px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
-.pill{position:absolute;left:50%;top:1140px;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;
- border-radius:60px;overflow:hidden;box-shadow:0 0 34px rgba(255,150,40,.5)}
-.pill span{padding:12px 30px;font-weight:800;font-size:38px;line-height:1.1}
-.pill .d{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a0b3a}
-.pill .t{background:#fff;color:#1a0b3a}
-.foot{position:absolute;left:var(--m);right:var(--m);bottom:30px;display:flex;align-items:center;justify-content:center;gap:24px}
-.foot img{height:104px;display:block;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
-.info{line-height:1.25}
-.info .s{font-weight:700;font-size:24px;color:var(--gold)}
-.info .a{font-weight:600;font-size:26px}
-.info .p{font-weight:600;font-size:20px;color:var(--soft);text-transform:uppercase;letter-spacing:1px}
+html,body{width:var(--w);height:var(--h);background:var(--paper);color:var(--ink);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
+.flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--paper)}
+.grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.35}
+.ghost{position:absolute;left:-30px;top:470px;font-family:'DM Serif Display',serif;font-size:300px;line-height:1;color:var(--sand);white-space:nowrap;letter-spacing:-4px;opacity:.75}
+.shapes{position:absolute;inset:0}
+.person{position:absolute;left:-75px;top:330px;height:960px;
+ filter:drop-shadow(-10px 12px 18px rgba(60,25,10,.35))}
+.top{position:absolute;left:var(--m);right:var(--m);top:58px;display:flex;align-items:center;gap:22px;
+ font-weight:700;font-size:26px;letter-spacing:1px;text-transform:uppercase}
+.top i{flex:1;height:2px;background:var(--ink)}
+.title{position:absolute;left:var(--m);right:var(--m);top:118px;text-align:center}
+.title .a{font-weight:900;font-size:78px;letter-spacing:6px;line-height:1;text-transform:uppercase}
+.title .ao{display:block;font-family:Yellowtail,cursive;font-size:104px;line-height:.6;color:var(--terra);margin:2px 0 -6px;transform:rotate(-6deg)}
+.title .b{font-family:'DM Serif Display',serif;font-size:196px;line-height:.92;color:var(--deep);letter-spacing:-3px}
+.tag{position:absolute;right:var(--m);top:745px;line-height:1.1;text-align:right}
+.tag small{display:inline-block;background:var(--ink);color:#fff;font-weight:600;font-size:22px;padding:6px 14px;border-radius:8px 8px 0 8px}
+.tag b{display:block;background:#fff;color:var(--ink);font-weight:800;font-size:34px;padding:8px 18px;border-radius:10px 0 10px 10px;box-shadow:0 6px 14px rgba(60,25,10,.25)}
+.verse{position:absolute;right:var(--m);top:870px;color:#fff;font-weight:700;font-size:24px;letter-spacing:3px;text-transform:uppercase;border:2px solid rgba(255,255,255,.85);padding:6px 16px;border-radius:40px}
+.pill{position:absolute;right:var(--m);top:1060px;display:flex;border-radius:50px;overflow:hidden;box-shadow:0 8px 18px rgba(40,10,0,.3)}
+.pill span{padding:12px 28px;font-weight:800;font-size:38px;line-height:1.1;white-space:nowrap}
+.pill .d{background:#fff;color:var(--deep)}
+.pill .t{background:var(--ink);color:#fff}
+.foot{position:absolute;left:var(--m);right:var(--m);bottom:40px;display:flex;align-items:center;gap:26px;color:#fff}
+.foot .exp{height:46px}
+.foot .sep{width:2px;height:96px;background:rgba(255,255,255,.4)}
+.foot .ig{height:96px}
+.info{line-height:1.3}
+.info .s{font-weight:800;font-size:23px}
+.info .a{font-weight:500;font-size:22px}
+.info .p{font-weight:500;font-size:18px;opacity:.85;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
 </style>
 </head>
 <body><main class="flyer">
- <svg class="smoke" width="1080" height="1350"><defs>
-  <filter id="sm" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="5" seed="4"/>
-   <feColorMatrix values="0 0 0 0 .62  0 0 0 0 .45  0 0 0 0 1  0 0 0 1.6 -.75"/></filter>
-  <linearGradient id="smg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/></linearGradient>
-  <mask id="smm"><rect width="1080" height="1350" fill="url(#smg)"/></mask></defs>
-  <rect width="1080" height="1350" filter="url(#sm)" mask="url(#smm)"/></svg>
- <div class="ghost"><span>PROPÓSITO</span><span>PROCESSO</span></div>
- <img class="ghostp l" src="assets/preletora-recorte.png" alt="">
- <img class="ghostp r" src="assets/preletora-recorte.png" alt="">
- <div class="beam l"></div><div class="beam r"></div>
- <div class="halftone tl"></div><div class="halftone br"></div>
- <div class="glow"></div>
- <svg class="swoosh" viewBox="0 0 1200 520"><defs>
-  <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f" stop-opacity="0"/><stop offset=".25" stop-color="#ff8a1f"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient>
-  <filter id="swg"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <path d="M0 470 C 300 120, 900 60, 1200 300 L 1200 340 C 900 120, 330 190, 0 520 Z" fill="url(#sw)" filter="url(#swg)" opacity=".95"/>
-  <path d="M0 400 C 320 60, 880 10, 1200 240" fill="none" stroke="#ffe39a" stroke-width="3" opacity=".7"/></svg>
- <svg class="bokeh" width="1080" height="1350"><circle cx="136" cy="1091" r="1.5" fill="#c9a0ff" opacity="0.40"/><circle cx="430" cy="565" r="16" fill="#ffd36b" opacity="0.14"/><circle cx="206" cy="1233" r="16" fill="#ffffff" opacity="0.08"/><circle cx="649" cy="236" r="2.5" fill="#ffffff" opacity="0.45"/><circle cx="663" cy="199" r="3" fill="#ffb347" opacity="0.49"/><circle cx="685" cy="1200" r="6" fill="#ffd36b" opacity="0.12"/><circle cx="917" cy="1242" r="16" fill="#ffffff" opacity="0.12"/><circle cx="93" cy="235" r="6" fill="#c9a0ff" opacity="0.15"/><circle cx="895" cy="302" r="1.5" fill="#ffffff" opacity="0.26"/><circle cx="158" cy="734" r="1.5" fill="#ffffff" opacity="0.57"/><circle cx="1057" cy="1096" r="4" fill="#ffb347" opacity="0.44"/><circle cx="384" cy="372" r="6" fill="#ffb347" opacity="0.14"/><circle cx="871" cy="1045" r="3" fill="#c9a0ff" opacity="0.26"/><circle cx="384" cy="153" r="1.5" fill="#c9a0ff" opacity="0.58"/><circle cx="280" cy="903" r="6" fill="#ffffff" opacity="0.11"/><circle cx="1031" cy="532" r="3" fill="#c9a0ff" opacity="0.21"/><circle cx="212" cy="351" r="1.5" fill="#ffffff" opacity="0.41"/><circle cx="864" cy="216" r="2" fill="#ffb347" opacity="0.65"/><circle cx="516" cy="322" r="6" fill="#c9a0ff" opacity="0.07"/><circle cx="500" cy="960" r="2" fill="#ffb347" opacity="0.55"/><circle cx="1073" cy="151" r="16" fill="#ffb347" opacity="0.16"/><circle cx="660" cy="793" r="16" fill="#ffffff" opacity="0.14"/><circle cx="168" cy="740" r="1.5" fill="#ffd36b" opacity="0.16"/><circle cx="569" cy="1175" r="10" fill="#ffb347" opacity="0.18"/><circle cx="892" cy="358" r="4" fill="#ffb347" opacity="0.27"/><circle cx="825" cy="488" r="10" fill="#ffd36b" opacity="0.16"/><circle cx="983" cy="520" r="16" fill="#c9a0ff" opacity="0.14"/><circle cx="893" cy="1112" r="2.5" fill="#ffd36b" opacity="0.44"/><circle cx="943" cy="997" r="1.5" fill="#ffb347" opacity="0.58"/><circle cx="186" cy="655" r="2" fill="#ffffff" opacity="0.46"/><circle cx="737" cy="720" r="16" fill="#ffd36b" opacity="0.15"/><circle cx="954" cy="184" r="3" fill="#ffd36b" opacity="0.30"/><circle cx="548" cy="755" r="2" fill="#ffb347" opacity="0.39"/><circle cx="748" cy="631" r="16" fill="#ffb347" opacity="0.12"/><circle cx="755" cy="1110" r="4" fill="#ffb347" opacity="0.66"/><circle cx="907" cy="275" r="2" fill="#ffffff" opacity="0.37"/><circle cx="78" cy="392" r="2" fill="#ffffff" opacity="0.27"/><circle cx="847" cy="1134" r="2.5" fill="#ffffff" opacity="0.67"/><circle cx="154" cy="1118" r="16" fill="#ffd36b" opacity="0.09"/><circle cx="430" cy="671" r="3" fill="#c9a0ff" opacity="0.24"/><circle cx="1074" cy="576" r="10" fill="#ffffff" opacity="0.08"/><circle cx="100" cy="534" r="6" fill="#c9a0ff" opacity="0.13"/><circle cx="759" cy="554" r="4" fill="#ffd36b" opacity="0.43"/><circle cx="122" cy="1158" r="3" fill="#ffd36b" opacity="0.68"/><circle cx="91" cy="427" r="2.5" fill="#ffb347" opacity="0.30"/><circle cx="885" cy="1080" r="4" fill="#c9a0ff" opacity="0.37"/><circle cx="756" cy="221" r="1.5" fill="#ffb347" opacity="0.59"/><circle cx="459" cy="202" r="1.5" fill="#ffffff" opacity="0.50"/><circle cx="90" cy="1088" r="2" fill="#ffd36b" opacity="0.30"/><circle cx="490" cy="503" r="10" fill="#ffffff" opacity="0.17"/><circle cx="671" cy="169" r="3" fill="#ffb347" opacity="0.67"/><circle cx="283" cy="325" r="4" fill="#ffb347" opacity="0.50"/><circle cx="313" cy="685" r="2.5" fill="#ffd36b" opacity="0.30"/><circle cx="1074" cy="162" r="1.5" fill="#ffb347" opacity="0.55"/><circle cx="555" cy="398" r="16" fill="#c9a0ff" opacity="0.07"/><circle cx="709" cy="737" r="10" fill="#ffffff" opacity="0.18"/><circle cx="743" cy="1230" r="6" fill="#ffb347" opacity="0.08"/><circle cx="437" cy="513" r="1.5" fill="#ffd36b" opacity="0.61"/><circle cx="76" cy="957" r="4" fill="#ffd36b" opacity="0.39"/><circle cx="91" cy="1071" r="4" fill="#ffffff" opacity="0.48"/><circle cx="49" cy="329" r="4" fill="#ffffff" opacity="0.40"/><circle cx="393" cy="492" r="6" fill="#ffffff" opacity="0.09"/><circle cx="235" cy="327" r="6" fill="#c9a0ff" opacity="0.11"/><circle cx="301" cy="861" r="3" fill="#ffd36b" opacity="0.43"/><circle cx="98" cy="1043" r="2.5" fill="#ffd36b" opacity="0.37"/><circle cx="425" cy="459" r="3" fill="#ffb347" opacity="0.20"/><circle cx="710" cy="929" r="10" fill="#c9a0ff" opacity="0.15"/><circle cx="161" cy="938" r="2.5" fill="#c9a0ff" opacity="0.17"/><circle cx="793" cy="1038" r="2.5" fill="#ffd36b" opacity="0.65"/><circle cx="893" cy="780" r="3" fill="#ffd36b" opacity="0.20"/></svg>
-  <div class="pwrap"><img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara"></div>
- <div class="fade"></div>
- <div class="stagelight"></div>
- 
- <div class="flare"></div>
- <svg class="noise" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
- <div class="vign"></div>
- <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"><small>Nova Contagem</small></div>
- <div class="label l"><small>Preletora:</small><b>Ketley Sara</b></div>
- <div class="label r"><small>Culto</small><b>Expansão</b></div>
- <div class="title">
-  <div class="a">Do processo ao</div>
+ <svg class="grain" width="1080" height="1350"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+ <svg class="shapes" width="1080" height="1350">
+  <defs><filter id="ps"><feDropShadow dx="0" dy="-4" stdDeviation="5" flood-color="#3a1608" flood-opacity=".28"/></filter>
+   <filter id="pt"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs>
+  <path d="M-19.5,633.5 L-14.8,631.5 L-11.1,633.9 L-6.3,631.8 L-0.2,635.1 L3.9,626.7 L9.7,624.8 L15.5,628.5 L18.9,625.2 L25.0,635.7 L28.5,623.5 L34.0,622.0 L39.0,626.6 L44.7,625.6 L47.8,623.9 L54.3,618.2 L58.0,617.1 L64.6,617.6 L69.2,619.2 L74.0,615.8 L80.6,620.3 L84.2,614.0 L87.3,616.3 L93.2,611.2 L98.9,609.1 L103.9,607.3 L108.0,610.6 L112.4,611.9 L118.9,611.8 L121.0,610.3 L128.0,610.7 L133.2,606.4 L136.7,602.9 L142.6,602.5 L147.2,599.7 L151.3,596.7 L158.7,597.5 L162.6,603.1 L168.1,596.4 L172.4,602.2 L178.5,599.5 L182.6,595.1 L187.8,595.7 L193.5,595.1 L197.1,596.0 L202.7,588.8 L208.6,588.7 L213.1,585.4 L218.3,586.0 L220.8,581.8 L228.8,580.9 L232.2,575.8 L237.9,570.3 L241.1,578.7 L248.5,571.9 L251.0,572.6 L257.0,570.0 L259.4,572.6 L265.8,568.3 L271.9,569.3 L275.0,571.6 L280.7,569.6 L284.6,573.2 L289.2,561.6 L296.5,564.4 L302.8,569.5 L305.3,564.7 L310.1,564.1 L316.4,561.2 L321.9,564.6 L326.1,556.8 L330.5,560.8 L335.7,561.7 L338.4,561.7 L346.4,562.8 L351.2,566.8 L355.3,559.7 L360.5,559.0 L363.4,561.5 L369.8,556.2 L373.1,559.2 L381.1,561.5 L382.7,556.8 L389.9,554.0 L394.0,554.0 L401.6,548.3 L404.7,556.3 L410.0,547.8 L413.4,541.2 L418.7,550.4 L424.5,544.5 L428.2,550.4 L436.0,543.2 L438.4,542.5 L442.0,543.1 L447.6,540.8 L453.8,542.7 L458.3,538.9 L463.6,538.1 L469.0,534.4 L473.3,537.6 L479.6,534.7 L484.8,536.7 L488.1,546.8 L492.0,536.5 L496.0,535.0 L501.7,535.0 L507.4,542.6 L513.0,536.4 L515.9,529.0 L521.8,531.8 L529.9,524.5 L533.0,527.3 L537.9,530.5 L541.9,527.9 L546.6,530.5 L551.6,527.7 L558.5,518.2 L561.9,529.2 L568.7,526.5 L572.9,526.5 L577.5,521.1 L581.0,523.8 L586.2,519.1 L592.7,518.0 L596.8,518.8 L601.3,517.0 L607.6,519.5 L611.3,516.8 L616.0,516.9 L623.4,513.3 L625.9,516.3 L630.0,521.5 L637.4,520.1 L641.7,516.6 L646.7,508.9 L650.5,517.2 L656.1,515.9 L659.1,511.7 L666.6,514.8 L672.1,504.1 L675.8,513.1 L682.6,510.1 L686.0,511.1 L690.7,508.9 L694.9,505.2 L699.5,508.9 L704.8,506.8 L708.5,510.0 L716.1,507.1 L719.6,500.1 L724.6,502.0 L730.6,510.0 L733.9,493.7 L738.1,493.9 L744.3,495.0 L750.2,493.6 L754.0,495.3 L758.2,495.1 L763.6,488.2 L770.4,495.9 L773.6,496.0 L778.3,491.6 L783.4,489.9 L788.8,487.1 L795.1,486.3 L799.9,482.3 L804.1,479.5 L809.4,491.8 L814.1,482.7 L818.0,488.2 L823.5,484.3 L828.2,483.3 L834.3,483.8 L838.4,482.8 L844.2,483.3 L848.6,478.5 L853.6,476.2 L858.7,476.4 L863.0,474.4 L867.1,477.7 L874.0,478.6 L877.2,481.1 L883.1,481.2 L888.0,484.8 L893.0,479.6 L898.2,470.8 L902.2,470.0 L907.8,474.4 L912.1,470.3 L917.8,466.2 L921.0,461.3 L925.8,464.5 L932.1,459.1 L937.0,460.3 L940.9,464.9 L945.7,458.7 L952.0,461.1 L957.8,452.6 L962.2,451.2 L966.9,453.2 L970.4,445.7 L977.8,449.2 L981.5,447.9 L987.7,450.9 L990.9,440.1 L996.2,438.5 L1001.9,438.0 L1005.8,432.9 L1013.1,440.0 L1015.0,435.8 L1020.8,436.8 L1027.2,432.4 L1030.3,435.9 L1035.7,433.7 L1039.2,436.1 L1045.8,431.5 L1051.5,430.3 L1054.3,427.4 L1059.9,430.8 L1064.4,428.3 L1070.2,431.4 L1073.6,430.7 L1078.7,425.6 L1085.4,429.3 L1089.6,432.1 L1095.6,425.4 L1099.5,428.0 L1100.0,1400.0 L-20.0,1400.0 Z" fill="#fbf6ec" filter="url(#ps)"/>
+  <path d="M-20.1,641.0 L-15.0,639.5 L-10.7,640.4 L-6.6,637.8 L0.1,639.9 L3.3,631.5 L9.5,630.7 L15.0,633.3 L18.8,631.2 L25.0,641.3 L28.0,628.0 L33.9,628.0 L38.3,633.2 L43.8,631.3 L48.4,629.9 L54.8,623.1 L57.6,622.2 L63.7,622.1 L69.2,623.3 L73.1,618.8 L79.8,622.3 L84.0,616.1 L87.8,618.6 L92.2,614.7 L98.7,613.6 L103.3,610.7 L107.2,613.3 L112.3,613.9 L119.5,614.8 L121.9,613.4 L128.6,612.7 L132.3,609.8 L137.1,606.8 L142.2,607.0 L147.1,603.8 L152.3,601.8 L158.8,601.6 L162.8,606.1 L168.7,599.7 L172.8,605.5 L178.9,603.0 L183.5,599.0 L188.5,600.2 L193.3,601.0 L197.3,601.8 L202.4,594.9 L208.1,595.6 L212.1,592.2 L217.6,593.9 L221.0,589.4 L228.0,588.7 L232.2,583.6 L237.0,577.9 L242.0,585.8 L247.7,579.7 L250.8,581.1 L257.3,579.2 L260.2,582.1 L265.9,576.7 L272.1,577.7 L274.6,578.7 L281.2,576.8 L284.8,579.7 L290.0,567.4 L295.6,571.4 L302.1,577.0 L304.7,571.9 L309.6,570.6 L315.6,567.8 L321.3,570.0 L326.0,561.1 L331.5,566.4 L336.1,566.6 L339.3,566.0 L345.8,568.3 L351.5,572.0 L356.2,565.2 L359.7,563.0 L363.4,565.0 L368.8,561.0 L373.7,563.9 L380.2,565.6 L383.3,562.1 L390.2,560.3 L394.6,560.2 L400.6,555.7 L404.4,562.8 L409.3,553.3 L414.2,545.4 L419.1,555.3 L423.8,550.6 L428.9,557.1 L435.1,550.5 L439.2,549.7 L442.4,549.4 L448.2,547.8 L454.3,548.7 L457.7,545.4 L463.3,544.1 L468.9,541.6 L473.7,544.0 L479.3,542.4 L484.5,543.8 L487.1,552.6 L491.9,542.1 L496.9,540.7 L502.1,541.0 L506.8,547.9 L513.4,540.5 L516.4,533.8 L521.7,535.9 L529.1,527.7 L534.0,531.9 L537.4,535.1 L541.0,532.1 L547.3,534.7 L551.3,532.0 L558.2,522.2 L561.9,534.0 L568.1,531.3 L572.9,531.9 L578.1,527.9 L581.7,531.3 L586.8,527.0 L592.2,525.7 L596.3,527.3 L601.3,524.7 L607.4,526.5 L612.3,523.8 L615.6,524.1 L622.6,520.8 L626.5,522.7 L630.0,526.6 L637.5,525.0 L641.1,520.7 L645.8,511.8 L650.4,520.3 L656.6,519.8 L659.5,514.6 L667.0,516.8 L672.1,506.4 L675.6,515.1 L681.9,512.1 L686.5,513.1 L690.4,510.9 L694.3,508.2 L699.6,510.9 L705.4,508.8 L709.4,513.4 L715.5,510.4 L720.3,505.0 L724.1,506.7 L731.1,513.4 L734.7,498.1 L738.5,498.0 L745.2,498.9 L749.2,496.2 L753.5,498.6 L758.7,497.7 L764.1,490.8 L769.6,498.5 L774.0,498.2 L778.0,495.2 L783.6,492.1 L789.6,489.8 L794.7,488.5 L799.7,485.6 L804.2,483.9 L808.7,496.0 L813.5,486.4 L818.4,491.1 L823.4,486.3 L828.8,485.3 L834.3,485.8 L838.5,484.8 L843.9,486.8 L849.2,483.1 L854.5,480.5 L859.0,481.2 L864.0,478.5 L867.6,480.9 L873.2,481.5 L877.7,484.5 L883.8,484.2 L888.3,489.2 L892.5,484.8 L899.2,477.2 L902.4,475.8 L907.0,479.0 L911.5,474.4 L918.7,470.3 L921.5,465.2 L926.5,466.9 L933.0,461.9 L937.1,462.4 L941.6,467.2 L946.2,461.7 L951.6,464.7 L958.4,455.2 L961.8,453.2 L967.1,455.2 L971.0,448.8 L978.1,451.7 L982.4,449.9 L987.5,452.9 L990.2,442.3 L996.6,442.2 L1001.1,442.2 L1005.4,436.2 L1012.2,443.8 L1015.5,440.6 L1021.6,442.1 L1027.4,437.4 L1030.6,439.6 L1035.7,437.0 L1039.9,438.7 L1045.8,433.8 L1051.2,432.3 L1055.1,429.4 L1060.0,432.8 L1064.2,430.3 L1070.1,434.0 L1074.5,433.9 L1079.0,428.5 L1085.6,431.3 L1089.6,434.1 L1095.7,427.7 L1100.0,430.0 L1100.0,1400.0 L-20.0,1400.0 Z" fill="#c2502a" filter="url(#pt)"/>
+ </svg>
+ <img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara">
+ <svg class="shapes" width="1080" height="1350">
+  <path d="M-20.6,1157.6 L-14.2,1160.8 L-10.4,1164.1 L-5.5,1165.4 L0.4,1163.5 L3.7,1164.1 L9.7,1164.4 L14.2,1163.6 L19.3,1163.4 L24.6,1163.7 L31.5,1166.6 L36.2,1165.7 L40.2,1167.9 L45.0,1170.3 L50.3,1167.8 L54.5,1168.7 L58.8,1164.9 L66.5,1163.2 L69.0,1162.1 L73.5,1166.4 L79.0,1160.2 L85.0,1160.6 L90.0,1166.6 L96.0,1162.7 L99.9,1166.2 L102.9,1163.7 L108.5,1173.5 L114.2,1166.1 L120.4,1170.7 L125.9,1163.7 L128.3,1166.5 L134.6,1167.5 L139.8,1171.0 L144.3,1174.3 L148.4,1169.9 L155.0,1159.4 L157.9,1162.9 L165.3,1163.2 L168.6,1164.4 L173.9,1154.1 L180.8,1157.8 L184.3,1158.9 L190.5,1158.8 L196.4,1161.1 L201.8,1164.7 L203.8,1161.0 L210.8,1160.1 L214.3,1162.4 L220.9,1161.1 L225.9,1167.6 L229.1,1172.4 L233.8,1167.6 L238.4,1167.3 L245.4,1167.8 L249.9,1167.6 L255.3,1168.3 L260.0,1168.4 L264.8,1167.9 L270.0,1168.6 L277.0,1168.1 L280.4,1169.8 L285.8,1169.5 L289.6,1164.0 L295.3,1165.1 L299.5,1157.4 L304.8,1159.1 L309.7,1166.1 L315.6,1158.7 L320.6,1159.6 L325.2,1159.1 L330.4,1158.5 L334.8,1162.8 L339.7,1162.3 L346.4,1164.6 L350.2,1164.0 L355.6,1164.2 L359.1,1163.9 L366.9,1165.7 L368.3,1164.5 L374.3,1162.9 L381.4,1162.1 L387.0,1164.3 L389.7,1161.0 L396.0,1157.7 L400.8,1157.2 L405.8,1163.1 L410.1,1160.8 L414.1,1157.6 L419.4,1154.3 L423.4,1157.3 L429.1,1157.7 L435.0,1159.8 L440.4,1162.9 L445.0,1159.1 L450.1,1159.7 L456.2,1158.9 L460.7,1156.1 L464.8,1156.5 L471.0,1157.1 L474.3,1154.9 L480.1,1158.8 L484.1,1156.4 L489.2,1158.9 L494.2,1163.9 L499.6,1162.7 L504.8,1159.7 L510.2,1162.9 L514.4,1160.2 L520.7,1162.1 L525.8,1158.5 L530.0,1162.2 L537.3,1159.4 L539.2,1155.2 L546.4,1154.4 L550.3,1158.5 L554.0,1158.1 L561.3,1161.7 L565.5,1153.0 L569.7,1153.0 L574.1,1149.2 L579.2,1147.4 L584.1,1145.8 L589.7,1147.8 L594.2,1143.6 L600.9,1152.5 L605.8,1146.7 L609.9,1152.7 L616.9,1146.9 L620.0,1151.9 L626.5,1146.1 L631.6,1147.9 L635.3,1151.3 L638.3,1149.4 L644.4,1150.7 L650.2,1150.5 L655.4,1147.6 L659.6,1143.9 L665.9,1145.0 L668.1,1143.8 L676.0,1149.2 L680.1,1144.8 L686.5,1145.3 L689.9,1141.7 L694.6,1143.2 L701.3,1144.9 L705.6,1144.5 L710.6,1147.0 L716.8,1145.5 L720.7,1137.0 L724.7,1141.8 L729.5,1154.1 L735.2,1145.0 L739.8,1145.0 L745.6,1143.1 L749.8,1145.8 L756.6,1146.6 L761.3,1142.5 L764.1,1144.1 L772.2,1140.8 L776.3,1142.9 L780.1,1142.8 L784.1,1138.4 L789.7,1139.4 L795.9,1140.2 L800.0,1143.0 L804.4,1145.4 L811.3,1142.9 L816.6,1141.7 L819.7,1141.9 L826.2,1140.2 L830.6,1142.2 L835.9,1133.9 L838.4,1137.6 L843.5,1137.8 L852.2,1139.4 L855.8,1137.0 L859.3,1140.3 L864.5,1135.4 L870.3,1134.5 L875.6,1134.3 L880.4,1131.3 L885.0,1137.6 L890.3,1140.2 L896.8,1138.0 L901.2,1134.5 L904.1,1137.9 L911.7,1138.6 L913.6,1128.2 L919.1,1129.9 L922.8,1135.5 L930.9,1137.5 L933.4,1140.3 L940.4,1135.9 L944.1,1136.6 L949.3,1137.0 L954.9,1140.8 L961.4,1143.9 L965.4,1149.1 L971.3,1138.4 L974.2,1141.7 L978.5,1141.7 L983.0,1142.1 L989.9,1142.0 L994.3,1143.9 L999.9,1151.6 L1005.3,1140.1 L1009.7,1141.1 L1017.1,1142.1 L1019.8,1139.3 L1026.1,1141.7 L1031.5,1140.4 L1034.2,1138.3 L1039.6,1141.0 L1044.9,1138.5 L1049.3,1140.1 L1054.3,1142.6 L1061.3,1144.0 L1066.4,1141.9 L1070.2,1144.6 L1073.0,1135.7 L1082.3,1149.1 L1086.4,1143.8 L1089.7,1142.8 L1095.3,1151.3 L1099.5,1146.0 L1100.0,1400.0 L-20.0,1400.0 Z" fill="#fbf6ec" filter="url(#ps)"/>
+  <path d="M-19.8,1163.2 L-15.1,1165.7 L-9.8,1167.7 L-4.6,1168.6 L1.0,1166.1 L3.6,1166.1 L9.6,1166.5 L14.2,1166.5 L20.1,1167.7 L25.5,1167.1 L31.0,1169.4 L36.2,1169.8 L40.6,1171.0 L45.4,1173.6 L49.4,1172.0 L54.2,1172.8 L58.9,1170.0 L65.6,1167.3 L69.9,1167.7 L73.7,1172.8 L79.7,1165.3 L84.5,1164.7 L91.0,1169.8 L95.4,1165.0 L99.6,1168.5 L103.5,1166.0 L108.9,1175.5 L114.7,1168.1 L120.6,1173.1 L125.7,1166.0 L128.6,1168.5 L134.4,1170.6 L139.7,1173.9 L144.7,1177.1 L148.9,1174.0 L154.3,1164.7 L158.6,1169.4 L164.3,1169.7 L169.3,1170.3 L174.4,1160.7 L181.5,1164.6 L184.7,1167.1 L190.2,1165.7 L196.3,1167.6 L201.0,1171.2 L204.0,1167.5 L210.8,1165.1 L214.1,1166.7 L220.9,1165.8 L225.9,1171.0 L228.8,1175.8 L234.3,1172.4 L239.2,1172.0 L245.9,1173.4 L249.3,1174.2 L254.5,1174.1 L260.1,1174.2 L263.9,1173.9 L270.0,1174.6 L276.4,1173.4 L280.8,1175.2 L286.4,1174.0 L289.0,1169.4 L294.5,1172.0 L298.9,1164.8 L304.1,1167.2 L310.4,1175.1 L316.0,1168.6 L319.8,1168.7 L325.2,1166.9 L329.8,1165.7 L334.0,1170.3 L339.4,1171.2 L346.1,1172.1 L349.2,1170.4 L356.0,1171.7 L358.7,1170.5 L365.9,1173.0 L369.1,1172.2 L375.2,1171.3 L380.9,1171.6 L386.2,1174.6 L388.8,1171.5 L396.0,1168.6 L401.0,1167.8 L406.5,1172.3 L410.7,1170.9 L413.5,1168.1 L419.3,1165.4 L423.9,1167.9 L428.8,1167.3 L434.1,1170.0 L439.6,1172.5 L445.4,1170.0 L449.9,1171.9 L455.6,1172.5 L461.1,1169.3 L464.9,1169.8 L470.3,1169.0 L474.3,1166.8 L480.6,1171.5 L483.9,1168.2 L489.5,1169.9 L495.1,1173.6 L499.6,1172.0 L504.5,1170.4 L510.4,1173.3 L514.4,1169.8 L521.4,1173.0 L525.4,1169.2 L529.9,1173.8 L536.5,1171.3 L539.7,1168.4 L545.4,1167.7 L550.9,1171.9 L554.9,1172.1 L561.2,1174.6 L565.1,1165.3 L570.0,1165.9 L573.8,1163.0 L579.2,1161.4 L584.9,1159.6 L588.8,1161.5 L595.1,1157.6 L601.4,1165.2 L606.0,1160.0 L610.1,1164.9 L616.4,1159.3 L619.7,1164.0 L626.3,1158.8 L631.2,1159.2 L636.2,1161.5 L639.3,1159.5 L644.6,1159.5 L651.0,1159.2 L654.7,1157.7 L659.4,1153.9 L665.0,1154.5 L668.5,1152.1 L675.3,1156.7 L680.3,1152.3 L685.8,1152.5 L689.3,1148.2 L694.7,1150.4 L701.5,1151.7 L706.0,1151.1 L710.8,1154.0 L716.3,1151.8 L720.8,1143.2 L724.8,1149.1 L728.7,1161.1 L734.6,1153.4 L739.5,1153.1 L746.0,1152.0 L748.9,1155.3 L756.3,1156.6 L761.0,1152.3 L763.6,1153.1 L771.3,1149.9 L775.8,1151.6 L780.3,1150.0 L784.5,1146.4 L790.2,1147.7 L794.9,1148.2 L799.2,1150.1 L804.3,1151.2 L810.6,1149.7 L816.4,1148.1 L819.2,1149.0 L826.0,1148.0 L830.2,1149.2 L835.8,1141.1 L839.2,1146.3 L843.9,1147.3 L851.3,1149.6 L855.7,1146.5 L859.3,1149.9 L864.3,1144.0 L870.0,1144.3 L875.0,1143.4 L881.1,1140.2 L885.1,1146.8 L889.3,1149.5 L895.9,1147.6 L900.7,1143.6 L904.5,1145.8 L911.3,1147.0 L913.8,1137.5 L919.4,1138.6 L923.7,1144.4 L930.6,1145.9 L933.7,1147.7 L939.6,1144.4 L944.8,1144.4 L950.2,1143.6 L954.4,1148.3 L961.4,1150.7 L966.3,1156.5 L970.6,1146.7 L973.8,1149.2 L978.8,1149.8 L983.6,1151.3 L990.2,1151.2 L993.7,1152.9 L999.7,1160.7 L1005.8,1150.7 L1009.5,1150.9 L1016.1,1150.8 L1019.9,1147.6 L1025.5,1149.8 L1031.1,1149.7 L1034.5,1146.6 L1040.1,1150.0 L1044.2,1148.5 L1049.6,1149.3 L1053.9,1151.1 L1060.9,1151.1 L1065.7,1147.7 L1070.0,1150.5 L1073.9,1140.4 L1081.3,1153.3 L1085.6,1148.3 L1090.5,1146.0 L1094.9,1153.3 L1100.0,1148.0 L1100.0,1400.0 L-20.0,1400.0 Z" fill="#2a1a12" filter="url(#pt)"/>
+ </svg>
+ <div class="top"><span>Sábado | 17.Out</span><i></i><span>18 horas</span></div>
+ <h1 class="title">
+  <div class="a">Do processo</div>
+  <span class="ao">ao</span>
   <div class="b">Propósito</div>
-  <div class="verse">Gênesis 37 · 23,24</div>
- </div>
- <div class="pill"><span class="d">SÁB · 17 de Outubro</span><span class="t">18h</span></div>
+ </h1>
+ <div class="tag"><small>Preletora:</small><b>Ketley Sara</b></div>
+ <div class="verse">Gênesis 37 · 23,24</div>
+ <div class="pill"><span class="d">17 de Outubro</span><span class="t">18h</span></div>
  <div class="foot">
-  <img src="assets/logo-igreja-recorte.png" alt="Igreja Pentecostal Deus é Amor">
+  <img class="exp" src="assets/logo-expansao.png" alt="expansão">
+  <div class="sep"></div>
+  <img class="ig" src="assets/logo-igreja-recorte.png" alt="Igreja Pentecostal Deus é Amor">
   <div class="info">
    <div class="s">Setorial Nova Contagem</div>
    <div class="a">R. VL-6, 1000 · Nova Contagem, Contagem - MG</div>
