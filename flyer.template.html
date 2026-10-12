@@ -5,62 +5,85 @@
 <title>Do Processo ao Propósito</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Yellowtail&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#efe5d3;--ink:#2a1a12;--terra:#c2502a;--deep:#6e2614;--sand:#e3d3b8;--w:1080px;--h:1350px;--m:70px}
+:root{--paper:#efe5d3;--ink:#2a1a12;--terra:#c2502a;--deep:#6e2614;--sand:#e2d2b6;--w:1080px;--h:1350px;--m:66px}
 *{box-sizing:border-box;margin:0}
 html,body{width:var(--w);height:var(--h);background:var(--paper);color:var(--ink);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
 .flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--paper)}
 .grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.35}
-.ghost{position:absolute;left:-30px;top:470px;font-family:'DM Serif Display',serif;font-size:300px;line-height:1;color:var(--sand);white-space:nowrap;letter-spacing:-4px;opacity:.75}
-.shapes{position:absolute;inset:0}
-.person{position:absolute;left:-75px;top:330px;height:960px;
- filter:drop-shadow(-10px 12px 18px rgba(60,25,10,.35))}
-.top{position:absolute;left:var(--m);right:var(--m);top:58px;display:flex;align-items:center;gap:22px;
- font-weight:700;font-size:26px;letter-spacing:1px;text-transform:uppercase}
+.layer{position:absolute;inset:0}
+/* palavra gigante de fundo, cortada no topo (como "MISSÕES") */
+.ghost{position:absolute;left:0;right:0;top:-70px;text-align:center;font-family:'DM Serif Display',serif;font-size:330px;line-height:1;color:var(--sand);white-space:nowrap;letter-spacing:-6px}
+/* listras retrô (como "Louvor Saudade") */
+.stripes{position:absolute;right:-120px;top:330px;width:520px;transform:rotate(-11deg)}
+.stripes i{display:block;height:16px;margin-bottom:9px;border-radius:10px}
+.top{position:absolute;left:var(--m);right:var(--m);top:44px;display:flex;align-items:center;gap:20px;
+ font-weight:700;font-size:24px;letter-spacing:2px;text-transform:uppercase}
 .top i{flex:1;height:2px;background:var(--ink)}
-.title{position:absolute;left:var(--m);right:var(--m);top:118px;text-align:center}
-.title .a{font-weight:900;font-size:78px;letter-spacing:6px;line-height:1;text-transform:uppercase}
-.title .ao{display:block;font-family:Yellowtail,cursive;font-size:104px;line-height:.6;color:var(--terra);margin:2px 0 -6px;transform:rotate(-6deg)}
-.title .b{font-family:'DM Serif Display',serif;font-size:196px;line-height:.92;color:var(--deep);letter-spacing:-3px}
-.tag{position:absolute;right:var(--m);top:745px;line-height:1.1;text-align:right}
-.tag small{display:inline-block;background:var(--ink);color:#fff;font-weight:600;font-size:22px;padding:6px 14px;border-radius:8px 8px 0 8px}
-.tag b{display:block;background:#fff;color:var(--ink);font-weight:800;font-size:34px;padding:8px 18px;border-radius:10px 0 10px 10px;box-shadow:0 6px 14px rgba(60,25,10,.25)}
-.verse{position:absolute;right:var(--m);top:870px;color:#fff;font-weight:700;font-size:24px;letter-spacing:3px;text-transform:uppercase;border:2px solid rgba(255,255,255,.85);padding:6px 16px;border-radius:40px}
-.pill{position:absolute;right:var(--m);top:1060px;display:flex;border-radius:50px;overflow:hidden;box-shadow:0 8px 18px rgba(40,10,0,.3)}
-.pill span{padding:12px 28px;font-weight:800;font-size:38px;line-height:1.1;white-space:nowrap}
+.title{position:absolute;left:0;right:0;top:96px;text-align:center}
+.title .a{font-weight:900;font-size:74px;letter-spacing:7px;line-height:1;text-transform:uppercase}
+.title .ao{display:block;font-family:Yellowtail,cursive;font-size:96px;line-height:.55;color:var(--terra);margin:4px 0 -2px;transform:rotate(-6deg)}
+.title .b{font-family:'DM Serif Display',serif;font-size:184px;line-height:.95;color:var(--deep);letter-spacing:-3px}
+.doodle{position:absolute;left:250px;top:150px;width:150px}
+.star{position:absolute;width:38px}
+/* recorte da pintura (Tissot) com fita adesiva */
+.scrapwrap{position:absolute;right:58px;top:560px;width:300px;height:380px;transform:rotate(4deg);filter:drop-shadow(4px 8px 8px rgba(50,20,5,.35))}
+.scrap{position:absolute;inset:0;background:#fbf6ec;clip-path:{{SCRAP1}}}
+.scrap img{position:absolute;inset:14px;width:272px;height:352px;object-fit:cover;clip-path:{{SCRAP1IN}}}
+.tape{position:absolute;width:120px;height:36px;background:rgba(236,224,196,.82);box-shadow:0 1px 2px rgba(0,0,0,.12);
+ clip-path:polygon(2% 8%,10% 0,22% 10%,35% 2%,50% 9%,64% 0,78% 8%,90% 1%,100% 10%,98% 92%,88% 100%,74% 91%,60% 100%,46% 92%,32% 100%,18% 92%,6% 100%,0 90%)}
+.cap{position:absolute;right:70px;top:950px;font-family:Yellowtail,cursive;font-size:34px;color:#fff;transform:rotate(-3deg);text-align:right;line-height:1.05}
+.person{position:absolute;left:-90px;top:420px;height:900px;filter:drop-shadow(10px 10px 16px rgba(60,25,10,.35))}
+.tag{position:absolute;left:465px;top:1010px;line-height:1.1}
+.tag small{display:inline-block;background:var(--ink);color:#fff;font-weight:600;font-size:21px;padding:5px 14px;border-radius:8px 8px 8px 0}
+.tag b{display:block;background:#fff;color:var(--ink);font-weight:800;font-size:32px;padding:7px 18px;border-radius:0 10px 10px 10px;box-shadow:0 6px 14px rgba(60,25,10,.25)}
+.pill{position:absolute;right:var(--m);top:1066px;display:flex;border-radius:50px;overflow:hidden;box-shadow:0 8px 18px rgba(40,10,0,.3)}
+.pill span{padding:10px 24px;font-weight:800;font-size:34px;line-height:1.1;white-space:nowrap}
 .pill .d{background:#fff;color:var(--deep)}
 .pill .t{background:var(--ink);color:#fff}
-.foot{position:absolute;left:var(--m);right:var(--m);bottom:40px;display:flex;align-items:center;gap:26px;color:#fff}
-.foot .exp{height:46px}
-.foot .sep{width:2px;height:96px;background:rgba(255,255,255,.4)}
+.foot{position:absolute;left:var(--m);right:var(--m);bottom:34px;display:flex;align-items:center;gap:24px;color:#fff}
+.foot .exp{height:44px}
+.foot .sep{width:2px;height:92px;background:rgba(255,255,255,.4)}
 .foot .ig{height:96px}
 .info{line-height:1.3}
-.info .s{font-weight:800;font-size:23px}
+.info .s{font-weight:800;font-size:23px;color:#f0b48f}
 .info .a{font-weight:500;font-size:22px}
 .info .p{font-weight:500;font-size:18px;opacity:.85;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
 </style>
 </head>
 <body><main class="flyer">
+ <div class="ghost">Propósito</div>
  <svg class="grain" width="1080" height="1350"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
- <svg class="shapes" width="1080" height="1350">
+ <div class="stripes"><i style="background:#c2502a"></i><i style="background:#2a1a12"></i><i style="background:#d9a441"></i></div>
+ <svg class="layer" width="1080" height="1350">
   <defs><filter id="ps"><feDropShadow dx="0" dy="-4" stdDeviation="5" flood-color="#3a1608" flood-opacity=".28"/></filter>
-   <filter id="pt"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs>
+   <clipPath id="bandclip"><path d="{{BAND}}"/></clipPath>
+   <filter id="duo"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.25" intercept="-.1"/><feFuncG type="linear" slope="1.25" intercept="-.1"/><feFuncB type="linear" slope="1.25" intercept="-.1"/></feComponentTransfer></filter></defs>
   <path d="{{BANDW}}" fill="#fbf6ec" filter="url(#ps)"/>
-  <path d="{{BAND}}" fill="#c2502a" filter="url(#pt)"/>
+  <path d="{{BAND}}" fill="#c2502a"/>
+  <g clip-path="url(#bandclip)"><image href="assets/pynas-jose-no-poco.jpg" x="-80" y="470" width="1240" height="1013" preserveAspectRatio="xMidYMid slice" filter="url(#duo)" style="mix-blend-mode:multiply" opacity=".55"/></g>
  </svg>
+ <div class="scrapwrap">
+  <div class="scrap"><img src="assets/tissot-jose-na-cisterna.jpg" alt=""></div>
+  <div class="tape" style="left:90px;top:-16px;transform:rotate(-4deg)"></div>
+ </div>
+ <div class="cap">“...e lançaram-no<br>na cova” · Gn 37:24</div>
  <img class="person" src="assets/preletora-recorte.png" alt="Ketley Sara">
- <svg class="shapes" width="1080" height="1350">
+ <svg class="layer" width="1080" height="1350">
   <path d="{{FOOTW}}" fill="#fbf6ec" filter="url(#ps)"/>
-  <path d="{{FOOT}}" fill="#2a1a12" filter="url(#pt)"/>
+  <path d="{{FOOT}}" fill="#2a1a12"/>
  </svg>
- <div class="top"><span>Sábado | 17.Out</span><i></i><span>18 horas</span></div>
+ <div class="top"><span>Culto Expansão</span><i></i><span>Nova Contagem</span></div>
  <h1 class="title">
   <div class="a">Do processo</div>
   <span class="ao">ao</span>
   <div class="b">Propósito</div>
  </h1>
+ <svg class="doodle" viewBox="0 0 150 110" fill="none" stroke="#c2502a" stroke-width="4" stroke-linecap="round"><path d="M8 20 C 20 80, 70 100, 128 86"/><path d="M110 72 L130 86 L108 100"/></svg>
+ <svg class="star" style="left:905px;top:240px" viewBox="0 0 40 40" fill="#2a1a12"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z"/></svg>
+ <svg class="star" style="left:950px;top:200px;width:20px" viewBox="0 0 40 40" fill="#c2502a"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z"/></svg>
+ <svg class="star" style="left:140px;top:330px;width:26px" viewBox="0 0 40 40" fill="#c2502a"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z"/></svg>
  <div class="tag"><small>Preletora:</small><b>Ketley Sara</b></div>
- <div class="verse">Gênesis 37 · 23,24</div>
- <div class="pill"><span class="d">17 de Outubro</span><span class="t">18h</span></div>
+ <div class="pill"><span class="d">SÁB · 17 de Outubro</span><span class="t">18h</span></div>
  <div class="foot">
   <img class="exp" src="assets/logo-expansao.png" alt="expansão">
   <div class="sep"></div>
