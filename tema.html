@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tema — Do Processo ao Propósito</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Yellowtail&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--org:#ff6a1a;--w:1920px;--h:1080px}
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h);background:#000;color:#fff;font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:#000}
+/* mesmo bloco de título do flyer, em escala 1,6x */
+.title{position:absolute;left:0;right:0;top:146px;height:600px}
+.title .s{position:absolute;font-family:Yellowtail;color:#fff;font-size:118px;line-height:1;transform:rotate(-10deg)}
+.t2{position:absolute;left:0;right:0;top:32px;text-align:center;font-family:'Abril Fatface',serif;font-size:256px;line-height:1;letter-spacing:-3px}
+.t2 .o{color:var(--org)}
+.t3{position:absolute;left:0;right:0;top:330px;text-align:center;font-family:Anton;font-size:275px;line-height:1;color:var(--org);text-transform:uppercase;letter-spacing:5px}
+.ref{position:absolute;top:625px;font-weight:700;font-size:38px;letter-spacing:5px;text-transform:uppercase;color:#fff}
+.logo{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);height:64px}
+</style>
+</head>
+<body><main class="stage">
+ <h1 class="title">
+  <span class="s" style="left:0;top:-54px">do</span>
+  <div class="t2">PR<span class="o">O</span>CESSO</div>
+  <span class="s" style="left:0;top:309px">ao</span>
+  <div class="t3">Propósito</div>
+  <div class="ref">Gênesis 37:23,24</div>
+ </h1>
+ <img class="logo" src="assets/logo-expansao.png" alt="expansão">
+</main>
+<script>
+// encaixa "do"/"ao" à esquerda das palavras e alinha o versículo ao fim de PROPÓSITO, como no flyer
+const r=(s)=>document.querySelector(s);
+const range=(el)=>{const g=document.createRange();g.selectNodeContents(el);return g.getBoundingClientRect()};
+document.fonts.ready.then(()=>{
+ const t=r('.title').getBoundingClientRect(), p2=range(r('.t2')), p3=range(r('.t3'));
+ const [d,a]=document.querySelectorAll('.title .s');
+ d.style.left=(p2.left-t.left-d.offsetWidth+10)+'px';
+ a.style.left=(p3.left-t.left-a.offsetWidth-12)+'px';
+ const ref=r('.ref'); ref.style.left=(p3.right-t.left-ref.offsetWidth)+'px';
+});
+</script>
+</body></html>
