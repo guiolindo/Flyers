@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Culto Expansão 14/11</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1430;--navy2:#13244f;--gold:#e8b04a;--gold2:#c98a2c;--fg:#fff;--soft:#b9c3dd;--w:1080px;--h:1350px;--m:64px}
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h);background:var(--navy);color:var(--fg);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
+.flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:linear-gradient(180deg,#0d1a3d 0%,var(--navy) 55%,#060c1f 100%)}
+/* foto do louvor tingida de azul, só na metade de baixo */
+.crowd{position:absolute;left:-120px;top:620px;width:1320px;height:730px;object-fit:cover;object-position:50% 55%;
+ filter:grayscale(1) brightness(.55) contrast(1.2);mix-blend-mode:luminosity;opacity:.45;
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 35%);mask-image:linear-gradient(180deg,transparent,#000 35%)}
+.bible{position:absolute;left:0;top:0;width:1080px;height:760px;object-fit:cover;object-position:65% 45%;
+ filter:grayscale(1) brightness(.7) contrast(1.15);mix-blend-mode:luminosity;opacity:.22;
+ -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
+.tint{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,20,48,.55) 70%,rgba(6,12,31,.9) 100%)}
+/* linhas finas douradas de moldura */
+.frame{position:absolute;inset:26px;border:1.5px solid rgba(232,176,74,.35);pointer-events:none}
+.top{position:absolute;left:var(--m);right:var(--m);top:58px;display:flex;align-items:center;justify-content:space-between}
+.top img{height:42px}
+.top span{font-weight:600;font-size:19px;letter-spacing:6px;color:var(--soft);text-transform:uppercase}
+.kicker{position:absolute;left:0;right:0;top:142px;text-align:center;font-weight:700;font-size:22px;letter-spacing:10px;color:var(--gold);text-transform:uppercase}
+.tbox{position:absolute;left:var(--m);right:var(--m);top:186px;height:250px;border:3px dashed rgba(255,255,255,.4);border-radius:18px;
+ display:flex;align-items:center;justify-content:center;text-align:center;font-family:Anton;font-size:84px;line-height:1.05;color:var(--gold)}
+.ref{position:absolute;left:0;right:0;top:452px;text-align:center;font-weight:600;font-size:22px;letter-spacing:5px;color:var(--soft);text-transform:uppercase}
+/* disco dourado chapado atrás da cabeça */
+.disc{position:absolute;left:50%;top:520px;width:600px;height:600px;margin-left:-300px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#f6cf7a 0%,var(--gold) 45%,var(--gold2) 100%)}
+.ring{position:absolute;left:50%;top:494px;width:652px;height:652px;margin-left:-326px;border-radius:50%;border:1.5px solid rgba(232,176,74,.55)}
+.person{position:absolute;left:178px;top:540px;width:700px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+.bshadow{position:absolute;left:175px;top:1185px;width:560px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent);filter:blur(4px)}
+/* bloco de data tipo calendário */
+.cal{position:absolute;left:var(--m);top:780px;width:170px;background:#fff;color:var(--navy);text-align:center;border-radius:14px;overflow:hidden;
+ box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.cal .d{background:var(--navy2);color:var(--gold);font-weight:800;font-size:24px;letter-spacing:4px;padding:8px 0}
+.cal .n{font-family:Anton;font-size:104px;line-height:1;padding-top:8px}
+.cal .m{font-weight:800;font-size:26px;letter-spacing:6px;margin-top:-4px}
+.cal .h{margin-top:10px;background:var(--gold);font-weight:800;font-size:30px;padding:6px 0}
+.pre{position:absolute;right:var(--m);top:860px;text-align:right;line-height:1.1}
+.pre small{display:block;font-weight:600;font-size:20px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+.pre b{display:block;font-weight:800;font-size:32px;margin-top:6px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:118px;background:#050a19;border-top:2px solid var(--gold);
+ display:flex;align-items:center;justify-content:center;gap:22px}
+.foot img{height:78px}
+.info{line-height:1.25}
+.info .s{font-weight:700;font-size:22px;color:var(--gold)}
+.info .a{font-weight:600;font-size:22px}
+.info .p{font-weight:500;font-size:16px;color:var(--soft);letter-spacing:1px;text-transform:uppercase}
+.grain{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay}
+</style>
+</head>
+<body><main class="flyer">
+ <img class="bible" src="assets/fundo-biblia.jpg" alt="">
+ <img class="crowd" src="assets/fundo-louvor.jpg" alt="">
+ <div class="tint"></div>
+ <div class="frame"></div>
+ <div class="top"><img src="assets/logo-expansao.png" alt="expansão"><span>Nova Contagem</span></div>
+ <div class="kicker">Culto Expansão</div>
+ <div class="tbox">[ TEMA DA<br>MENSAGEM ]</div>
+ <div class="ref">[Versículo]</div>
+ <div class="ring"></div>
+ <div class="disc"></div>
+ <div class="bshadow"></div>
+ <img class="person" src="assets/preletor-14nov.png" alt="Preletor">
+ <div class="cal"><div class="d">SÁB</div><div class="n">14</div><div class="m">NOV</div><div class="h">18H</div></div>
+ <div class="pre"><small>Preletor</small><b>[NOME DO<br>PRELETOR]</b></div>
+ <div class="foot">
+  <img src="assets/logo-igreja-recorte.png" alt="Igreja Pentecostal Deus é Amor">
+  <div class="info">
+   <div class="s">Setorial Nova Contagem</div>
+   <div class="a">R. VL-6, 1000 · Nova Contagem, Contagem - MG</div>
+   <div class="p">Pastor responsável: Pb. José Marcos</div>
+  </div>
+ </div>
+ <svg class="grain" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</main></body></html>
