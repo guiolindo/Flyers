@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Culto Expansão 14/11</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Yellowtail&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0606;--red:#e3261c;--red2:#9c120c;--org:#ff6a1a;--fg:#fff;--soft:#d9c9c4;--w:1080px;--h:1350px;--m:66px}
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased}
+.flyer{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--bg)}
+/* fotos de fundo escurecidas */
+.bg-top{position:absolute;left:0;top:0;width:1080px;height:760px;object-fit:cover;object-position:60% 40%;
+ filter:grayscale(.6) brightness(.38) contrast(1.1) sepia(.35);opacity:.9;
+ -webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 40%,transparent 100%)}
+.bg-crowd{position:absolute;left:-140px;top:560px;width:1360px;height:790px;object-fit:cover;object-position:50% 60%;
+ filter:grayscale(.55) brightness(.45) contrast(1.15) sepia(.45) hue-rotate(-12deg);
+ -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%);mask-image:linear-gradient(180deg,transparent 0%,#000 30%)}
+.tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,6,6,.55) 0%,rgba(11,6,6,.15) 40%,rgba(60,6,4,.35) 70%,rgba(11,6,6,.85) 100%)}
+/* palavra gigante cortada no topo */
+.ghost{position:absolute;left:-20px;right:-20px;top:-58px;text-align:center;font-family:'Abril Fatface',serif;font-size:250px;line-height:1;
+ color:rgba(255,255,255,.10);filter:blur(1.5px);letter-spacing:-2px;white-space:nowrap}
+.ghost em{font-family:Yellowtail;font-style:normal;color:rgba(255,106,26,.28);font-size:120px;vertical-align:top}
+/* luz de palco */
+.spot{position:absolute;right:-160px;bottom:120px;width:560px;height:560px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,220,200,.18) 25%,transparent 62%)}
+.spot2{position:absolute;left:-200px;top:520px;width:460px;height:460px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,110,40,.30) 0%,transparent 65%)}
+.band{position:absolute;left:0;top:0}
+.person{position:absolute;left:222px;top:196px;width:720px;
+ -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 97%);mask-image:linear-gradient(180deg,#000 72%,transparent 97%)}
+.pshadow{position:absolute;inset:0;filter:drop-shadow(0 12px 30px rgba(0,0,0,.7))}
+.logo{position:absolute;top:56px;left:0;right:0;text-align:center}
+.logo img{height:52px;display:block;margin:0 auto}
+.logo small{display:block;margin-top:4px;font-weight:600;font-size:20px;color:#fff;letter-spacing:6px;padding-left:6px;text-transform:uppercase}
+.label{position:absolute;top:300px;line-height:1.12;font-size:27px}
+.label small{display:block;font-weight:700;font-size:25px;color:var(--org)}
+.label b{display:block;font-weight:600}
+.label.l{left:var(--m)} .label.r{right:var(--m);text-align:left}
+.title{position:absolute;left:0;right:0;top:612px;height:360px;text-shadow:0 6px 24px rgba(0,0,0,.55)}
+.title .s{position:absolute;font-family:Yellowtail;color:#fff;font-size:74px;line-height:1;transform:rotate(-10deg)}
+.t2{position:absolute;left:0;right:0;top:20px;text-align:center;font-family:'Abril Fatface',serif;font-size:160px;line-height:1;letter-spacing:-2px}
+.t2 .o{color:var(--org)}
+.t3{position:absolute;left:0;right:0;top:182px;text-align:center;font-family:Anton;font-size:172px;line-height:1;color:var(--org);text-transform:uppercase;letter-spacing:3px}
+.title .tbox{position:absolute;left:110px;right:110px;top:20px;height:330px;border:4px dashed rgba(255,255,255,.55);border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Anton;font-size:100px;line-height:1.05;color:var(--org);background:rgba(0,0,0,.35)}
+.title .ref{position:absolute;right:110px;top:366px;font-weight:700;font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#fff}
+.date{position:absolute;left:50%;top:1040px;transform:translateX(-50%);white-space:nowrap;
+ background:rgba(120,14,8,.78);border:1px solid rgba(255,120,80,.35);padding:10px 34px;border-radius:12px;font-weight:700;font-size:44px;
+ box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.date span{color:#ffb38a;font-weight:600}
+.foot{position:absolute;left:150px;right:var(--m);bottom:44px;display:flex;align-items:center;gap:20px}
+.foot img{height:84px;flex:none}
+.info{line-height:1.2}
+.info .s{font-weight:700;font-size:25px;color:var(--org)}
+.info .a{font-weight:700;font-size:25px}
+.info .p{font-weight:500;font-size:18px;color:var(--soft);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.grain{position:absolute;inset:0;opacity:.1;mix-blend-mode:overlay}
+</style>
+</head>
+<body><main class="flyer">
+ <img class="bg-top" src="assets/fundo-biblia.jpg" alt="">
+ <img class="bg-crowd" src="assets/fundo-louvor.jpg" alt="">
+ <div class="tint"></div>
+ <div class="ghost">EXPANSÃO</div>
+ <div class="spot2"></div>
+ <svg class="band" width="1080" height="1350" viewBox="0 0 1080 1350"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a2a"/><stop offset=".5" stop-color="#e3261c"/><stop offset="1" stop-color="#8e0f08"/></linearGradient>
+  <linearGradient id="bgf" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>
+  <path d="M-40 660 Q 540 300 1120 660 L1120 760 Q 540 410 -40 760 Z" fill="url(#bg)"/>
+  <path d="M-40 660 Q 540 300 1120 660 L1120 760 Q 540 410 -40 760 Z" fill="url(#bgf)"/>
+  <path d="M-40 660 Q 540 300 1120 660" fill="none" stroke="#ff8a5a" stroke-width="2" opacity=".6"/></svg>
+ <div class="pshadow"><img class="person" src="assets/preletor-14nov.png" alt="Preletor"></div>
+ <div class="spot"></div>
+ <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"><small>Nova Contagem</small></div>
+ <div class="label l"><small>Preletor:</small><b>[NOME DO<br>PRELETOR]</b></div>
+ <h1 class="title">
+  <div class="tbox">[ TEMA DA<br>MENSAGEM ]</div>
+  <div class="ref">[VERSÍCULO]</div>
+ </h1>
+ <div class="date">Sábado, 14 de Novembro <span>às</span> 18h</div>
+ <div class="foot">
+  <img src="assets/logo-igreja-recorte.png" alt="Igreja Pentecostal Deus é Amor">
+  <div class="info">
+   <div class="s">Setorial Nova Contagem</div>
+   <div class="a">R. VL-6, 1000 · Nova Contagem, Contagem - MG</div>
+   <div class="p">Pastor responsável: Pb. José Marcos</div>
+  </div>
+ </div>
+ <svg class="grain" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</main></body></html>
