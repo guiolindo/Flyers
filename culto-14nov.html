@@ -27,8 +27,8 @@ html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);fo
 .spot2{position:absolute;left:-200px;top:520px;width:460px;height:460px;border-radius:50%;
  background:radial-gradient(circle,rgba(255,110,40,.30) 0%,transparent 65%)}
 .band{position:absolute;left:0;top:0}
-.person{position:absolute;left:222px;top:196px;width:720px;
- -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 97%);mask-image:linear-gradient(180deg,#000 72%,transparent 97%)}
+.person{position:absolute;left:221px;top:178px;width:630px}
+.bshadow{position:absolute;left:215px;top:780px;width:560px;height:50px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);filter:blur(4px)}
 .pshadow{position:absolute;inset:0;filter:drop-shadow(0 12px 30px rgba(0,0,0,.7))}
 .logo{position:absolute;top:56px;left:0;right:0;text-align:center}
 .logo img{height:52px;display:block;margin:0 auto}
@@ -37,14 +37,14 @@ html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);fo
 .label small{display:block;font-weight:700;font-size:25px;color:var(--org)}
 .label b{display:block;font-weight:600}
 .label.l{left:var(--m)} .label.r{right:var(--m);text-align:left}
-.title{position:absolute;left:0;right:0;top:612px;height:360px;text-shadow:0 6px 24px rgba(0,0,0,.55)}
+.title{position:absolute;left:0;right:0;top:830px;height:240px;text-shadow:0 6px 24px rgba(0,0,0,.55)}
 .title .s{position:absolute;font-family:Yellowtail;color:#fff;font-size:74px;line-height:1;transform:rotate(-10deg)}
 .t2{position:absolute;left:0;right:0;top:20px;text-align:center;font-family:'Abril Fatface',serif;font-size:160px;line-height:1;letter-spacing:-2px}
 .t2 .o{color:var(--org)}
 .t3{position:absolute;left:0;right:0;top:182px;text-align:center;font-family:Anton;font-size:172px;line-height:1;color:var(--org);text-transform:uppercase;letter-spacing:3px}
-.title .tbox{position:absolute;left:110px;right:110px;top:20px;height:330px;border:4px dashed rgba(255,255,255,.55);border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Anton;font-size:100px;line-height:1.05;color:var(--org);background:rgba(0,0,0,.35)}
-.title .ref{position:absolute;right:110px;top:366px;font-weight:700;font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#fff}
-.date{position:absolute;left:50%;top:1040px;transform:translateX(-50%);white-space:nowrap;
+.title .tbox{position:absolute;left:110px;right:110px;top:0;height:190px;border:4px dashed rgba(255,255,255,.55);border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Anton;font-size:76px;line-height:1.05;color:var(--org);background:rgba(0,0,0,.35)}
+.title .ref{position:absolute;right:110px;top:200px;font-weight:700;font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#fff}
+.date{position:absolute;left:50%;top:1084px;transform:translateX(-50%);white-space:nowrap;
  background:rgba(120,14,8,.78);border:1px solid rgba(255,120,80,.35);padding:10px 34px;border-radius:12px;font-weight:700;font-size:44px;
  box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .date span{color:#ffb38a;font-weight:600}
@@ -69,6 +69,7 @@ html,body{width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);fo
   <path d="M-40 660 Q 540 300 1120 660 L1120 760 Q 540 410 -40 760 Z" fill="url(#bg)"/>
   <path d="M-40 660 Q 540 300 1120 660 L1120 760 Q 540 410 -40 760 Z" fill="url(#bgf)"/>
   <path d="M-40 660 Q 540 300 1120 660" fill="none" stroke="#ff8a5a" stroke-width="2" opacity=".6"/></svg>
+ <div class="bshadow"></div>
  <div class="pshadow"><img class="person" src="assets/preletor-14nov.png" alt="Preletor"></div>
  <div class="spot"></div>
  <div class="logo"><img src="assets/logo-expansao.png" alt="expansão"><small>Nova Contagem</small></div>
