@@ -60,7 +60,14 @@ Peça o tema sempre; ele melhora muito o resultado.
 - Não repetir sempre: logo topo → rótulo → título → pílula de data → rodapé. Isso é "modelo".
 - Começar pela **ideia visual** (1 frase), depois o layout.
 
-## 6. Textos
+## 6. Símbolos com identidade própria
+
+Bandeiras de países, logos de outras igrejas/ministérios e símbolos oficiais **mantêm as cores
+originais**, mesmo fora da paleta da arte — quando o tema é o próprio país/instituição, o símbolo
+é o assunto (ex.: Culto de Missões pelo Japão: bandeira branca e vermelha sobre o azul). Integre
+com luz, sombra e posição, não recolorindo. Vermelho forte: usar em área pequena para não exagerar.
+
+## 7. Textos
 
 - "Preletor:"/"Preletora:" + nome. Data legível ("SÁBADO · 14.11 · 18H").
 - Rodapé: setorial, endereço **com bairro**, pastor responsável.
@@ -68,7 +75,7 @@ Peça o tema sempre; ele melhora muito o resultado.
 - Não inventar slogans/rotulos ("Texto base:" ele mandou tirar; "Culto Expansão" no rótulo
   lateral foi invenção minha — evitar).
 
-## 7. Entrega
+## 8. Entrega
 
 - PNG 1080×1350 (renderizado em 2160×2700). Story/A4 só se pedir.
 - PDF de render HTML fica gigante (30–55 MB): não subir; gerar só para impressão.
