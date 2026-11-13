@@ -1,0 +1,76 @@
+# Diretrizes de design (aprendidas com o Guilherme)
+
+Tudo aqui veio de feedback direto dele durante as artes de out–nov/2026.
+
+## O nível esperado
+
+"Ninguém vai olhar rapidão e já ver que é uma arte boa" é o padrão que ele cobra.
+As referências (`referencias/`) são de designers que usam Photoshop/Illustrator; o resultado
+precisa parecer feito lá, **não Canva**. Ele reprovou como "Canva padrão" artes limpas demais,
+com fontes digitadas e caixinhas; e reprovou como "exagerado" artes cheias de efeito pronto.
+
+## 1. Hierarquia visual (a primeira coisa)
+
+- Um elemento dominante (título gigante **ou** a pessoa), depois data/hora, depois preletor,
+  depois rodapé. Tamanhos bem diferentes entre os níveis.
+- Teste: reduzida a 300 px, dá para dizer em 3 s o quê / quando / quem?
+- A v4 do Vitor (amarela, gráfica) foi reprovada por **falta de hierarquia**; a v5 (título
+  "EXPAN/SÃO" gigante + pessoa sobrepondo) foi a que ele achou melhor.
+
+## 2. Título = lettering moldado para a arte
+
+Nas referências o título nunca é só uma fonte digitada: as letras são redesenhadas e viram
+quase um logo do evento.
+- "Identidade": "IDEN" bloco + "tidade" manuscrito + traço que vira digital.
+- "Sobrenatural": o "O" vira ícone com setas.
+- "A Palavra de Deus": "DEUS/PÉS" em pincel entrelaçados à lâmpada/Bíblia em traço.
+- Flow "Se Me Ion": letras viram ilustração com mãos e chamas.
+- "Obreiros": faixa recortando letras; pregador saindo de dentro do título.
+
+Como fazer aqui: transformar letras em formas (máscaras/vetor) e editar — recortar, unir com
+símbolo, esticar traço, trocar letra por ícone. **Sem tema**, trabalhar a marca: o "x" do logo
+Expansão é uma seta → X vira a seta amarela, letras "expandindo", corte em forma de seta,
+pessoa saindo de dentro de uma letra. **Com tema**, o lettering nasce da ideia do tema.
+Peça o tema sempre; ele melhora muito o resultado.
+
+## 3. Fundo: presença controlada
+
+- O fundo precisa "chamar atenção" e ter muitos elementos, **mas cada um sutil** (10–30%).
+  Riqueza vem da soma de camadas discretas, não de 2–3 efeitos fortes.
+- Receita das referências: **várias fotos de culto em duotom** (multidão, mãos levantadas,
+  oração) mescladas com máscaras suaves; palavra da marca repetida gigante e apagada;
+  cópia fantasma do preletor; retícula/halftone; grão; luz quente atrás da pessoa.
+- Lens flare forte, raios brilhantes, fumaça sintética, contornos neon = "cara de IA"/exagero.
+- Paleta: uma cor dominante + um destaque (RGNR âmbar/creme, Obreiros azul/laranja,
+  Flow verde/bege, Expansão amarelo/preto).
+
+## 4. Pessoa integrada, não colada
+
+- Recorte limpo (sem franja do fundo antigo, sem véu nos cabelos), cor tratada para a cena,
+  sombra de contato, luz coerente. Contorno brilhante igual em volta toda denuncia "adesivo".
+- Corte da foto (mesa, braço) nunca em linha reta visível: some com degradê no fundo ou é
+  escondido por elemento à frente. Fazer o braço sumir cedo demais "parece sem braço".
+- A pessoa pode sobrepor o título (profundidade): cabeça na frente do pé das letras.
+- Bíblia na frente da pessoa foi pedida numa arte e depois retirada no teste — perguntar.
+
+## 5. Redesign e consistência
+
+- Quando ele pede repaginação, **mudar o conceito** (paleta, estrutura, tipo de fundo), não
+  reaproveitar o layout anterior com outro fundo.
+- Não repetir sempre: logo topo → rótulo → título → pílula de data → rodapé. Isso é "modelo".
+- Começar pela **ideia visual** (1 frase), depois o layout.
+
+## 6. Textos
+
+- "Preletor:"/"Preletora:" + nome. Data legível ("SÁBADO · 14.11 · 18H").
+- Rodapé: setorial, endereço **com bairro**, pastor responsável.
+- Versículo pequeno, alinhado ao fim do título (ex.: "GÊNESIS 37:23,24"), se houver tema.
+- Não inventar slogans/rotulos ("Texto base:" ele mandou tirar; "Culto Expansão" no rótulo
+  lateral foi invenção minha — evitar).
+
+## 7. Entrega
+
+- PNG 1080×1350 (renderizado em 2160×2700). Story/A4 só se pedir.
+- PDF de render HTML fica gigante (30–55 MB): não subir; gerar só para impressão.
+- "Tema" separado: PNG 1920×1080, fundo preto, só o título + logo Expansão, **fiel ao título
+  da arte** (sem contorno/adesivo — ele reprovou).

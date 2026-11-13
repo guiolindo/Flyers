@@ -1,0 +1,34 @@
+# Histórico das artes e feedback do Guilherme
+
+## Culto 17/10/2026 — "Do processo ao propósito" (Ketley Sara, Gn 37:23,24)
+
+| Versão | O que era | Feedback |
+|---|---|---|
+| HTML v1–v2 | roxo/dourado, foto com fundo | pediu tirar o fundo da pessoa e olhar as referências |
+| v3 | fundo rico (fumaça, flares, silhuetas) | "logo com caixa branca gigante", fundo "sem sal" |
+| v4 | colagem papel rasgado clara | "muito com cara de IA" |
+| v5 | colagem com pinturas de domínio público | "palavras por cima da cabeça sem sentido", "ficou simples demais" — não gostou |
+| **final** | estilo Vigília escuro, faixa vermelha, fotos dele de fundo (louvor + Bíblia) | aprovada com ajustes: tirar "Texto base", centralizar "NOVA CONTAGEM", tratar a pessoa (cor/borda) |
+
+Arquivo: `processo-ao-proposito-feed-1080x1350.png` (`flyer.html`).
+Tema 1920×1080 fundo preto: `tema-processo-ao-proposito-1920x1080.png` (`tema.html`) —
+primeira tentativa com contorno "adesivo" foi reprovada: **fiel ao original**.
+
+## Culto 14/11/2026 — Culto Expansão sem tema (Preletor Vitor)
+
+| Versão | Arquivo | Feedback |
+|---|---|---|
+| base HTML (vermelho) | `culto-14nov.html` | "mesmo layout do anterior, sem inovação" |
+| HTML v2 azul/dourado | `culto-14nov-v2.html` | "abaixo do nível das referências" |
+| HTML v3 palco + faixa dourada | `culto-14nov-v3.html` → `culto-expansao-14nov-feed-1080x1350.png` | usada como final provisória; ajustes: Bíblia na frente, braço (fade virou "sem braço" → escurecer na sombra), endereço com bairro, "Preletor" |
+| crítica geral | — | "parece Canva; referências parecem Photoshop/Illustrator" |
+| composto v1 | `compor_vitor.py` | "poucos elementos e exagerado" |
+| composto v2 | `compor_vitor_v2.py` | "melhorou, menos exagerado, mas simplificou demais" |
+| composto v3 | `compor_vitor_v3.py` | "mais exagerada; insistindo no mesmo fundo; você vê o problema e não corrige" |
+| v4 amarela gráfica | `compor_vitor_v4.py` | "mais desenvolvida, mas sem hierarquia, fundo não chama atenção, regrediu a Canva" |
+| **v5** | `compor_vitor_v5.py` → `culto-expansao-14nov-v5.png` | **"achei melhor"**; fontes ainda fracas → próximo passo é lettering moldado |
+
+## Lições consolidadas
+
+Ver `docs/DIRETRIZES-DESIGN.md`. Resumo: hierarquia; lettering moldado; fundo rico porém sutil;
+pessoa integrada; corrigir antes de entregar; redesign é mudar o conceito.
