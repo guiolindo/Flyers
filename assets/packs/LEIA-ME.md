@@ -48,3 +48,17 @@ Sugestões rápidas:
 
 Anton, Archivo Black, Bebas Neue, Cinzel, Cormorant Garamond, DM Sans, League Spartan, Montserrat, Oswald.
 Instaladas no sistema da sessão para o render funcionar sem internet (`~/.local/share/fonts`).
+
+## Acervo pessoal do Guilherme (2021–2026)
+
+| Pasta | Qtde | Destaques úteis |
+|---|---|---|
+| `Pessoas em igrejas` | 16 | **o mais valioso**: fotos de culto/louvor (mãos levantadas, multidão, palco com luz, oração com Bíblia). Ótimas como fundo escurecido |
+| `Background` | ~189 | fogo (`desktop-wallpaper-black-fire`), bokeh dourado (`21-212780…`), luzes vermelhas desfocadas, universo roxo, raios de luz na água, estrada ao pôr do sol, madeira, papéis brancos, grunge azul |
+| `Elementos` | ~127 PNG | Bíblia aberta (`pngwing.com (24)`), cálice e pão (Santa Ceia), coroa de louros dourada, trigo, raios de luz (`pngwing.com (22)`), poeira/terra (`19–21`), corrente, bússola, chamas, balões, círculos de pincel, splash |
+| `Fontes/extraidas` | 67 arquivos | Bride, Silvester, Renatta Signature, Deligante Smithasa (manuscritas), Belgium Victory, Storm Gust, Speedway, Nexa Rust (trial), Organic Relief |
+
+Cuidados:
+- Vários fundos têm **marca d'água** de banco de imagem (depositphotos, dreamstime, CanStock, pixers) — não usar em arte final.
+- Fontes "Demo / Trial / FreeVersion" (Nexa Rust, Demiela, Blackish) costumam ser só para uso pessoal; evitar em arte de cliente.
+- Muitos elementos são clipart (placas, ícones, camiseta) — pouco úteis para o estilo das referências.
