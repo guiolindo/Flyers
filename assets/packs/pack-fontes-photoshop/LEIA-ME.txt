@@ -1,0 +1,11 @@
+PACK DE FONTES PARA PHOTOSHOP
+
+Famílias incluídas:
+Bebas Neue, Oswald, Anton, League Spartan, Montserrat, Archivo Black,
+Cinzel, Cormorant Garamond e DM Sans.
+
+Instalação: abra cada arquivo .ttf ou .otf e clique em Instalar.
+No Photoshop, reinicie o programa depois da instalação.
+
+Licenças: as famílias vieram do repositório oficial Google Fonts.
+Leia o arquivo OFL.txt dentro de cada pasta antes de redistribuir ou modificar.

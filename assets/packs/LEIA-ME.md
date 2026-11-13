@@ -24,3 +24,27 @@ Sugestões rápidas:
 - Flare dourado: 02, 08, 100, 101, 112, 120, 141
 - Flare azul (combina com azul-marinho): 05, 103, 117, 127, 146
 - Fogos dourados discretos: 01, 04, 06, 104, 121, 130, 168
+
+## Fumaça, névoa e poeira — usar em modo Tela (Screen)
+
+| Pasta | Qtde | O que tem | Bom para |
+|---|---|---|---|
+| `Resource Boy - Smoke Textures` | ~228 | fumaça em fios/volutas, branca sobre preto | atmosfera de palco, fumaça subindo atrás da pessoa ou saindo do título |
+| `Resource Boy - Fog Textures` | ~200 | névoa/nuvem baixa, faixa larga horizontal | névoa no chão do palco, base da arte, separar a pessoa do fundo |
+
+(O pincel `.abr` do Photoshop ficou de fora: não dá para usar aqui.)
+
+## Texturas
+
+| Pasta | Qtde | Modo | Bom para |
+|---|---|---|---|
+| `Resource Boy - Grunge Textures` | ~250 | Tela (manchas brancas sobre preto) | desgaste e poeira por cima da arte inteira, letra com textura |
+| `Resource Boy - VHS Textures` | ~100 | Tela / Sobrepor | ruído de TV, chiado, faixas de glitch (arte jovem/retrô) |
+| `Resource Boy - Black Paper Textures` | ~48 | Sobrepor / Luz suave | papel escuro com vinco e dobra, fundo preto com "matéria" |
+| `Resource Boy - Crumpled Paper Textures` | ~100 | Multiplicar / Sobrepor | papel amassado, cartaz colado na parede |
+| `Resource Boy - White Paper Textures` | ~56 | Multiplicar | papel claro sutil, artes de fundo claro |
+
+## Fontes (`pack-fontes-photoshop/Fontes/`, licença OFL — livres)
+
+Anton, Archivo Black, Bebas Neue, Cinzel, Cormorant Garamond, DM Sans, League Spartan, Montserrat, Oswald.
+Instaladas no sistema da sessão para o render funcionar sem internet (`~/.local/share/fonts`).
