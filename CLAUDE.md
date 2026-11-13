@@ -10,6 +10,7 @@ O Guilherme acompanha quase sempre **pelo celular**: entregue sempre **PNG pront
 1. `docs/DIRETRIZES-DESIGN.md` — o que o Guilherme considera arte boa, erros já cometidos, regras.
 2. `docs/CLIENTE-EXPANSAO.md` — dados fixos do cliente (endereço, pastor, cores, logos).
 3. `referencias/LEIA-ME.md` — as 9 artes de referência e o que tirar de cada uma.
+   `referencias/guilherme/LEIA-ME.md` — flyers antigos do Guilherme: estilo e rodapé que o público conhece.
 4. `docs/PROCESSO-TECNICO.md` — como produzir (recorte, tratamento, composição em camadas, render).
 5. `docs/HISTORICO-E-FEEDBACK.md` — cada versão feita e o que o Guilherme disse dela.
 6. `docs/ARQUIVOS.md` — mapa do repositório (o que é cada arquivo/pasta).

@@ -19,6 +19,7 @@
 |---|---|
 | `docs/` | diretrizes, cliente, processo, histórico, este mapa |
 | `referencias/` | artes de referência + `LEIA-ME.md` com a análise |
+| `referencias/guilherme/` | flyers antigos do Guilherme (2021–2025) + análise; estilo dele, não nível |
 | `assets/` | fotos de preletores, recortes, logos prontos, fundos usados |
 | `assets/marca/` | logos e identidade do cliente (Drive) + `LEIA-ME.md` |
 | `assets/packs/` | packs de luz, fumaça, texturas, fontes e acervo pessoal + `LEIA-ME.md` |
