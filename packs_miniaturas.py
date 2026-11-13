@@ -5,9 +5,9 @@ from PIL import Image, ImageDraw
 raiz='assets/packs'; saida=os.path.join(raiz,'_miniaturas'); os.makedirs(saida,exist_ok=True)
 cell,cols,porfolha=180,10,100
 pastas=sorted({os.path.dirname(f) for f in glob.glob(raiz+'/**/*.*',recursive=True)
-               if f.lower().endswith(('.jpg','.png')) and '_miniaturas' not in f})
+               if f.lower().endswith(('.jpg','.png','.webp')) and '_miniaturas' not in f})
 for p in pastas:
-    fs=sorted(f for f in glob.glob(p+'/*') if f.lower().endswith(('.jpg','.png')))
+    fs=sorted(f for f in glob.glob(p+'/*') if f.lower().endswith(('.jpg','.png','.webp')))
     nome=os.path.relpath(p,raiz).replace('/',' - ')
     for k in range(0,len(fs),porfolha):
         lote=fs[k:k+porfolha]; rows=(len(lote)+cols-1)//cols
