@@ -27,7 +27,12 @@ primeira tentativa com contorno "adesivo" foi reprovada: **fiel ao original**.
 | composto v3 | `compor_vitor_v3.py` | "mais exagerada; insistindo no mesmo fundo; você vê o problema e não corrige" |
 | v4 amarela gráfica | `compor_vitor_v4.py` | "mais desenvolvida, mas sem hierarquia, fundo não chama atenção, regrediu a Canva" |
 | **v5** | `compor_vitor_v5.py` → `culto-expansao-14nov-v5.png` | **"achei melhor"**; fontes ainda fracas → próximo passo é lettering moldado |
-| v6 do zero | `compor_vitor_v6.py` → `culto-expansao-14nov-v6.png`; direção em `docs/direcao-arte/2026-11-14-vitor-v6.md` | P&B + amarelo; lettering "EXPANSÃO" crescendo com X da marca e rastros; aguardando feedback |
+| v6 do zero | `compor_vitor_v6.py` → `culto-expansao-14nov-v6.png`; direção em `docs/direcao-arte/2026-11-14-vitor-v6.md` | **"o pior de todos"**. Ranking dele: v5 amarela e a "versão 2 do início" disputam o 1º lugar; v6 por último |
+
+## Ranking do Guilherme (14/11)
+1º/2º: **v5 amarela** (`culto-expansao-14nov-v5.png`) e a **"versão 2 do início"** (confirmar qual:
+provavelmente `culto-expansao-14nov-v2-feed-1080x1350.png`, azul-marinho e dourado).
+Último: **v6** (P&B + lettering de letras crescentes) — não repetir essa direção.
 
 ## Lições consolidadas
 
