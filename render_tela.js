@@ -7,6 +7,6 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(file));
   await p.evaluate(() => document.fonts.ready);
   console.log('fontes ok:', await p.evaluate(() => document.fonts.check('100px "Abril Fatface"') && document.fonts.check('100px Anton')));
-  await p.screenshot({ path: out });
+  await p.screenshot({ path: out, omitBackground: !!process.env.TRANSP });
   await b.close();
 })();
