@@ -27,6 +27,7 @@ primeira tentativa com contorno "adesivo" foi reprovada: **fiel ao original**.
 | composto v3 | `compor_vitor_v3.py` | "mais exagerada; insistindo no mesmo fundo; você vê o problema e não corrige" |
 | v4 amarela gráfica | `compor_vitor_v4.py` | "mais desenvolvida, mas sem hierarquia, fundo não chama atenção, regrediu a Canva" |
 | **v5** | `compor_vitor_v5.py` → `culto-expansao-14nov-v5.png` | **"achei melhor"**; fontes ainda fracas → próximo passo é lettering moldado |
+| v6 do zero | `compor_vitor_v6.py` → `culto-expansao-14nov-v6.png`; direção em `docs/direcao-arte/2026-11-14-vitor-v6.md` | P&B + amarelo; lettering "EXPANSÃO" crescendo com X da marca e rastros; aguardando feedback |
 
 ## Lições consolidadas
 
