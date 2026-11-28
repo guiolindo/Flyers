@@ -50,3 +50,8 @@ Lição: **usar o acervo/packs de verdade** (texturas, pinceladas, fogo, faísca
 | v3 por zonas | `cantina/compor_cantina_v3.py` → `cantina/cantina-28nov-story-v3.png` | título → comida (sem texto por cima) → cardápio em painel → data + endereço |
 
 Lição: em peça com muita informação, **separar em zonas** (cada uma com uma função) e nunca pôr texto sobre o produto.
+| v3 por zonas | — | **"agora está confusa"** (4 lanches sobrepostos + anel de fogo + faíscas na mesma zona) |
+| v4 | `cantina/compor_cantina_v4.py` → `cantina/cantina-28nov-story-v4.png` | só o combo (cachorro-quente + refri) em destaque; cardápio com miniatura de cada item |
+
+Lições: no centro, **um herói só**; itens secundários entram como miniatura ao lado do preço.
+Técnica: sombra suave precisa de margem (senão o desfoque é cortado na borda da imagem e aparece um retângulo).
