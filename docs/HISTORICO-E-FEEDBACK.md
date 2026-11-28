@@ -46,3 +46,7 @@ pessoa integrada; corrigir antes de entregar; redesign é mudar o conceito.
 | v2 anúncio de lanchonete | `cantina/compor_cantina_v2.py` → `cantina/cantina-28nov-story-v2.png` | usa papel amassado, grunge amarelo, fogo, faíscas, pincelada, título 3D, selos de preço |
 
 Lição: **usar o acervo/packs de verdade** (texturas, pinceladas, fogo, faíscas) em toda peça; peça "limpa" demais = Canva.
+| v2 + endereço | idem | **"sem hierarquia, tudo se confundindo"** (selos e data por cima da comida, tudo competindo) |
+| v3 por zonas | `cantina/compor_cantina_v3.py` → `cantina/cantina-28nov-story-v3.png` | título → comida (sem texto por cima) → cardápio em painel → data + endereço |
+
+Lição: em peça com muita informação, **separar em zonas** (cada uma com uma função) e nunca pôr texto sobre o produto.
