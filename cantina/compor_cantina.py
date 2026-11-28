@@ -1,5 +1,5 @@
 # Story da Cantina do Expansão (1080×1920, renderizado em 2160×3840).
-# uso: python3 cantina/compor_cantina.py saida.png '{"cachorro":"9,00","torta":"8,00","refri":"4,00"}' "SÁBADO · 28/11"
+# uso: python3 cantina/compor_cantina.py saida.png '{"cachorro":"10,00","pao":"10,00","torta":"7,00"}' "HOJE · SÁBADO 28/11"
 # Preço que faltar sai como "R$ __" (nunca inventar preço).
 import json
 import sys
@@ -135,46 +135,47 @@ put(img, sc, 580, TY + 330)
 put(img, lay, 0, 0)
 
 # ---------------- comida (herói) ----------------
-CY = 2000
-refri = food('assets/cantina/refrigerante.webp', 860, 0)
-torta = food('assets/cantina/torta-frango.webp', 790, -8)
-dog = food('assets/cantina/cachorro-quente.webp', 1500, 6)
-# fumaça subindo do cachorro-quente (quentinho)
+refri = food('assets/cantina/refrigerante.webp', 760, 0)
+pao = food('assets/cantina/pao-com-linguica.png', 1000, -4)
+torta = food('assets/cantina/torta-frango.webp', 640, -8)
+dog = food('assets/cantina/cachorro-quente.webp', 1420, 6)
+# fumaça subindo dos lanches (quentinho)
 smk = f32(cover(PK + 'Fumaça, névoa e poeira/Resource Boy - Smoke Textures/06.jpg', 1400, 1200))
 sm = np.zeros((H, W, 3), np.float32)
 sm[1100:2300, 380:1780] = smk * np.array([1, .9, .78])
 img = screen(img, sm * radial(1080, 1700, 800, 600, 1.0)[..., None], .22)
 
-RX, RY = 140, 1330
-shadow(img, refri, RX, RY, 50, .7)
-put(img, refri, RX, RY)
-contact(img, RX + 560, RY + refri.height - 40, 420, 70, .7)
-TX_, TY_ = 1330, 1260
-DX, DY = 330, 1640
-contact(img, DX + 880, DY + dog.height - 150, 820, 120, .75)
-shadow(img, dog, DX, DY, 45, .8, 50)
-put(img, dog, DX, DY)
-contact(img, TX_ + 500, TY_ + torta.height - 90, 470, 80, .7)
-shadow(img, torta, TX_, TY_, 40, .8)
-put(img, torta, TX_, TY_)
+
+def item(im, x, y, cx_off, rx, blur=45, op=.8):
+    contact(img, x + cx_off, y + im.height - int(im.height * .12), rx, rx * .14, .7)
+    shadow(img, im, x, y, blur, op, 45)
+    put(img, im, x, y)
+
+
+item(refri, 90, 1300, 380, 330)                 # atrás, à esquerda
+item(pao, 1080, 1330, 520, 470)                 # atrás, à direita
+item(dog, 260, 1690, 760, 700)                  # frente, no centro
+item(torta, 1470, 2130, 320, 300)               # frente, à direita
 
 # ---------------- etiquetas de preço ----------------
 
 
-def tag(nome, valor, x, y, rot):
-    w, h = 640, 300
+def tag(nome, sub, valor, x, y, rot=0):
+    w, h = 640, 320
     im = Image.new('RGBA', (w + 40, h + 40), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([20, 20, 20 + w, 20 + h], 34, fill=INK + (240,), outline=Y + (255,), width=6)
-    d.text((52, 40), nome, font=font('Oswald[wght].ttf', 50, 'Bold'), fill=CR + (255,))
+    d.text((52, 36), nome, font=font('Oswald[wght].ttf', 48, 'Bold'), fill=CR + (255,))
+    if sub:
+        d.text((52, 92), sub, font=font('Oswald[wght].ttf', 40, 'Bold'), fill=Y + (255,))
     if valor:
         reais, cent = (valor.split(',') + ['00'])[:2]
-        fr, fc, fs = font('Anton-Regular.ttf', 170), font('Anton-Regular.ttf', 72), font('Anton-Regular.ttf', 64)
-        d.text((52, 140), 'R$', font=fs, fill=Y + (255,))
-        d.text((150, 88), reais, font=fr, fill=Y + (255,))
-        d.text((160 + d.textlength(reais, font=fr), 112), ',' + cent, font=fc, fill=Y + (255,))
+        fr, fc, fs = font('Anton-Regular.ttf', 160), font('Anton-Regular.ttf', 70), font('Anton-Regular.ttf', 62)
+        d.text((52, 196), 'R$', font=fs, fill=Y + (255,))
+        d.text((148, 140), reais, font=fr, fill=Y + (255,))
+        d.text((158 + d.textlength(reais, font=fr), 162), ',' + cent, font=fc, fill=Y + (255,))
     else:
-        d.text((52, 110), 'R$ __', font=font('Anton-Regular.ttf', 150), fill=Y + (255,))
+        d.text((52, 150), 'R$ __', font=font('Anton-Regular.ttf', 140), fill=Y + (255,))
     im = im.rotate(rot, expand=True, resample=Image.BICUBIC)
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
     sh.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(24)))
@@ -182,9 +183,11 @@ def tag(nome, valor, x, y, rot):
     put(img, im, x, y)
 
 
-TGY = 2790
-for i, (nm, k) in enumerate((('CACHORRO-QUENTE', 'cachorro'), ('TORTA DE FRANGO', 'torta'), ('REFRIGERANTE', 'refri'))):
-    tag(nm, PRECO.get(k), 50 + i * 690, TGY, 0)
+TGY = 2770
+for i, (nm, sub, k) in enumerate((('CACHORRO-QUENTE', '+ REFRI', 'cachorro'),
+                                  ('PÃO C/ LINGUIÇA', '+ REFRI', 'pao'),
+                                  ('TORTA DE FRANGO', '', 'torta'))):
+    tag(nm, sub, PRECO.get(k), 50 + i * 690, TGY)
 
 # ---------------- data + chamada (assinatura do Guilherme: bloco inclinado) ----------------
 blk = Image.new('RGBA', (1700, 380), (0, 0, 0, 0))
