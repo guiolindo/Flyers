@@ -14,6 +14,8 @@ O Guilherme acompanha quase sempre **pelo celular**: entregue sempre **PNG pront
 4. `docs/PROCESSO-TECNICO.md` — como produzir (recorte, tratamento, composição em camadas, render).
 5. `docs/HISTORICO-E-FEEDBACK.md` — cada versão feita e o que o Guilherme disse dela.
 6. `docs/ARQUIVOS.md` — mapa do repositório (o que é cada arquivo/pasta).
+7. `docs/PONTE-GPU.md` — usar o PC dele (RTX 2060) para render pesado via `ponte.py` (chave só em `PONTE_CHAVE`, nunca no repo).
+8. `docs/EVENTO-EXPANSAO-CAMP-2026.md` — regras do Camp (4–6/12): fotos, paleta, fontes, contatos.
 
 O skill `.claude/skills/flyer-eventos/SKILL.md` é o guia genérico de flyer; os docs acima
 **prevalecem** sobre ele quando houver conflito.

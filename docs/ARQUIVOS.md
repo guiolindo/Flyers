@@ -8,6 +8,8 @@
 | `recortar.py` | remove o fundo de uma foto de pessoa (rembg/birefnet) |
 | `tratar_foto.py` | trata cor e borda do recorte |
 | `packs_miniaturas.py` | gera folhas de miniaturas dos packs |
+| `ponte.py` | cliente da Ponte GPU (PC do Guilherme); precisa de `PONTE_CHAVE` no ambiente |
+| `render_tela.js` · `compor_tema_14nov.py` | tela de projetor 1920×1080 (render + acabamento) |
 | `compor_vitor*.py` | composições em camadas do flyer do Vitor (v1→v5; **v5 é o modelo atual**) |
 | `flyer.html` | flyer final "Do processo ao propósito" (17/10) |
 | `tema.html` | tema 1920×1080 fundo preto do 17/10 |
