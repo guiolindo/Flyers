@@ -237,18 +237,37 @@ sticker('TORTA DE FRANGO', '', PRECO.get('torta'), 1580, 2610, -6, 215)
 # ================= 5. DATA =================
 blk = Image.new('RGBA', (1800, 400), (0, 0, 0, 0))
 d = ImageDraw.Draw(blk)
-fd = font('Oswald[wght].ttf', 140, 'Bold')
+fd = font('Oswald[wght].ttf', 118, 'Bold')
 tw = d.textlength(DATA, font=fd)
-d.rectangle([0, 0, tw + 90, 200], fill=INK + (255,))
-d.text((45, 18), DATA, font=fd, fill=Y + (255,))
-fa = font('ArchivoBlack-Regular.ttf', 74)
+d.rectangle([0, 0, tw + 80, 170], fill=INK + (255,))
+d.text((40, 14), DATA, font=fd, fill=Y + (255,))
+fa = font('ArchivoBlack-Regular.ttf', 62)
 t2 = 'LOGO APÓS O CULTO'
-d.rectangle([60, 200, 60 + d.textlength(t2, font=fa) + 80, 330], fill=CR + (255,))
-d.text((100, 218), t2, font=fa, fill=INK + (255,))
+d.rectangle([50, 170, 50 + d.textlength(t2, font=fa) + 70, 280], fill=CR + (255,))
+d.text((85, 186), t2, font=fa, fill=INK + (255,))
 blk = blk.crop(blk.getbbox()).rotate(-3, expand=True, resample=Image.BICUBIC)
-BX, BY = (W - blk.width) // 2, 3150
+BX, BY = (W - blk.width) // 2, 2860
 soft_shadow(img, blk, BX, BY, 20, .8)
 put(img, blk, BX, BY)
+
+# endereço (pílula preta com pino), acima da área que o Instagram cobre
+ft1, ft2 = font('Oswald[wght].ttf', 50, 'Bold'), font('Oswald[wght].ttf', 42, 'Medium')
+l1, l2 = 'SETORIAL NOVA CONTAGEM  ·  R. VL-6, 1000', 'Nova Contagem, Contagem - MG'
+dd = ImageDraw.Draw(Image.new('L', (1, 1)))
+pw = int(max(dd.textlength(l1, font=ft1), dd.textlength(l2, font=ft2))) + 200
+pil = Image.new('RGBA', (pw, 170), (0, 0, 0, 0))
+d = ImageDraw.Draw(pil)
+d.rounded_rectangle([0, 0, pw - 1, 169], 40, fill=INK + (235,), outline=Y + (255,), width=4)
+cx, cy = 70, 85                                           # pino de localização
+d.ellipse([cx - 26, cy - 46, cx + 26, cy + 6], fill=Y + (255,))
+d.polygon([(cx - 22, cy - 6), (cx + 22, cy - 6), (cx, cy + 40)], fill=Y + (255,))
+d.ellipse([cx - 10, cy - 30, cx + 10, cy - 10], fill=INK + (255,))
+d.text((130, 22), l1, font=ft1, fill=Y + (255,))
+d.text((130, 92), l2, font=ft2, fill=CR + (255,))
+PX_, PY_ = (W - pw) // 2, BY + blk.height + 25
+soft_shadow(img, pil, PX_, PY_, 16, .7, 8, 14)
+put(img, pil, PX_, PY_)
+print('endereço termina em y', PY_ + 170, '(story seguro até ~3440)')
 
 # ================= 6. ACABAMENTO =================
 dust = f32(cover(PK + 'Texturas/Resource Boy - Grunge Textures/007.jpg', W, H))
