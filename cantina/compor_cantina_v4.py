@@ -120,19 +120,22 @@ img = screen(img, fm * radial(W / 2, 2250, 1500, 500, .8)[..., None], .75)
 img = screen(img, radial(W / 2, 1800, 1100, 800, 2.0)[..., None] * np.array([1, .6, .22]), .45)
 
 # ================= 2. COMIDA: combo em destaque =================
-refri = food('assets/cantina/refrigerante.webp', 720, 0)
-dog = food('assets/cantina/cachorro-quente.webp', 1180, 4)
+refri = food('assets/cantina/refrigerante.webp', 560, 6)
+pao = food('assets/cantina/pao-com-linguica.png', 820, 14)
+torta = food('assets/cantina/torta-frango.webp', 500, -20)
+dog = food('assets/cantina/cachorro-quente.webp', 1120, -6)
 smk = f32(cover(PK + 'Fumaça, névoa e poeira/Resource Boy - Smoke Textures/06.jpg', 1500, 1100))
 sm = np.zeros((H, W, 3), np.float32)
 sm[1100:2200, 330:1830] = smk
-img = screen(img, sm * radial(1000, 1550, 800, 500, 1.0)[..., None], .18)
-RFX, RFY = 1300, 2340 - 140 - 860
-soft_shadow(img, refri, RFX, RFY, 45, .85)
-put(img, refri, RFX, RFY)
-DGX, DGY = 170, 2345 - dog.height
-soft_shadow(img, dog, DGX, DGY, 50, .9, 20, 60)
-put(img, dog, DGX, DGY)
-print('cachorro-quente: topo', DGY, 'x', DGX, '-', DGX + dog.width, '| refri topo', RFY)
+img = screen(img, sm * radial(1080, 1550, 850, 500, 1.0)[..., None], .18)
+# camadas: atrás (pão à esquerda, refri à direita) -> frente (cachorro-quente no centro, torta à direita)
+POS = {}
+for nome, im, x, y, bl in (('pao', pao, 40, 1300, 40), ('refri', refri, 1560, 1275, 45),
+                           ('dog', dog, 470, 2345 - dog.height, 50), ('torta', torta, 1560, 2350 - torta.height, 40)):
+    soft_shadow(img, im, x, y, bl, .88, 18, 50)
+    put(img, im, x, y)
+    POS[nome] = (x, y, x + im.width, y + im.height)
+print('comida:', POS)
 
 # ================= 3. TÍTULO (zona 500–1100) =================
 TOP = 480
@@ -233,7 +236,7 @@ d.text((cx0 + 70, 8), l1, font=ft1, fill=CR + (255,))
 d.text((cx0 + 70 + (w1 - d.textlength(l2, font=ft2)) / 2, 70), l2, font=ft2, fill=(210, 200, 180, 255))
 AY = BY + blk.height + 20
 put(img, lay, 0, AY)
-print('título até', SCY + sc.height, '| comida', DGY, '-', DGY + dog.height, '| cardápio', MY, '-', MY + MH, '| data', BY, '-', BY + blk.height, '| endereço até', AY + 130)
+print('título até', SCY + sc.height, '| comida', min(v[1] for v in POS.values()), '-', max(v[3] for v in POS.values()), '| cardápio', MY, '-', MY + MH, '| data', BY, '-', BY + blk.height, '| endereço até', AY + 130)
 
 # ================= 6. ACABAMENTO =================
 dust = f32(cover(PK + 'Texturas/Resource Boy - Grunge Textures/007.jpg', W, H))
