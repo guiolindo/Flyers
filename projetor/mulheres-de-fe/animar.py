@@ -44,6 +44,29 @@ MV[_v['y']:_v['y'] + _a.shape[0], _v['x']:_v['x'] + _a.shape[1]] = _a[..., 3]
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 BG_GLOW = np.clip(1 - np.sqrt(((xx - W / 2) / 1100) ** 2 + ((yy - 560) / 620) ** 2), 0, 1) ** 2
+GOLD_GLOW = (np.clip(1 - np.sqrt(((xx - W / 2) / 1000) ** 2 + ((yy - 500) / 330) ** 2), 0, 1) ** 1.8)[..., None] * np.array([.94, .71, .27])
+VIG = np.clip(1.25 - np.sqrt(((xx / W - .5) * 1.2) ** 2 + (yy / H - .45) ** 2) * 1.25, .3, 1)[..., None]
+img_ = lambda n: np.asarray(Image.open(os.path.join(D, n)).convert('RGB')).astype(np.float32) / 255
+FUNDO = img_('fundo.png')
+FEIXES = (np.asarray(Image.open(os.path.join(D, 'feixes.png'))).astype(np.float32) / 255)[..., None] * np.array([1, .9, .74])
+NEV = img_('nevoa.jpg') * np.array([.85, .9, 1.0])            # névoa levemente azulada
+NEV = np.concatenate([NEV, NEV[:, :W]], 1)                     # para fatiar com volta
+NEV_M = np.clip(np.arange(NEV.shape[0])[:, None, None] / NEV.shape[0], 0, 1)
+FLARE = img_('flare.jpg')
+FY = L['flare_y']
+FLARE_M = np.clip(1 - np.abs(np.arange(W) - W / 2) / 1150, 0, 1)[None, :, None] ** .8
+GRAO = [np.random.default_rng(k).normal(0, .02, (H, W, 1)).astype(np.float32) for k in range(4)]
+FLARE = np.roll(FLARE, 270, axis=1)                             # estrela do flare no centro
+FLARE[:, :270] = FLARE[:, 270:540][:, ::-1]                    # sem emenda na volta
+# fundo fixo pré-composto (o que só "respira" vira um ganho por quadro)
+BASE = FUNDO + BG_GLOW[..., None] * np.array([.07, .10, .19])
+BASE = 1 - (1 - BASE) * (1 - FEIXES * .16)
+BASE = 1 - (1 - BASE) * (1 - GOLD_GLOW * .22)
+BASE = (BASE * VIG).astype(np.float32)
+NEV = (NEV * .32).astype(np.float32)
+NEV_M = (NEV_M * VIG[H - NEV.shape[0]:]).astype(np.float32)
+FLARE = (FLARE * FLARE_M).astype(np.float32)
+BLOOM = BLOOM.astype(np.float32)
 
 # partículas (poeira dourada) — trajetórias periódicas em 60 s, então o loop não tem emenda
 rng = np.random.default_rng(28)
@@ -114,7 +137,10 @@ def quadro(t_loop, intro=None):
     img = np.zeros((H, W, 3), np.float32)
     breath = .5 + .5 * math.sin(2 * math.pi * 2 * t_loop / T_LOOP)
     vis = 1.0 if intro is None else ease((intro - .1) / 1.5)
-    img += BG_GLOW[..., None] * np.array([.07, .10, .19]) * (.8 + .2 * breath) * vis
+    img += BASE * (np.float32(vis) * np.float32(.92 + .08 * breath))
+    off = int((t_loop / T_LOOP) % 1 * 2 * W)
+    nh = NEV.shape[0]
+    img[H - nh:] = 1 - (1 - img[H - nh:]) * (1 - NEV[:, off:off + W] * NEV_M * np.float32(vis))
     particulas(img, t_loop, fade=1.0 if intro is None else ease((intro - 1.0) / 2.0))
 
     def env(a, b):          # opacidade de um elemento na intro
@@ -122,7 +148,7 @@ def quadro(t_loop, intro=None):
 
     # bloom do título
     bl = (.32 + .06 * breath) * (1.0 if intro is None else ease((intro - 1.2) / 2.2))
-    img[:] = 1 - (1 - img) * (1 - BLOOM * bl)
+    img[:] = 1 - (1 - img) * (1 - BLOOM * np.float32(bl))
 
     for n in ('coroa', 'topo'):
         a, v = CAM[n]
@@ -169,7 +195,7 @@ def quadro(t_loop, intro=None):
             src = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255
         over(img, src, v['x'], v['y'] + int(dy), op, g, glow)
 
-    for n, (a0, b0) in (('versiculo', (2.5, 3.2)), ('preletora_rotulo', (2.8, 3.5)), ('preletora_nome', (2.9, 3.7))):
+    for n, (a0, b0) in (('versiculo', (2.5, 3.2)), ('logo_ipda', (2.9, 3.8))):
         a, v = CAM[n]
         e = env(a0, b0)
         over(img, a, v['x'], v['y'] + int(10 * (1 - e)), e)
@@ -181,6 +207,17 @@ def quadro(t_loop, intro=None):
         for c in (15.0, 45.0):
             brilho_passando(img, TITLE_A, (t_loop - c) / 1.6)
         brilho_passando(img, MV, (t_loop - 52.0) / 1.8, larg=200, forca=.6)
+    # flare dourado na linha do ornamento: respira e acende quando a luz passa no título
+    fi = .45 + .1 * breath
+    if intro is not None:
+        fi = .45 * ease((intro - .6) / 1.2) + .9 * bump(intro, 3.9, .5)
+    else:
+        fi += .6 * (bump(t_loop, 15.8, .6) + bump(t_loop, 45.8, .6))
+    sx = int(80 * math.sin(2 * math.pi * t_loop / T_LOOP))
+    fl = np.roll(FLARE, sx, axis=1)
+    y0 = FY - FLARE.shape[0] // 2
+    img[y0:y0 + FLARE.shape[0]] = 1 - (1 - img[y0:y0 + FLARE.shape[0]]) * (1 - np.clip(fl * np.float32(fi), 0, 1))
+    img += GRAO[int(t_loop * FPS) % 4]
     return (np.clip(img, 0, 1) * 255).astype(np.uint8)
 
 

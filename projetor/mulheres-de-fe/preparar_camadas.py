@@ -5,7 +5,7 @@ import json
 import os
 import sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -111,10 +111,51 @@ save('ornamento', orn, (W - orn.width) // 2, TITLE_BOTTOM + 40)
 ref = text_layer('EFÉSIOS 4:29', font('Montserrat[wght].ttf', 40, 'SemiBold'), BLUE, track=10)
 save('versiculo', ref, (W - ref.width) // 2, TITLE_BOTTOM + 105)
 
-pre1 = text_layer('PRELETORA', font('Montserrat[wght].ttf', 28, 'SemiBold'), 'gold', track=9)
-pre2 = text_layer('Raquel Elioenai', font('CormorantGaramond[wght].ttf', 64, 'SemiBold'), CREAM)
-save('preletora_rotulo', pre1, (W - pre1.width) // 2, 868)
-save('preletora_nome', pre2, (W - pre2.width) // 2, 908)
+# logo da igreja (IPDA) embaixo, centralizado
+ip = Image.open('assets/logo-ipda-oficial.png').convert('RGBA')
+ip = ip.resize((round(125 * ip.width / ip.height), 125), Image.LANCZOS)
+save('logo_ipda', ip, (W - ip.width) // 2, 905)
+
+# ---------- fundo e efeitos (pré-renderizados aqui; o PC só anima) ----------
+PK = 'assets/packs/'
+
+
+def cover(path, w, h, ox=.5, oy=.5):
+    im = Image.open(path).convert('RGB')
+    s = max(w / im.width, h / im.height)
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    x, y = int((im.width - w) * ox), int((im.height - h) * oy)
+    return im.crop((x, y, x + w, y + h))
+
+
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+# multidão em silhueta com luz de palco, escura e azul-marinho, só na parte de baixo
+cr = np.asarray(cover(PK + 'Acervo pessoal/Pessoas em igrejas/louvor na igreja (1).jpg', W, 640, oy=.7)).astype(np.float32).mean(-1) / 255
+cr = np.clip((cr - .45) * 1.6 + .45, 0, 1)[..., None]
+cr = cr * np.array([.55, .66, 1.0]) * .30
+m = np.clip((np.arange(640)[:, None, None] - 160) / 380, 0, 1)
+fundo = np.zeros((H, W, 3), np.float32)
+fundo[H - 640:] = cr * m
+Image.fromarray((fundo * 255).astype(np.uint8)).save(os.path.join(OUT, 'fundo.png'))
+
+# fachos de luz de palco vindos de cima (máscara)
+beams = np.zeros((H, W), np.float32)
+for cx, ang, w in ((520, .42, 120), (960, 0, 150), (1400, -.42, 120)):
+    d = np.abs((xx - cx) - (yy + 80) * ang)
+    beams += np.clip(1 - d / (w + yy * .35), 0, 1) ** 2 * np.clip(1 - yy / 1000, 0, 1)
+Image.fromarray((np.clip(beams, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(28)).save(os.path.join(OUT, 'feixes.png'))
+
+# névoa: textura emendável (original + espelho) para rolar devagar no loop
+fog = cover(PK + 'Fumaça, névoa e poeira/Resource Boy - Fog Textures/104.jpg', W, 460, oy=.8)
+tile = Image.new('RGB', (W * 2, 460))
+tile.paste(fog, (0, 0))
+tile.paste(fog.transpose(Image.FLIP_LEFT_RIGHT), (W, 0))
+tile.save(os.path.join(OUT, 'nevoa.jpg'), quality=90)
+
+# flare dourado (anamórfico) para passar na linha do ornamento
+fl = cover(PK + 'Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', W + 400, 360)
+fl.crop((200, 0, 200 + W, 360)).save(os.path.join(OUT, 'flare.jpg'), quality=92)
+layout['flare_y'] = int(TITLE_BOTTOM + 60)
 
 json.dump(layout, open(os.path.join(OUT, 'layout.json'), 'w'), indent=1)
 print('camadas prontas:', len(layout['camadas']), 'letras:', len(layout['letras']))
