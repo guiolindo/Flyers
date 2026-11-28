@@ -38,3 +38,11 @@ provavelmente `culto-expansao-14nov-v2-feed-1080x1350.png`, azul-marinho e doura
 
 Ver `docs/DIRETRIZES-DESIGN.md`. Resumo: hierarquia; lettering moldado; fundo rico porém sutil;
 pessoa integrada; corrigir antes de entregar; redesign é mudar o conceito.
+
+## Cantina 28/11 (story)
+| Versão | Arquivo | Feedback |
+|---|---|---|
+| v1 fundo escuro + 3 etiquetas | `cantina/cantina-28nov-story-1080x1920.png` | **"parece Canva básico; você tem 6 GB de packs e não usou"** |
+| v2 anúncio de lanchonete | `cantina/compor_cantina_v2.py` → `cantina/cantina-28nov-story-v2.png` | usa papel amassado, grunge amarelo, fogo, faíscas, pincelada, título 3D, selos de preço |
+
+Lição: **usar o acervo/packs de verdade** (texturas, pinceladas, fogo, faíscas) em toda peça; peça "limpa" demais = Canva.
