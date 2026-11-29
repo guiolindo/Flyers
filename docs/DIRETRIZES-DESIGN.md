@@ -53,6 +53,9 @@ Peça o tema sempre; ele melhora muito o resultado.
 - A pessoa pode sobrepor o título (profundidade): cabeça na frente do pé das letras.
 - Bíblia na frente da pessoa foi pedida numa arte e depois retirada no teste — perguntar.
 
+## 4b. Todo detalhe precisa de motivo
+"Detalhe" não é enfeite. Antes de pôr qualquer elemento, responda **por que ele está aqui** (informação, lugar, significado do evento). Selo, traço, ícone ou texto lateral sem motivo = reprovado como "não faz sentido / sobreposto" (Camp v3). Escreva a tabela elemento → porquê na direção de arte.
+
 ## 5. Redesign e consistência
 
 - Quando ele pede repaginação, **mudar o conceito** (paleta, estrutura, tipo de fundo), não

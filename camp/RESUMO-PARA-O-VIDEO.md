@@ -1,6 +1,15 @@
 # Expansão Camp 2026: flyer dos preletores (resumo para o vídeo)
 
-> **Versão atual: v3**
+> **Versão atual: v4 "a noite no sítio"**
+> - **Arquivos:** `camp/saida_v4/` (script `camp/compor_camp_v4.py`, direção com o porquê de cada elemento em `docs/direcao-arte/2026-11-29-expansao-camp-v4.md`).
+> - **Topo:** morros do sítio, imagem aérea da Tito, em azul-noite.
+> - **Embaixo:** mãos levantadas no louvor do retiro (foto do Guilherme), em contraluz quente.
+> - **Luz:** uma só, quente e vindo de baixo.
+> - **Data:** "4·5·6" em lettering 3D, com os pontos laranja da campanha.
+> - **Saíram da v3:** selo, montanhas em traço, barraca, estrelas, textos verticais e cantos.
+> - **Crédito:** "Imagem aérea: Tito Filmes", porque o topo usa drone.
+>
+> **Versão anterior: v3**
 > - **Arquivos:** `camp/saida_v3/` (script `camp/compor_camp_v3.py`, direção em `docs/direcao-arte/2026-11-29-expansao-camp-v3.md`).
 > - **Lettering ilustrado da data:** números 3D com extrusão ferrugem e linha interna laranja, montanhas em traço, barraca em cima do "5" e estrelas no lugar dos pontos.
 > - **Detalhes:**
