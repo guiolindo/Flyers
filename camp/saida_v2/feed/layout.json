@@ -1,0 +1,36 @@
+{
+ "formato": "feed",
+ "tamanho": [
+  1080,
+  1350
+ ],
+ "layout_1x": {
+  "logo_y": 55,
+  "logo_w": 420,
+  "glow": [
+   540,
+   600
+  ],
+  "base": 920,
+  "stamp_y": 840,
+  "stamp_s": 0.66,
+  "loc_y": 1080,
+  "foot_y": 1250
+ },
+ "logo_ate": 266,
+ "topo_cabecas": {
+  "carla": 542,
+  "jose": 483,
+  "marcos": 469,
+  "mardem": 456
+ },
+ "carimbo_ate": 1097,
+ "rodape_y": 1237,
+ "ordem_camadas": [
+  "1_fundo",
+  "2_pessoas",
+  "3_titulo",
+  "4_informacoes",
+  "5_logo"
+ ]
+}

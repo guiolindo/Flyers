@@ -1,5 +1,13 @@
 # Expansão Camp 2026: flyer dos preletores (resumo para o vídeo)
 
+> **Versão atual: v2**
+> - **Arquivos:** `camp/saida_v2/` (script `camp/compor_camp_v2.py`).
+> - **O que mudou:** fundo com fotos do retiro em duotom, nome de cada preletor junto da cabeça, data como carimbo de borracha "4·5·6 | DEZ" e **sem inscrições/contatos** (falta 1 semana).
+> - **Camadas:** mesma ordem e nomes descritos abaixo. Agora as camadas `2_pessoas` já incluem os rótulos na camada `4_informacoes`.
+> - **Fotos de fundo (grupo, permitidas):** `03_fotos_retiros_anteriores/y43.jpg`, `y234.jpg` e `a44.jpg`.
+> - **v1 (antiga):** `camp/saida/`.
+
+
 ## Arquivos
 | Formato | Final | Camadas (PNG com transparência, mesmo tamanho do final) |
 |---|---|---|
