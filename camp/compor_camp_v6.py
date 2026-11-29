@@ -174,22 +174,32 @@ fundo = rgba(bg, np.ones((H, W)))
 save(fundo, '1_fundo')
 
 # ================= 2. PESSOAS (com nome junto da cabeça) =================
-def grade_person(rgb, al):
+def grade_person(rgb, al, key=''):
     """Tratamento leve: a pele original de cada foto é preservada.
     1) exposição: aproxima (metade do caminho) o brilho médio de todos;
     2) só cores fora da paleta perdem saturação (terno azul elétrico, rosa da roupa) — pele intocada;
     3) contraste leve igual para todos;
     4) toque da luz da cena só nas roupas/sombras (não na pele)."""
+    if key == 'carla':
+        # a foto dela veio com dominante fria: o rosto mede R:G:B = 1 : .97 : .98 (cinza), enquanto a pele
+        # dos outros fica em ~1 : .72 : .63. Corrige o balanço de branco da foto inteira para esse tom,
+        # mantendo o brilho.
+        L0 = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
+        gains = np.array([1.0, .74 / .967, .64 / .975]) ** .85
+        rgb = rgb * gains
+        L1 = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
+        rgb = np.clip(rgb * (L0 / np.maximum(L1, 1e-3)), 0, 1)
     skin = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 6, 0, 1) * np.clip((rgb[..., 1:2] - rgb[..., 2:3]) * 6, 0, 1)
     sk = (skin[..., 0] > .5) & (al > .8)
     if sk.sum() > 200:                                                           # 1 exposição medida só na pele
         Ls = np.median((rgb[sk] * [.3, .59, .11]).sum(-1))
-        rgb = rgb * float(np.clip(.5 / max(Ls, 1e-3), .88, 1.12))
+        rgb = rgb * float(np.clip(.5 / max(Ls, 1e-3), .88, 1.12 if key != 'carla' else .94))
     L = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
     blue = np.clip((rgb[..., 2:3] - rgb[..., 0:1]) * 3, 0, 1)
     pink = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 3, 0, 1) * np.clip((rgb[..., 2:3] - rgb[..., 1:2]) * 4, 0, 1)
     desat = np.clip(.45 * blue + .35 * pink, 0, .6) * (1 - skin)
     rgb = L + (rgb - L) * (1 - desat)                                           # 2
+
     rgb = np.clip((rgb - .5) * 1.05 + .5, 0, 1)                                 # 3
     shadows = np.clip(1 - L / .4, 0, 1) * (1 - skin)
     rgb = rgb + shadows * np.array([-.012, 0, .018])                            # 4
@@ -205,7 +215,7 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
     a = np.asarray(im).astype(np.float32) / 255
     rgb, al = a[..., :3], a[..., 3]
     if path is not None:
-        rgb = grade_person(rgb, al)
+        rgb = grade_person(rgb, al, key)
     A = Image.fromarray((al * 255).astype(np.uint8))
     inner = np.asarray(A.filter(ImageFilter.MinFilter(s(5) | 1)).filter(ImageFilter.GaussianBlur(s(4)))).astype(np.float32) / 255
     ed = np.clip(al - inner, 0, 1)[..., None] * np.clip(1 - np.arange(al.shape[0]) / (al.shape[0] * .8), 0, 1)[:, None, None]

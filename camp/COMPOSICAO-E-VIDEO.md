@@ -85,6 +85,7 @@ Todas as fotos são de grupo ou de ministrantes no microfone e não há piscina 
 
 ## 6b. Tratamento de cor das pessoas (função `grade_person` no script)
 **Princípio:** as fotos originais já têm boa pele, então ela é **preservada**. Tratamento pesado já foi reprovado duas vezes: "amarelo Simpson" e depois "pele de morto".
+0. **Carla:** a foto dela veio com dominante fria e o rosto media R:G:B 1 : .97 : .98, quase cinza. O balanço de branco foi corrigido para o tom de pele dos outros (~1 : .74 : .64), mantendo o brilho.
 1. **Exposição medida só na pele:** cada pessoa é aproximada do mesmo brilho, com no máximo ±12%.
 2. **Só cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto. **A pele não é tocada.**
 3. **Contraste leve igual** para os quatro.
