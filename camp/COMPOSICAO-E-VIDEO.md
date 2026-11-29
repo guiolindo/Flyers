@@ -92,6 +92,11 @@ As quatro fotos vieram de lugares e luzes diferentes: estúdio branco (José), s
 5. **Split-tone da cena:** sombras azul-noite e altas luzes âmbar, a mesma luz do fundo.
 6. **Luz quente de baixo** (do culto) e **contorno laranja** vindo de trás.
 
+7. **Profundidade:** a fileira de trás (José, Marcos e Carla) fica um pouco mais escura, com névoa azul-noite. O Mardem, na frente, fica mais nítido.
+8. **Light wrap:** a luz do fundo vaza sobre a borda de cada pessoa.
+9. **Mesmo grão** do fundo aplicado nas pessoas.
+10. **Névoa quente na base dos corpos:** as pessoas "saem" da multidão. Essa névoa está dentro de `2_pessoas.png`.
+
 Comparação antes/depois em `camp/ENTREGA/antes-depois-tratamento-de-cor.jpg`.
 
 ## 7. Conceito ("a noite no sítio")

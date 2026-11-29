@@ -226,6 +226,20 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
         up = np.clip(np.arange(al.shape[0]) / al.shape[0], 0, 1)[:, None, None] ** 1.4
         rgb = np.clip(rgb * (1 + up * np.array([.10, .02, -.06])) + up * np.array([.05, .02, 0]), 0, 1)
     x, y = xc - w // 2, base - im.height
+    h_, w_ = al.shape
+    # (1) profundidade: fileira de trás um pouco mais escura e com névoa azul-noite
+    if key != 'mardem':
+        rgb = rgb * .9 + np.array([.05, .06, .09]) * .1
+    # (2) light wrap: a luz do fundo vaza sobre a borda da pessoa
+    y0c, x0c = max(y, 0), max(x, 0)
+    bgc = np.zeros((h_, w_, 3), np.float32)
+    sub = bg[y0c:y0c + h_ - (y0c - y), x0c:x0c + w_ - (x0c - x)]
+    bgc[y0c - y:y0c - y + sub.shape[0], x0c - x:x0c - x + sub.shape[1]] = sub
+    bgb = np.asarray(Image.fromarray((bgc * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s(14)))).astype(np.float32) / 255
+    wrap = np.clip(1 - np.asarray(A.filter(ImageFilter.MinFilter((s(9) // 2) * 2 + 1)).filter(ImageFilter.GaussianBlur(s(10)))).astype(np.float32) / 255, 0, 1)[..., None] * al[..., None]
+    rgb = rgb * (1 - wrap * .45) + (1 - (1 - rgb) * (1 - bgb)) * wrap * .45
+    # (4) o mesmo grão do fundo
+    rgb = np.clip(rgb + rng.normal(0, .018, (h_, w_, 1)).astype(np.float32), 0, 1)
     ys = y + np.arange(al.shape[0])
     kf = 1.0 if ST else .6
     al = al * np.clip((base - s(60 * kf) - ys) / s(230 * kf), 0, 1)[:, None]
@@ -234,6 +248,17 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
     pes.alpha_composite(im, (x, y))
     top = y + int(np.nonzero(al.max(1) > .5)[0].min())
     tags.append((key, xc, top, lab, nome))
+# (3) névoa quente na base dos corpos: as pessoas saem da multidão
+fog = f32(cover(PK + 'Fumaça, névoa e poeira/Resource Boy - Fog Textures/104.jpg', W, s(420 if ST else 300), oy=.75))
+fl = fog.mean(-1)
+bases = [s(b) for _, _, _, _, b, _, _ in PEOPLE]
+fy = int(np.mean(bases)) - s(300 if ST else 210)
+fa = np.zeros((H, W), np.float32)
+hh = min(fl.shape[0], H - fy)
+vf = np.sin(np.linspace(0, math.pi, fl.shape[0]))[:hh, None] ** 1.2
+fa[fy:fy + hh] = np.clip(fl[:hh] * 1.6, 0, 1) * vf * .55
+haze = rgba(np.ones((H, W, 3)) * np.array([1.0, .6, .32]) * .55, fa)
+pes.alpha_composite(haze)
 save(pes, '2_pessoas')
 
 # ======================================================================
