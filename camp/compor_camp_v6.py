@@ -175,47 +175,24 @@ save(fundo, '1_fundo')
 
 # ================= 2. PESSOAS (com nome junto da cabeça) =================
 def grade_person(rgb, al):
-    """Tratamento de cor por pessoa, para as 4 fotos viverem na mesma cena:
-    1) balanço de branco: neutraliza a dominante da foto original (cinza médio dos tons médios);
-    2) exposição: normaliza o brilho médio do rosto/corpo para o mesmo valor em todos;
-    3) contraste em curva S + ponto de preto comum (pretos não ficam lavados);
-    4) cores fora da paleta perdem saturação (terno azul elétrico, rosa da roupa);
-    5) split-tone da cena: sombras azul-noite, altas luzes âmbar (mesma luz do fundo)."""
-    m = al > .6
-    px = rgb[m]
-    Lp = px.mean(-1)
-    mid = px[(Lp > .25) & (Lp < .75)]
-    ref = mid.mean(0) if len(mid) > 100 else px.mean(0)
-    rgb = rgb * (ref.mean() / np.maximum(ref, 1e-3))[None, None, :]            # 1
-    Lm = (rgb[m] * [.3, .59, .11]).sum(-1)
-    rgb = rgb * (.44 / max(np.median(Lm), 1e-3))                                # 2
-    lo, hi = np.percentile((rgb[m] * [.3, .59, .11]).sum(-1), [1.5, 99.3])
-    rgb = np.clip((rgb - lo) / max(hi - lo, 1e-3), 0, 1)                        # 3
-    rgb = rgb * .96 + .015
-    rgb = np.clip(rgb + .12 * np.sin(rgb * 2 * math.pi - math.pi) * -.5 * 0 + (rgb - .5) * .08, 0, 1)
+    """Tratamento leve: a pele original de cada foto é preservada.
+    1) exposição: aproxima (metade do caminho) o brilho médio de todos;
+    2) só cores fora da paleta perdem saturação (terno azul elétrico, rosa da roupa) — pele intocada;
+    3) contraste leve igual para todos;
+    4) toque da luz da cena só nas roupas/sombras (não na pele)."""
+    skin = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 6, 0, 1) * np.clip((rgb[..., 1:2] - rgb[..., 2:3]) * 6, 0, 1)
+    sk = (skin[..., 0] > .5) & (al > .8)
+    if sk.sum() > 200:                                                           # 1 exposição medida só na pele
+        Ls = np.median((rgb[sk] * [.3, .59, .11]).sum(-1))
+        rgb = rgb * float(np.clip(.5 / max(Ls, 1e-3), .88, 1.12))
     L = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
-    mx, mn = rgb.max(-1, keepdims=True), rgb.min(-1, keepdims=True)
-    sat = (mx - mn) / np.maximum(mx, 1e-3)
     blue = np.clip((rgb[..., 2:3] - rgb[..., 0:1]) * 3, 0, 1)
     pink = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 3, 0, 1) * np.clip((rgb[..., 2:3] - rgb[..., 1:2]) * 4, 0, 1)
-    skin = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 6, 0, 1) * np.clip((rgb[..., 1:2] - rgb[..., 2:3]) * 6, 0, 1)
-    desat = np.clip(.05 + .5 * blue + .4 * pink, 0, .7) * (1 - skin)            # 4 (pele protegida)
-    rgb = L + (rgb - L) * (1 - desat)
-    shadows = np.clip(1 - L / .45, 0, 1)
-    highs = np.clip((L - .55) / .45, 0, 1)
-    tone = 1 - skin * .7                                                         # split-tone quase não toca a pele
-    rgb = rgb + shadows * np.array([-.02, .0, .03]) * tone + highs * np.array([.025, .01, -.02]) * tone   # 5
-    rgb = np.clip(rgb * np.array([1.01, 1.0, .985]), 0, 1)
-    # 6) pele natural: leva a saturação média da pele de cada pessoa ao mesmo valor (evita "amarelo Simpson")
-    mx, mn = rgb.max(-1, keepdims=True), rgb.min(-1, keepdims=True)
-    satp = ((mx - mn) / np.maximum(mx, 1e-3))[..., 0]
-    sk = (skin[..., 0] > .5) & (al > .8)
-    if sk.sum() > 200:
-        k = np.clip(.36 / max(np.median(satp[sk]), 1e-3), .6, 1.0)
-        L2 = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
-        rgb = L2 + (rgb - L2) * (1 - skin * (1 - k))
-        # matiz: tira o excesso de amarelo (puxa de volta para o vermelho-terra natural)
-        rgb[..., 1:2] -= skin * .012
+    desat = np.clip(.45 * blue + .35 * pink, 0, .6) * (1 - skin)
+    rgb = L + (rgb - L) * (1 - desat)                                           # 2
+    rgb = np.clip((rgb - .5) * 1.05 + .5, 0, 1)                                 # 3
+    shadows = np.clip(1 - L / .4, 0, 1) * (1 - skin)
+    rgb = rgb + shadows * np.array([-.012, 0, .018])                            # 4
     return np.clip(rgb, 0, 1)
 
 
@@ -240,7 +217,7 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
     h_, w_ = al.shape
     # (1) profundidade: fileira de trás um pouco mais escura e com névoa azul-noite
     if key != 'mardem':
-        rgb = rgb * .9 + np.array([.05, .06, .09]) * .1
+        rgb = rgb * .95
     # (2) light wrap: a luz do fundo vaza sobre a borda da pessoa
     y0c, x0c = max(y, 0), max(x, 0)
     bgc = np.zeros((h_, w_, 3), np.float32)

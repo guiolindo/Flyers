@@ -84,21 +84,20 @@ O `layout.json` de cada pasta traz as posições em pixels de 1080: topo das cab
 Todas as fotos são de grupo ou de ministrantes no microfone e não há piscina nem roupa de banho, conforme as regras do cliente.
 
 ## 6b. Tratamento de cor das pessoas (função `grade_person` no script)
-As quatro fotos vieram de lugares e luzes diferentes: estúdio branco (José), salão com terno azul saturado (Mardem), evento (Marcos) e luz amarela com rosa (Carla). Para todas viverem na mesma cena, cada uma passa pelos mesmos passos:
-1. **Balanço de branco:** neutraliza a dominante de cor da foto original, a partir dos tons médios.
-2. **Exposição:** normaliza o brilho médio para o mesmo valor nos quatro.
-3. **Pontos de preto e branco comuns e curva S leve.**
-4. **Cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto.
-4b. **Pele natural:** a saturação da pele de cada pessoa vai para o mesmo valor, sem exagero, e o excesso de amarelo sai. Antes desse passo, a pele do Mardem ficava "amarelo Simpson".
-5. **Split-tone da cena:** sombras azul-noite e altas luzes âmbar, a mesma luz do fundo.
-6. **Luz quente de baixo** (do culto) e **contorno laranja** vindo de trás.
+**Princípio:** as fotos originais já têm boa pele, então ela é **preservada**. Tratamento pesado já foi reprovado duas vezes: "amarelo Simpson" e depois "pele de morto".
+1. **Exposição medida só na pele:** cada pessoa é aproximada do mesmo brilho, com no máximo ±12%.
+2. **Só cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto. **A pele não é tocada.**
+3. **Contraste leve igual** para os quatro.
+4. **Leve tom azul-noite** nas sombras das roupas, não na pele.
+5. **Integração com a cena:**
+   - contorno laranja suave vindo de trás;
+   - luz quente fraca vindo de baixo;
+   - light wrap (a luz do fundo vaza na borda);
+   - fileira de trás 5% mais escura;
+   - o mesmo grão do fundo;
+   - névoa quente na base dos corpos (dentro de `2_pessoas.png`).
 
-7. **Profundidade:** a fileira de trás (José, Marcos e Carla) fica um pouco mais escura, com névoa azul-noite. O Mardem, na frente, fica mais nítido.
-8. **Light wrap:** a luz do fundo vaza sobre a borda de cada pessoa.
-9. **Mesmo grão** do fundo aplicado nas pessoas.
-10. **Névoa quente na base dos corpos:** as pessoas "saem" da multidão. Essa névoa está dentro de `2_pessoas.png`.
-
-Comparação antes/depois em `camp/ENTREGA/antes-depois-tratamento-de-cor.jpg`.
+Comparação dos rostos (original em cima, final embaixo): `camp/ENTREGA/rostos-original-x-final.jpg`.
 
 ## 7. Conceito ("a noite no sítio")
 - **Em cima:** o lugar, os morros do Sítio Retiro das Pedras à noite.
