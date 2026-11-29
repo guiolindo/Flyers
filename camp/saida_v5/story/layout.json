@@ -1,0 +1,37 @@
+{
+ "formato": "story",
+ "tamanho": [
+  1080,
+  1920
+ ],
+ "pos_1x": {
+  "rule_y": 135,
+  "logo_y": 168,
+  "logo_w": 560,
+  "dig_top": 1050,
+  "dig_s": 225,
+  "loc_gap": 20,
+  "foot_gap": 96,
+  "side": [
+   880,
+   1500
+  ]
+ },
+ "logo_ate": 449,
+ "topo_cabecas": {
+  "carla": 793,
+  "jose": 716,
+  "marcos": 698,
+  "mardem": 644
+ },
+ "data_topo": 1125,
+ "titulo_ate": 1610,
+ "rodape_y": 1726,
+ "ordem_camadas": [
+  "1_fundo",
+  "2_pessoas",
+  "3_titulo",
+  "4_informacoes",
+  "5_logo"
+ ]
+}

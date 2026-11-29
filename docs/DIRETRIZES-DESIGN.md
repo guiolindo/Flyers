@@ -33,6 +33,16 @@ Expansão é uma seta → X vira a seta amarela, letras "expandindo", corte em f
 pessoa saindo de dentro de uma letra. **Com tema**, o lettering nasce da ideia do tema.
 Peça o tema sempre; ele melhora muito o resultado.
 
+### Técnicas de lettering vistas de perto nas referências (aplicar!)
+- **Letras com rotação e altura próprias** dentro da mesma palavra ("IDEN").
+- **Uma letra de destaque** preenchida em outra cor (o "E" laranja).
+- **Mudança de estilo no meio da palavra** ("DISCÍ**PU**LO"); **sílaba destacada numa caixa** ("EN**CON**TRO").
+- **Foto dentro das letras** (máscara de recorte); **contorno deslocado**.
+- **Palavra em pincel à mão cruzando** o bloco ("DEUS", "PÉS", "tidade").
+- **Frase numa caixa escura com recorte** ("LÂMPADA PARA OS MEUS").
+- **Função em chip/etiqueta** ("Ministração:").
+- **Pictograma com significado** (barra de carregamento = adolescentes em construção, digital = identidade, lâmpada = Sl 119:105).
+
 ## 3. Fundo: presença controlada
 
 - O fundo precisa "chamar atenção" e ter muitos elementos, **mas cada um sutil** (10–30%).

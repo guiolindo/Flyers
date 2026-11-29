@@ -1,6 +1,13 @@
 # Expansão Camp 2026: flyer dos preletores (resumo para o vídeo)
 
-> **Versão atual: v4 "a noite no sítio"**
+> **Versão atual: v5**
+> - **Arquivos:** `camp/saida_v5/` (script `camp/compor_camp_v5.py`). Mesmo fundo da v4, com lettering de verdade.
+> - **"4·5·6":** cada número com rotação e altura próprias, a foto do louvor (y43) dentro do "4" e do "6", o "5" chapado em laranja e um contorno creme deslocado.
+> - **"DEZEMBRO":** em pincel (fonte Storm Gust, do acervo do Guilherme) cruzando a base, com risco de pincel laranja.
+> - **Barra de 3 dias:** "SEXTA | SÁBADO | DOMINGO".
+> - **Preletores:** a função vai num chip laranja e o nome com pesos misturados (primeiro nome forte, sobrenome fino).
+>
+> **Versão anterior: v4 "a noite no sítio"**
 > - **Arquivos:** `camp/saida_v4/` (script `camp/compor_camp_v4.py`, direção com o porquê de cada elemento em `docs/direcao-arte/2026-11-29-expansao-camp-v4.md`).
 > - **Topo:** morros do sítio, imagem aérea da Tito, em azul-noite.
 > - **Embaixo:** mãos levantadas no louvor do retiro (foto do Guilherme), em contraluz quente.
