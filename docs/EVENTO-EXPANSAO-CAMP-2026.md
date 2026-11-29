@@ -12,7 +12,7 @@
 - **Fotos inteiras**: nunca recortar pessoas como estilo (já reprovado neste evento).
 - **Não usar** as fotos do rapaz indicado no álbum de 2024: **202, 221, 222, 237, 238, 240**.
 - Fotos de 2024/2025 são de edições **anteriores**: referência, não "fotos de 2026".
-- Crédito: **"Imagens: Tito Filmes"** (discreto na peça) e na legenda.
+- Crédito **"Imagens: Tito Filmes"** só quando a peça usar **imagem aérea de drone** (é o que a Tito fez). As fotos dos retiros são do **Guilherme**: sem crédito da Tito.
 
 ## Identidade do Camp
 - Paleta: laranja `#E2632A` · ferrugem `#C8501E` · creme `#F6ECDC` · azul-marinho `#1D2A38` · quase-preto `#0B0D10`.

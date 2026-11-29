@@ -1,6 +1,22 @@
 # Expansão Camp 2026: flyer dos preletores (resumo para o vídeo)
 
-> **Versão atual: v2**
+> **Versão atual: v3**
+> - **Arquivos:** `camp/saida_v3/` (script `camp/compor_camp_v3.py`, direção em `docs/direcao-arte/2026-11-29-expansao-camp-v3.md`).
+> - **Lettering ilustrado da data:** números 3D com extrusão ferrugem e linha interna laranja, montanhas em traço, barraca em cima do "5" e estrelas no lugar dos pontos.
+> - **Detalhes:**
+>   - fio "RETIRO JOVEM —— 2026";
+>   - selo redondo com barraca;
+>   - textos verticais nas laterais;
+>   - marcas de canto;
+>   - sublinhados à mão;
+>   - pino de local e ícone do Instagram.
+> - **Créditos:** as fotos de fundo são do Guilherme. A Tito Filmes fez só as imagens de drone, que esta arte não usa, então **não há crédito**.
+> - **Camadas:**
+>   - `3_titulo`: data ilustrada;
+>   - `4_informacoes`: rótulos, fio, laterais, cantos e local;
+>   - `5_logo`: logo do Camp, selo e rodapé.
+>
+> **Versão anterior: v2**
 > - **Arquivos:** `camp/saida_v2/` (script `camp/compor_camp_v2.py`).
 > - **O que mudou:** fundo com fotos do retiro em duotom, nome de cada preletor junto da cabeça, data como carimbo de borracha "4·5·6 | DEZ" e **sem inscrições/contatos** (falta 1 semana).
 > - **Camadas:** mesma ordem e nomes descritos abaixo. Agora as camadas `2_pessoas` já incluem os rótulos na camada `4_informacoes`.
@@ -47,7 +63,7 @@ O `layout.json` de cada pasta traz as posições, em pixels de 1080, que ajudam 
 O sol usa um laranja um pouco mais claro (`#F1803C`).
 
 ## Fotos usadas
-- **Fundo:** `assets/camp/01_sitio_panoramicas/recorte_vertical_D1.jpg` (Tito Filmes, sem pessoas), em duotom escuro. O crédito "Imagens: Tito Filmes" fica pequeno no canto inferior direito.
+- **Fundo (v1):** foto do sítio. Na v2/v3, as fotos do retiro são do Guilherme e vão sem crédito; "Imagens: Tito Filmes" só entra quando houver imagem de drone.
 - **Preletores** (fotos enviadas pela Carol em 29/11, recortadas e tratadas):
   - Pr. José Fernandes (esquerda);
   - Pb. Mardem Santana (centro, no microfone);
