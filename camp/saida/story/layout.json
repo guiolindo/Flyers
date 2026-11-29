@@ -1,0 +1,33 @@
+{
+ "formato": "story",
+ "tamanho": [
+  1080,
+  1920
+ ],
+ "layout_1x": {
+  "kick": 150,
+  "logo_y": 185,
+  "logo_w": 560,
+  "sun": [
+   540,
+   790,
+   360
+  ],
+  "base": 1190,
+  "date_y": 1005,
+  "date_s": 270,
+  "dez_y": 1350,
+  "dias_y": 1406,
+  "names_y": 1468,
+  "line_y": 1586,
+  "info_y": 1602,
+  "foot_y": 1730
+ },
+ "ordem_camadas": [
+  "1_fundo",
+  "2_pessoas",
+  "3_titulo",
+  "4_informacoes",
+  "5_logo"
+ ]
+}

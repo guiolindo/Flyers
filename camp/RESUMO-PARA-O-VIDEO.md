@@ -1,0 +1,65 @@
+# Expansão Camp 2026: flyer dos preletores (resumo para o vídeo)
+
+## Arquivos
+| Formato | Final | Camadas (PNG com transparência, mesmo tamanho do final) |
+|---|---|---|
+| Story 1080×1920 | `camp/saida/story/expansao-camp-2026_story_1080x1920.png` | `camp/saida/story/1_fundo.png` … `5_logo.png` |
+| Feed 1080×1350 | `camp/saida/feed/expansao-camp-2026_feed_1080x1350.png` | `camp/saida/feed/1_fundo.png` … `5_logo.png` |
+
+**Ordem para empilhar** (de baixo para cima, tudo em 0,0):
+1. `1_fundo`: sítio em duotom, sol laranja, morros, névoa e textura de papel. É opaco.
+2. `2_pessoas`: os 4 preletores, com sombra e luz de recorte.
+3. `3_titulo`: carimbo "4·5·6", "de DEZEMBRO".
+4. `4_informacoes`: "retiro jovem · 2026", "sexta a domingo", nomes, local, contatos e crédito.
+5. `5_logo`: logo do Camp no topo e rodapé com Expansão, IPDA e @.
+
+O `layout.json` de cada pasta traz as posições, em pixels de 1080, que ajudam a animar.
+
+**Sugestão de animação:**
+1. O fundo entra devagar, com o sol subindo.
+2. As pessoas sobem com desfoque.
+3. O "4·5·6" entra dígito a dígito, com os pontos laranja por último.
+4. As informações aparecem.
+5. O logo cai com um pequeno quique.
+
+## Fontes
+- **Anton:** o "4·5·6" e títulos. Nunca esticar.
+- **Instrument Serif itálico:** acentos em laranja ("de", "preletor", "local", "inscrições abertas", "sexta a domingo").
+- **Inter:** textos de informação. ExtraBold nos nomes, SemiBold nos contatos e espaçado em "RETIRO JOVEM · 2026" e "DEZEMBRO".
+
+## Cores (paleta da campanha)
+| Cor | Hex |
+|---|---|
+| laranja | `#E2632A` |
+| ferrugem | `#C8501E` |
+| creme | `#F6ECDC` |
+| azul-marinho | `#1D2A38` |
+| quase-preto | `#0B0D10` |
+
+O sol usa um laranja um pouco mais claro (`#F1803C`).
+
+## Fotos usadas
+- **Fundo:** `assets/camp/01_sitio_panoramicas/recorte_vertical_D1.jpg` (Tito Filmes, sem pessoas), em duotom escuro. O crédito "Imagens: Tito Filmes" fica pequeno no canto inferior direito.
+- **Preletores** (fotos enviadas pela Carol em 29/11, recortadas e tratadas):
+  - Pr. José Fernandes (esquerda);
+  - Pb. Mardem Santana (centro, no microfone);
+  - Marcos Vinícius (direita);
+  - **Carla:** silhueta provisória (direita, atrás), até chegar a foto.
+
+  Arquivos em `assets/camp/04_preletores/novas/`.
+- **Logo:** `assets/camp/02_logos/expansao_camp_nova_contagem_laranja.png`, sem alterar o desenho.
+
+## Regras respeitadas
+- Sem valores, sem emoji e sem distância.
+- Sem tema, porque ainda não foi definido.
+- Termo "preletor"/"preletora".
+- Só os preletores foram recortados. Não há colagem de fotos do retiro.
+
+## Pendências
+- **Foto da Carla:** é só trocar a silhueta e rodar de novo:
+  ```
+  python3 camp/compor_camp.py story camp/saida/story
+  python3 camp/compor_camp.py feed camp/saida/feed
+  ```
+- **Grafia do nome:** a Carol escreveu "Mardem" e o briefing diz "Marden". Usei **Mardem**; confirmar.
+- **Títulos dos preletores:** só aparecem "Pr." e "Pb." onde a Carol informou. A Carla e o Marcos estão sem título.
