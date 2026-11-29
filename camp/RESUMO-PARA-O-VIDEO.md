@@ -14,7 +14,7 @@
 > - **Luz:** uma só, quente e vindo de baixo.
 > - **Data:** "4·5·6" em lettering 3D, com os pontos laranja da campanha.
 > - **Saíram da v3:** selo, montanhas em traço, barraca, estrelas, textos verticais e cantos.
-> - **Crédito:** "Imagem aérea: Tito Filmes", porque o topo usa drone.
+> - **Crédito:** sem crédito da Tito, a pedido do Guilherme.
 >
 > **Versão anterior: v3**
 > - **Arquivos:** `camp/saida_v3/` (script `camp/compor_camp_v3.py`, direção em `docs/direcao-arte/2026-11-29-expansao-camp-v3.md`).

@@ -347,9 +347,6 @@ d.ellipse([cx_ - pr * .4, cy_ - pr * .4, cx_ + pr * .4, cy_ + pr * .4], fill=PRE
 d.text((x0 + pin + s(14), LY), t1, font=fb, fill=CRE + (255,))
 d.text(((W - d.textlength(t2, font=fr)) / 2, LY + s(40 * k1)), t2, font=fr, fill=LAR + (230,))
 FOOT = TITLE_BOTTOM + G['loc_gap'] + G['foot_gap']
-fcr = font('Inter.ttf', 13 if ST else 11, 'Medium')
-t = 'Imagem aérea: Tito Filmes'
-d.text((W - s(26) - d.textlength(t, font=fcr), s(G['rule_y'] + 34 * k1)), t, font=fcr, fill=CRE + (95,))
 save(inf, '4_informacoes')
 
 # ================= 5. LOGO + SELO + RODAPÉ =================
