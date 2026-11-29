@@ -67,7 +67,7 @@ Peça o tema sempre; ele melhora muito o resultado.
 "Detalhe" não é enfeite. Antes de pôr qualquer elemento, responda **por que ele está aqui** (informação, lugar, significado do evento). Selo, traço, ícone ou texto lateral sem motivo = reprovado como "não faz sentido / sobreposto" (Camp v3). Escreva a tabela elemento → porquê na direção de arte.
 
 ## 4c. Tratamento de cor das pessoas é obrigatório
-Fotos de origens diferentes precisam de: balanço de branco, mesma exposição, mesmos pretos, cores fora da paleta dessaturadas (pele protegida) e split-tone da luz da cena. Sem isso "parece que não houve tratamento" (Camp v6). Ver `grade_person` em `camp/compor_camp_v6.py`.
+Fotos de origens diferentes precisam de: balanço de branco, mesma exposição, mesmos pretos, cores fora da paleta dessaturadas (pele protegida) e split-tone da luz da cena. Sem isso "parece que não houve tratamento" (Camp v6). E **sem exagerar na pele**: aquecer e saturar demais deixa amarelo ("parece um Simpson"). Normalize a saturação da pele e confira lado a lado com a foto original. Ver `grade_person` em `camp/compor_camp_v6.py`.
 
 ## 5. Redesign e consistência
 

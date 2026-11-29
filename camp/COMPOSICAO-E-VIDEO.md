@@ -88,7 +88,8 @@ As quatro fotos vieram de lugares e luzes diferentes: estúdio branco (José), s
 1. **Balanço de branco:** neutraliza a dominante de cor da foto original, a partir dos tons médios.
 2. **Exposição:** normaliza o brilho médio para o mesmo valor nos quatro.
 3. **Pontos de preto e branco comuns e curva S leve.**
-4. **Cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto. A pele é protegida e ganha um pouco de vida.
+4. **Cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto.
+4b. **Pele natural:** a saturação da pele de cada pessoa vai para o mesmo valor, sem exagero, e o excesso de amarelo sai. Antes desse passo, a pele do Mardem ficava "amarelo Simpson".
 5. **Split-tone da cena:** sombras azul-noite e altas luzes âmbar, a mesma luz do fundo.
 6. **Luz quente de baixo** (do culto) e **contorno laranja** vindo de trás.
 

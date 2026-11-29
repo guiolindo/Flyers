@@ -200,11 +200,22 @@ def grade_person(rgb, al):
     pink = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 3, 0, 1) * np.clip((rgb[..., 2:3] - rgb[..., 1:2]) * 4, 0, 1)
     skin = np.clip((rgb[..., 0:1] - rgb[..., 1:2]) * 6, 0, 1) * np.clip((rgb[..., 1:2] - rgb[..., 2:3]) * 6, 0, 1)
     desat = np.clip(.05 + .5 * blue + .4 * pink, 0, .7) * (1 - skin)            # 4 (pele protegida)
-    rgb = L + (rgb - L) * (1 - desat + skin * .12)                               # pele ganha um pouco de vida
+    rgb = L + (rgb - L) * (1 - desat)
     shadows = np.clip(1 - L / .45, 0, 1)
     highs = np.clip((L - .55) / .45, 0, 1)
-    rgb = rgb + shadows * np.array([-.025, .0, .035]) * 1.0 + highs * np.array([.05, .018, -.04])   # 5
-    rgb = rgb * np.array([1.03, 1.0, .95])                                       # leve calor geral
+    tone = 1 - skin * .7                                                         # split-tone quase não toca a pele
+    rgb = rgb + shadows * np.array([-.02, .0, .03]) * tone + highs * np.array([.025, .01, -.02]) * tone   # 5
+    rgb = np.clip(rgb * np.array([1.01, 1.0, .985]), 0, 1)
+    # 6) pele natural: leva a saturação média da pele de cada pessoa ao mesmo valor (evita "amarelo Simpson")
+    mx, mn = rgb.max(-1, keepdims=True), rgb.min(-1, keepdims=True)
+    satp = ((mx - mn) / np.maximum(mx, 1e-3))[..., 0]
+    sk = (skin[..., 0] > .5) & (al > .8)
+    if sk.sum() > 200:
+        k = np.clip(.36 / max(np.median(satp[sk]), 1e-3), .6, 1.0)
+        L2 = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
+        rgb = L2 + (rgb - L2) * (1 - skin * (1 - k))
+        # matiz: tira o excesso de amarelo (puxa de volta para o vermelho-terra natural)
+        rgb[..., 1:2] -= skin * .012
     return np.clip(rgb, 0, 1)
 
 
@@ -221,10 +232,10 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
     A = Image.fromarray((al * 255).astype(np.uint8))
     inner = np.asarray(A.filter(ImageFilter.MinFilter(s(5) | 1)).filter(ImageFilter.GaussianBlur(s(4)))).astype(np.float32) / 255
     ed = np.clip(al - inner, 0, 1)[..., None] * np.clip(1 - np.arange(al.shape[0]) / (al.shape[0] * .8), 0, 1)[:, None, None]
-    rgb = np.clip(rgb + ed * np.array(LAR) / 255 * (1.1 if path is None else .65), 0, 1)
+    rgb = np.clip(rgb + ed * np.array(LAR) / 255 * (1.1 if path is None else .5), 0, 1)
     if path is not None:   # luz quente de baixo, como a do culto (multiplicativa: aquece sem lavar)
         up = np.clip(np.arange(al.shape[0]) / al.shape[0], 0, 1)[:, None, None] ** 1.4
-        rgb = np.clip(rgb * (1 + up * np.array([.10, .02, -.06])) + up * np.array([.05, .02, 0]), 0, 1)
+        rgb = np.clip(rgb * (1 + up * np.array([.06, .01, -.04])) + up * np.array([.03, .01, 0]), 0, 1)
     x, y = xc - w // 2, base - im.height
     h_, w_ = al.shape
     # (1) profundidade: fileira de trás um pouco mais escura e com névoa azul-noite
@@ -237,7 +248,7 @@ for key, path, w, xc, base, lab, nome in PEOPLE:
     bgc[y0c - y:y0c - y + sub.shape[0], x0c - x:x0c - x + sub.shape[1]] = sub
     bgb = np.asarray(Image.fromarray((bgc * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s(14)))).astype(np.float32) / 255
     wrap = np.clip(1 - np.asarray(A.filter(ImageFilter.MinFilter((s(9) // 2) * 2 + 1)).filter(ImageFilter.GaussianBlur(s(10)))).astype(np.float32) / 255, 0, 1)[..., None] * al[..., None]
-    rgb = rgb * (1 - wrap * .45) + (1 - (1 - rgb) * (1 - bgb)) * wrap * .45
+    rgb = rgb * (1 - wrap * .3) + (1 - (1 - rgb) * (1 - bgb)) * wrap * .3
     # (4) o mesmo grão do fundo
     rgb = np.clip(rgb + rng.normal(0, .018, (h_, w_, 1)).astype(np.float32), 0, 1)
     ys = y + np.arange(al.shape[0])
