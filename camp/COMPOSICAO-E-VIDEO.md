@@ -83,6 +83,17 @@ O `layout.json` de cada pasta traz as posições em pixels de 1080: topo das cab
 
 Todas as fotos são de grupo ou de ministrantes no microfone e não há piscina nem roupa de banho, conforme as regras do cliente.
 
+## 6b. Tratamento de cor das pessoas (função `grade_person` no script)
+As quatro fotos vieram de lugares e luzes diferentes: estúdio branco (José), salão com terno azul saturado (Mardem), evento (Marcos) e luz amarela com rosa (Carla). Para todas viverem na mesma cena, cada uma passa pelos mesmos passos:
+1. **Balanço de branco:** neutraliza a dominante de cor da foto original, a partir dos tons médios.
+2. **Exposição:** normaliza o brilho médio para o mesmo valor nos quatro.
+3. **Pontos de preto e branco comuns e curva S leve.**
+4. **Cores fora da paleta perdem saturação:** o azul elétrico do terno vira azul-marinho e o rosa da roupa fica discreto. A pele é protegida e ganha um pouco de vida.
+5. **Split-tone da cena:** sombras azul-noite e altas luzes âmbar, a mesma luz do fundo.
+6. **Luz quente de baixo** (do culto) e **contorno laranja** vindo de trás.
+
+Comparação antes/depois em `camp/ENTREGA/antes-depois-tratamento-de-cor.jpg`.
+
 ## 7. Conceito ("a noite no sítio")
 - **Em cima:** o lugar, os morros do Sítio Retiro das Pedras à noite.
 - **Embaixo:** a reunião, as mãos levantadas do louvor em contraluz.
