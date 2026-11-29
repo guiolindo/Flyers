@@ -27,18 +27,18 @@ ST = FMT == 'story'
 if ST:
     L = dict(logo_y=125, logo_w=580, glow=(540, 860), base=1280, stamp_y=1190, stamp_s=.9, loc_y=1500, foot_y=1700)
     PEOPLE = [  # chave, arquivo, largura, x_centro, base, rótulo, nome
-        ('carla', None, 290, 970, 1120, 'preletora', 'CARLA'),
-        ('jose', P + 'pr_jose_fernandes_recorte.png', 390, 170, 1210, 'preletor', 'PR. JOSÉ FERNANDES'),
-        ('marcos', P + 'marcos_vinicius_recorte.png', 390, 770, 1230, 'preletor', 'MARCOS VINÍCIUS'),
-        ('mardem', P + 'pb_mardem_santana_recorte.png', 590, 480, 1280, 'preletor', 'PB. MARDEM SANTANA'),
+        ('carla', None, 290, 970, 1120, 'dinâmicas', 'CARLA'),
+        ('jose', P + 'pr_jose_fernandes_recorte.png', 390, 170, 1210, 'palestra', 'PR. JOSÉ FERNANDES'),
+        ('marcos', P + 'marcos_vinicius_recorte.png', 390, 770, 1230, 'dinâmicas', 'MARCOS VINÍCIUS'),
+        ('mardem', P + 'pb_mardem_santana_recorte.png', 590, 480, 1280, 'pregação', 'PB. MARDEM SANTANA'),
     ]
 else:
     L = dict(logo_y=55, logo_w=420, glow=(540, 600), base=920, stamp_y=840, stamp_s=.66, loc_y=1080, foot_y=1250)
     PEOPLE = [
-        ('carla', None, 220, 975, 790, 'preletora', 'CARLA'),
-        ('jose', P + 'pr_jose_fernandes_recorte.png', 290, 165, 850, 'preletor', 'PR. JOSÉ FERNANDES'),
-        ('marcos', P + 'marcos_vinicius_recorte.png', 290, 775, 865, 'preletor', 'MARCOS VINÍCIUS'),
-        ('mardem', P + 'pb_mardem_santana_recorte.png', 430, 480, 920, 'preletor', 'PB. MARDEM SANTANA'),
+        ('carla', None, 220, 975, 790, 'dinâmicas', 'CARLA'),
+        ('jose', P + 'pr_jose_fernandes_recorte.png', 290, 165, 850, 'palestra', 'PR. JOSÉ FERNANDES'),
+        ('marcos', P + 'marcos_vinicius_recorte.png', 290, 775, 865, 'dinâmicas', 'MARCOS VINÍCIUS'),
+        ('mardem', P + 'pb_mardem_santana_recorte.png', 430, 480, 920, 'pregação', 'PB. MARDEM SANTANA'),
     ]
 
 

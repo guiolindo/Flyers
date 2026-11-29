@@ -60,7 +60,7 @@ O sol usa um laranja um pouco mais claro (`#F1803C`).
 ## Regras respeitadas
 - Sem valores, sem emoji e sem distância.
 - Sem tema, porque ainda não foi definido.
-- Termo "preletor"/"preletora".
+- Funções nos rótulos: palestra (Pr. José Fernandes), pregação (Pb. Mardem Santana), dinâmicas (Marcos Vinícius e Carla).
 - Só os preletores foram recortados. Não há colagem de fotos do retiro.
 
 ## Pendências
