@@ -199,8 +199,8 @@ def verso():
          f'<text x="{CW - 12}" y="13.6" text-anchor="end" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{INK}" opacity=".7">ESCALA 1 : 365</text>',
          f'<text x="12" y="26" font-family="SerifIt" font-size="9" fill="{INK}">O que você vai</text>',
          f'<text x="12" y="40.5" font-family="Anton" font-size="13.5" letter-spacing=".6" fill="{INK}">CONSTRUIR EM <tspan fill="{GOLD_D}">{ANO}?</tspan></text>',
-         f'<text x="12" y="47" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Escreva com calma, ore sobre cada área e guarde este papel na sua Bíblia.</text>',
-         f'<text x="12" y="50.8" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Em dezembro, releia e agradeça pelo que Deus construiu.</text>',
+         f'<text x="12" y="47" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Leve para casa, escreva com calma e ore sobre cada área.</text>',
+         f'<text x="12" y="50.8" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Depois, traga de volta e deposite no cesto de oração da igreja.</text>',
          f'<line x1="12" y1="55" x2="{CW - 12}" y2="55" stroke="{INK}" stroke-width=".35"/>']
     y = 59.5
     bh = 28.4

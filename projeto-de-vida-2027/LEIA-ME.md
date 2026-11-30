@@ -36,3 +36,8 @@ Igreja Pentecostal Deus é Amor · Av. VP2-A, 1885 · Nova Contagem, Contagem - 
   (céu azul-marinho → âmbar, sol no ponto de fuga da estrada, campo dourado, sombras frias).
 - No ponto de fuga (o objetivo), a casa sobre a rocha em **traço de arquiteto** com o 2027 dourado, na frente do sol.
 - Hierarquia: título → casa/sol no fim da estrada → versículo → 4 pilares → carimbo.
+
+## Uso (Guilherme, 30/11)
+A pessoa recebe na igreja, leva para casa, escreve e **devolve no cesto de oração** da igreja.
+Convite do verso: "Leve para casa, escreva com calma e ore sobre cada área. Depois, traga de volta e deposite no cesto
+de oração da igreja." (antes dizia "guarde na sua Bíblia / releia em dezembro", o que não serve, porque o papel volta para a igreja).
