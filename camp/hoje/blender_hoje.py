@@ -83,6 +83,7 @@ def hot_metal(name, base_hex, heat_scale):
     """metal escuro com crosta; no calor, as fissuras (voronoi) e o fundo delas brilham em brasa."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"      # brilha, mas não é amostrada como luz (render muito mais rápido)
     nt = m.node_tree
     L = nt.links.new
     b = nt.nodes["Principled BSDF"]
@@ -244,6 +245,7 @@ scn.world = w
 
 # ── faíscas (brasas) subindo ──
 em = bpy.data.materials.new("ember")
+em.cycles.emission_sampling = "NONE"
 em.use_nodes = True
 en = em.node_tree
 en.nodes.remove(en.nodes["Principled BSDF"])

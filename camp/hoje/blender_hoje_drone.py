@@ -41,16 +41,22 @@ for dev in ("OPTIX", "CUDA"):
         pass
 scn.cycles.device = "GPU"
 scn.cycles.samples = SPP
-scn.cycles.use_denoising = True
+scn.cycles.use_denoising = E("DN", "1") == "1"
+try:
+    scn.cycles.denoiser = "OPTIX"            # o OIDN cai no processador (i7-2600) e leva ~70 s por quadro
+except Exception:
+    pass
+scn.cycles.use_adaptive_sampling = E("AS", "1") == "1"
+scn.cycles.use_light_tree = E("LT", "1") == "1"
 scn.cycles.max_bounces = 6
 scn.cycles.sample_clamp_indirect = 6
 scn.render.film_transparent = True
 scn.view_settings.view_transform = "Standard"     # a placa já vem graduada: nada de curva em cima dela
 scn.render.fps = 30
-scn.render.use_motion_blur = True
+scn.render.use_motion_blur = E("MB", "1") == "1"
 scn.render.motion_blur_shutter = 0.5
 vl = scn.view_layers[0]
-vl.cycles.use_pass_shadow_catcher = True
+vl.cycles.use_pass_shadow_catcher = E("SC", "1") == "1"
 
 
 def lin(h):
@@ -75,6 +81,7 @@ def heat_at(f):
 def hot_metal(name, heat_scale, front_keys):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.cycles.emission_sampling = "NONE"      # brilha, mas não é amostrada como luz (render muito mais rápido)
     nt = m.node_tree
     L = nt.links.new
     b = nt.nodes["Principled BSDF"]
@@ -124,10 +131,10 @@ def hot_metal(name, heat_scale, front_keys):
     L(a0.outputs["Value"], add.inputs[0]); L(fm.outputs["Result"], add.inputs[1])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     els = ramp.color_ramp.elements
-    els[0].position, els[0].color = 0.0, lin("#3a0800")
-    els[1].position, els[1].color = 1.0, lin("#FFC070")
-    e = els.new(0.35); e.color = lin("#C8501E")
-    e = els.new(0.7); e.color = lin("#F07A2E")
+    els[0].position, els[0].color = 0.0, lin("#2a0500")
+    els[1].position, els[1].color = 1.0, lin("#FF8A3A")
+    e = els.new(0.35); e.color = lin("#A0300A")
+    e = els.new(0.7); e.color = lin("#E2632A")
     L(add.outputs["Value"], ramp.inputs["Fac"])
     L(ramp.outputs["Color"], b.inputs["Emission Color"])
     em = nt.nodes.new("ShaderNodeMath"); em.operation = "MULTIPLY"
@@ -189,9 +196,9 @@ def make_text(body, fp, size, extrude, bevel, mat):
 
 
 fk = [(0, -0.3), (IGN, -0.3), (IGN + 5, 0.35), (IGN + 12, 1.0), (IGN + 18, 1.6), (NF, 1.6)]
-hoje = make_text("HOJE", ANTON, 1.55, 0.16, 0.012, hot_metal("hoje", 11.0, fk))
+hoje = make_text("HOJE", ANTON, 1.55, 0.16, 0.012, hot_metal("hoje", float(E("HEAT", "4.0")), fk))
 hw, hh = hoje.dimensions.x, hoje.dimensions.y
-e = make_text("É", SERIF, 1.2, 0.07, 0.006, hot_metal("e", 9.0, fk))
+e = make_text("É", SERIF, 1.2, 0.07, 0.006, hot_metal("e", float(E("HEAT", "4.0")) * .85, fk))
 e.location = (-hw / 2 + e.dimensions.x / 2 + 0.05, hh + 0.07, 0.02)
 # texto em pé: sistema local (x = largura, y = altura, z = espessura) → gira para ficar de pé no chão
 s = world_w / hw
@@ -202,17 +209,18 @@ root.rotation_euler.z = math.atan2(look.x, -look.y)
 root.location = anchor
 
 # ── chão (shadow catcher) + sol baixo como na filmagem + luz quente das letras (mais forte que só a emissão) ──
-bpy.ops.mesh.primitive_plane_add(size=world_w * 60, location=(anchor.x, anchor.y, 0))
-bpy.context.active_object.is_shadow_catcher = True
+if E("SC", "1") == "1":
+    bpy.ops.mesh.primitive_plane_add(size=world_w * 60, location=(anchor.x, anchor.y, 0))
+    bpy.context.active_object.is_shadow_catcher = True
 sd = bpy.data.lights.new("sun", "SUN")
-sd.energy = float(E("SUN", "3.0"))
+sd.energy = float(E("SUN", "1.3"))
 sd.color = (1.0, 0.82, 0.62)
 sd.angle = math.radians(1.5)
 sun = bpy.data.objects.new("sun", sd)
 sun.rotation_euler = (math.radians(62), 0, math.radians(-115))
 bpy.context.collection.objects.link(sun)
 glow_lights = []
-for i, fx_ in enumerate((-0.38, -0.12, 0.14, 0.4)):
+for i, fx_ in enumerate((-0.38, -0.12, 0.14, 0.4) if E("GLOWL", "1") == "1" else ()):
     ld = bpy.data.lights.new(f"glow{i}", "POINT")
     ld.color = lin("#FF7A2E")[:3]
     ld.shadow_soft_size = world_w * 0.12
@@ -220,24 +228,25 @@ for i, fx_ in enumerate((-0.38, -0.12, 0.14, 0.4)):
     ob.parent = root
     ob.location = (fx_ * hw, hh * 0.35, 0.55)       # à frente da face (+Z local), meia altura
     bpy.context.collection.objects.link(ob)
-    k = float(E("GLOW", "1.0")) * (world_w ** 2) * 260
+    k = float(E("GLOW", "2.5")) * (world_w ** 2) * 260
     for f in sorted(set([0, IGN - 1, IGN, IGN + 3, IGN + 7, IGN + 12, IGN + 20, IGN + 30, IGN + 52, NF])):
         ld.energy = heat_at(f) * k
         ld.keyframe_insert("energy", frame=f)
 w = bpy.data.worlds.new("w")
 w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.45, 0.5, 0.62, 1)
-w.node_tree.nodes["Background"].inputs[1].default_value = float(E("SKY", "0.6"))
+w.node_tree.nodes["Background"].inputs[1].default_value = float(E("SKY", "0.25"))
 scn.world = w
 
 # ── brasas: sobem das letras depois da ignição ──
 emm = bpy.data.materials.new("ember")
+emm.cycles.emission_sampling = "NONE"
 emm.use_nodes = True
 en = emm.node_tree
 en.nodes.remove(en.nodes["Principled BSDF"])
 emi = en.nodes.new("ShaderNodeEmission")
-emi.inputs["Color"].default_value = lin("#FFB060")
-emi.inputs["Strength"].default_value = 60
+emi.inputs["Color"].default_value = lin("#FF8A3A")
+emi.inputs["Strength"].default_value = 25
 en.links.new(emi.outputs["Emission"], en.nodes["Material Output"].inputs["Surface"])
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0)
 proto = bpy.context.active_object
@@ -255,7 +264,7 @@ for i in range(N):
     vy = random.uniform(.8, 2.4)
     vx = random.uniform(-.4, .4)
     ph = random.uniform(0, 6.28)
-    rad = random.uniform(.008, .02)
+    rad = random.uniform(.0025, .006)
     born = IGN + random.uniform(0, NF - IGN)
     burst = random.random() < .4
     if burst:
@@ -295,8 +304,21 @@ pl.frame_start = 0
 pl.frame_offset = PLATE0 - 1     # arquivo NNNN = quadro do track
 sc = nt.nodes.new("CompositorNodeScale"); sc.space = "RENDER_SIZE"; sc.frame_method = "STRETCH"
 nt.links.new(pl.outputs["Image"], sc.inputs["Image"])
+# fim de tarde ("day for dusk"): a placa desce de exposição, perde saturação e as sombras esfriam;
+# assim a brasa e a luz dela na grama aparecem como apareceriam de verdade
+ex = nt.nodes.new("CompositorNodeExposure"); ex.inputs["Exposure"].default_value = float(E("PLATE_EV", "-1.1"))
+nt.links.new(sc.outputs["Image"], ex.inputs["Image"])
+hs = nt.nodes.new("CompositorNodeHueSat"); hs.inputs["Saturation"].default_value = .78
+nt.links.new(ex.outputs["Image"], hs.inputs["Image"])
+cb = nt.nodes.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"
+cb.lift = (0.97, 1.0, 1.06); cb.gain = (1.04, 0.98, 0.92)
+nt.links.new(hs.outputs["Image"], cb.inputs["Image"])
 mul = nt.nodes.new("CompositorNodeMixRGB"); mul.blend_type = "MULTIPLY"
-nt.links.new(sc.outputs["Image"], mul.inputs[1]); nt.links.new(rl.outputs["Shadow Catcher"], mul.inputs[2])
+nt.links.new(cb.outputs["Image"], mul.inputs[1])
+if E("SC", "1") == "1":
+    nt.links.new(rl.outputs["Shadow Catcher"], mul.inputs[2])
+else:
+    mul.inputs[2].default_value = (1, 1, 1, 1)
 ao = nt.nodes.new("CompositorNodeAlphaOver")
 nt.links.new(mul.outputs["Image"], ao.inputs[1]); nt.links.new(rl.outputs["Image"], ao.inputs[2])
 co = nt.nodes.new("CompositorNodeComposite")

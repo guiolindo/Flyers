@@ -183,10 +183,10 @@ def foto_25d(u):
         FOTO = (grade(a), d)
     a, d = FOTO
     e = sstep(u) * .55 + u * .45
-    cx, cy = W * .52, H * .52
-    zf = 1.06 + .05 * e + .16 * e * d          # o perto (grama, grupo) avança mais que o fundo
+    cx, cy = W * .5, H * .44
+    zf = 1.10 + .04 * e + .22 * e * d          # o perto (grama, grupo) avança mais que o fundo
     sx = cx + (xx - cx) / zf
-    sy = cy + (yy - cy) / zf - 28 * e * (1 - d)
+    sy = cy + (yy - cy) / zf - 40 * e * (1 - d)
     xi = np.clip(sx, 0, W - 1.001); yi = np.clip(sy, 0, H - 1.001)
     x0 = xi.astype(np.int32); y0 = yi.astype(np.int32); fx = (xi - x0)[..., None]; fy = (yi - y0)[..., None]
     out = (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy) + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
@@ -235,11 +235,42 @@ def hero_frame(i):
     return np.clip(a * (1 - sh * .5) + AZU * sh * .5, 0, 1)        # pretos do 3D puxados ao azul-marinho
 
 
+FP = json.load(open('camp/hoje/fogo_proj.json'))
+
+
+def fogo_heat(i):
+    f = i - 12
+    if f < 0:
+        return 0.0
+    e = 1 - (1 - min(f / 12, 1)) ** 3
+    return e * (1 - .25 * (1 - (1 - min(max((f - 12) / 40, 0), 1)) ** 3))
+
+
 def fogo_frame(i):
+    """faixa larga do drone (já composta no Blender) → recorte 9:16 que acompanha as letras + luz da brasa na grama."""
     global FOGO
     if FOGO is None:
-        FOGO = load_full(HP + 'hoje_drone.mp4')
-    return grade(FOGO[min(max(i, 0), len(FOGO) - 1)].astype(np.float32) / 255, 1.0)
+        path = HP + 'hoje_drone.mp4'
+        w0, h0 = probe(path)
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+        FOGO = np.frombuffer(raw, np.uint8).reshape(-1, h0, w0, 3)
+    fr = FOGO[min(max(i, 0), len(FOGO) - 1)]
+    h0, w0 = fr.shape[:2]
+    b0, b1 = FP['band']
+    q = FP['q'][min(max(i, 0), len(FP['q']) - 1)]
+    k = w0 / (b1 - b0)                               # px da faixa por px da placa
+    cw = int(h0 * 9 / 16)
+    cx = np.clip(q['u'] - 12, b0 + cw / k / 2, 1095 - cw / k / 2)   # nunca pega a marca d'água (x > 1095)
+    x0 = int((cx - b0) * k - cw / 2)
+    crop = fr[:, x0:x0 + cw]
+    im = np.asarray(Image.fromarray(crop).resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    # luz da brasa caindo na grama à frente das letras (some com o calor)
+    sc = H / h0                                       # px de saída por px da faixa
+    gx, gy = ((q['u'] - b0) * k - x0) * sc, (q['v'] + 6) * k * sc
+    rx, ry = 150 * q['s'] * k * sc, 40 * q['s'] * k * sc
+    g = np.clip(1 - ((xx - gx) / rx) ** 2 - ((yy - gy) / ry) ** 2, 0, 1) ** 1.6 * fogo_heat(i)
+    im = 1 - (1 - im) * (1 - g[..., None] * LAR * .55)
+    return grade(im, 1.0)
 
 
 def alfa_frame(i):
@@ -325,7 +356,7 @@ def put_text(img, m, x, y, col, t_in, t_out=None, t=0.0, shadow=.55, slide=60, d
 
 
 f_ser = font('InstrumentSerif-Italic.ttf', 120)
-M_ADORAR = tmask('PRA ADORAR.', font('Anton-Regular.ttf', 250), 4)
+M_ADORAR = tmask('PRA ADORAR.', font('Anton-Regular.ttf', 178), 4)
 M_JUNTOS = tmask('JUNTOS.', font('Anton-Regular.ttf', 330), 6)
 M_SEC = {nm: tmask(nm, font('Anton-Regular.ttf', 170), 4) for _, _, nm in SECOES}
 # cartela
@@ -333,13 +364,15 @@ M_DATAS = tmask('4 · 5 · 6  DE  DEZEMBRO', font('Inter.ttf', 54, 'ExtraBold'),
 M_LOCAL = tmask('SÍTIO RETIRO DAS PEDRAS  ·  RAVENA, SABARÁ/MG', font('Inter.ttf', 33, 'SemiBold'), 2)
 M_TITO = tmask('Imagens aéreas: Tito Filmes', font('Inter.ttf', 24, 'Medium'), 1)
 # "É HOJE" da cartela: lettering em 2D, mesma ideia do 3D (É serifado itálico encaixado sobre o HOJE em Anton)
-_mh = tmask('HOJE', font('Anton-Regular.ttf', 330), 6)
-_me = tmask('É', font('InstrumentSerif-Italic.ttf', 300))
+_mh = tmask('HOJE', font('Anton-Regular.ttf', 300), 6)
+_me = tmask('É', font('InstrumentSerif-Italic.ttf', 430))
 EH_W = _mh.shape[1]
-EH_H = _mh.shape[0] + int(_me.shape[0] * .78)
+_ov = int(_mh.shape[0] * .12)                                # o É encosta no H (lettering, não duas linhas soltas)
+EH_H = _mh.shape[0] + _me.shape[0] - _ov
 M_EHOJE = np.zeros((EH_H, EH_W), np.float32)
 M_EHOJE[EH_H - _mh.shape[0]:, :] = _mh
-M_EHOJE[:_me.shape[0], 14:14 + _me.shape[1]] = np.maximum(M_EHOJE[:_me.shape[0], 14:14 + _me.shape[1]], _me)
+_ex = 10
+M_EHOJE[:_me.shape[0], _ex:_ex + _me.shape[1]] = np.maximum(M_EHOJE[:_me.shape[0], _ex:_ex + _me.shape[1]], _me)
 
 LEAK = np.asarray(Image.open(PK + 'Overlays de luz — usar em TelaScreen/Resource Boy - Light Leak Overlays/049.jpg')
                   .convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255 * np.array([1, .72, .45])
@@ -368,26 +401,27 @@ def hblur(img, r):
 
 
 def burn_mask(t, t0, dur=.36, seed=0):
-    """queima: a borda avança de baixo para cima com contorno irregular (ruído), deixando uma faixa em brasa."""
+    """queima: a borda sobe com contorno orgânico (ruído suave), linha fina em brasa e um rastro escurecido logo atrás."""
     p = (t - t0) / dur
+    z = np.zeros((H, W), np.float32)
     if p <= 0:
-        return np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
-    nz = BURN_NOISE[seed]
-    lvl = (1 - yy / H) * .75 + nz * .25                       # 0 embaixo → 1 em cima, com ruído
-    front = sstep(p) * 1.15
-    m = np.clip((front - lvl) / .025, 0, 1)
-    edge = np.clip(1 - np.abs(front - lvl - .03) / .05, 0, 1) * (p < 1.05)
-    return m, edge
+        return z, z, z
+    lvl = (1 - yy / H) * .8 + BURN_NOISE[seed] * .2
+    front = sstep(p) * 1.12
+    m = np.clip((front - lvl) / .006, 0, 1)
+    edge = np.exp(-((front - lvl) / .006) ** 2) * (p < 1.02)
+    char = np.clip(1 - (lvl - front) / .03, 0, 1) * (lvl > front) * (p < 1.02)   # papel tostando antes da borda
+    return m, edge, char
 
 
 _r = np.random.default_rng(9)
 BURN_NOISE = []
 for _ in range(2):
     n = np.zeros((H, W), np.float32)
-    for sc_, amp in ((16, .5), (48, .3), (140, .2)):
-        g = _r.random((H // sc_ + 2, W // sc_ + 2)).astype(np.float32)
-        n += np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((W + sc_, H + sc_), Image.BICUBIC))[:H, :W] / 255 * amp
-    BURN_NOISE.append(n)
+    for sc_, amp in ((60, .5), (180, .3), (420, .2)):
+        g = _r.random((H // sc_ + 3, W // sc_ + 3)).astype(np.float32)
+        n += np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize(((W // sc_ + 3) * sc_, (H // sc_ + 3) * sc_), Image.BICUBIC))[:H, :W] / 255 * amp
+    BURN_NOISE.append(blur(n, 6))
 
 
 def text_behind(img, m, x, y, col, t, t_in, t_out, matte):
@@ -408,8 +442,8 @@ def scene(t):
     elif t < tb(80):
         i = 14 + int(round((t - tb(72)) * FPS))
         img = hero_frame(i)
-        if t > tb(80) - .3:                                    # tilt para cima seguindo as brasas → luzes do louvor
-            p = (t - (tb(80) - .3)) / .3
+        if t > tb(80) - .2:                                    # tilt para cima seguindo as brasas → luzes do louvor
+            p = (t - (tb(80) - .2)) / .2
             nxt = montage_img(tb(80))
             both = np.concatenate([nxt, img], 0)              # o próximo plano vem de cima
             off = int(H * (1 - sstep(p)))
@@ -422,10 +456,10 @@ def scene(t):
             img = grade(im)
             a8 = alfa_frame(i)
             mt = zoom_crop(np.repeat(a8[..., None], 3, -1), z)[..., 0]
-            mt = np.clip((mt - .15) / .7, 0, 1)
-            img = text_behind(img, M_ADORAR, (W - M_ADORAR.shape[1]) // 2, 560, CRE, t, tb(80) + .25, tb(87) + .1, mt)
-            if t < tb(80) + .3:                                # chegada do tilt
-                p = .5 + (t - tb(80)) / .6
+            mt = np.clip((mt - .5) / .3, 0, 1)            # só o recorte firme (quem está atrás vira 'fumaça' no RVM)
+            img = text_behind(img, M_ADORAR, (W - M_ADORAR.shape[1]) // 2, 700, CRE, t, tb(80) + .25, tb(87) + .1, mt)
+            if t < tb(80) + .2:                                # chegada do tilt
+                p = .5 + (t - tb(80)) / .4
                 img = leak(vblur(img, 140 * math.sin(math.pi * p)), .35 * math.sin(math.pi * p))
         else:
             img = montage_img(t)
@@ -440,28 +474,26 @@ def scene(t):
     elif t < tb(124):
         k = seg_at(t)
         img, dd = seg_image(k, t)
-        mt = np.clip((dd - .42) / .06, 0, 1)                 # grupo e faixas (perto) na frente da palavra
-        img = text_behind(img, M_JUNTOS, (W - M_JUNTOS.shape[1]) // 2, 610, CRE, t, tb(116) + .3, None, mt)
+        mt = np.clip((dd - .172) / .02, 0, 1)                # grupo e faixas (perto) na frente; pérgola e casa atrás
+        img = text_behind(img, M_JUNTOS, (W - M_JUNTOS.shape[1]) // 2, 560, CRE, t, tb(116) + .3, None, mt)
         if t > tb(123):
             img = leak(img, .8 * (t - tb(123)) / (tb(124) - tb(123)))
     # ---------- 6. cartela nas paradas da banda ----------
     else:
         td = t - tb(124)
-        bg = hero_frame(105)
-        bg = blur(bg, 6) * .42
-        glow = np.clip(1 - np.sqrt(((xx - W / 2) / 700) ** 2 + ((yy - 640) / 560) ** 2), 0, 1)[..., None] ** 2
-        img = np.clip(bg + glow * LAR * .22, 0, 1) * (1 + .015 * td)
+        img = cartela_bg(td)
         img = leak(img, .8 * max(0, 1 - td / .4))
         lg = logo3d(int(td * FPS))
         lh, lw = lg.shape[:2]
-        a = place(lg[..., 3], (W - lw) // 2, 230)
+        LY = 170
+        a = place(lg[..., 3], (W - lw) // 2, LY)
         rgb = np.zeros((H, W, 3), np.float32)
-        rgb[230:230 + lh, (W - lw) // 2:(W - lw) // 2 + lw] = lg[:, :, :3]
+        rgb[LY:LY + lh, (W - lw) // 2:(W - lw) // 2 + lw] = lg[:, :, :3]
         img = img * (1 - np.roll(blur(a, 22), 18, 0)[..., None] * .7)
         img = img * (1 - a[..., None]) + rgb * a[..., None]
-        ly = 230 + lh + 40
-        img = put_text(img, M_DATAS, (W - M_DATAS.shape[1]) // 2, ly + 520, CRE, tb(134), None, t, shadow=.4)
-        img = put_text(img, M_LOCAL, (W - M_LOCAL.shape[1]) // 2, ly + 610, CRE * .88, tb(134) + .12, None, t, shadow=.4)
+        ly = LY + lh + 70
+        img = put_text(img, M_DATAS, (W - M_DATAS.shape[1]) // 2, ly + EH_H + 90, CRE, tb(134), None, t, shadow=.4)
+        img = put_text(img, M_LOCAL, (W - M_LOCAL.shape[1]) // 2, ly + EH_H + 180, CRE * .88, tb(134) + .12, None, t, shadow=.4)
         img = put_text(img, M_TITO, (W - M_TITO.shape[1]) // 2, H - 120, CRE * .55, tb(134) + .3, None, t, shadow=0)
         if t >= tb(142) - .02:
             tp = t - (tb(142) - .02)
@@ -469,12 +501,25 @@ def scene(t):
             m = M_EHOJE
             mm = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize(
                 (int(m.shape[1] * s_), int(m.shape[0] * s_)), Image.BILINEAR)).astype(np.float32) / 255
-            a = place(mm, (W - mm.shape[1]) // 2, ly + 40 - (mm.shape[0] - EH_H) // 2) * expo(tp / .08)
+            a = place(mm, (W - mm.shape[1]) // 2, ly - (mm.shape[0] - EH_H) // 2) * expo(tp / .08)
             img = img * (1 - blur(a, 30)[..., None] * .6)
             img = img + blur(a, 50)[..., None] * LAR * .5 * max(0, 1 - tp / 1.2)
             img = img * (1 - a[..., None]) + LAR * a[..., None]
             img = leak(img, .55 * max(0, 1 - tp / .3))
     return img
+
+
+CBG = None
+
+
+def cartela_bg(td):
+    """fundo da cartela: o mesmo forno do plano 3D, mas só a luz e as brasas (sem letras competindo)."""
+    global CBG
+    if CBG is None:
+        h = hero_frame(105)
+        CBG = blur(h, 40) * .5                               # o forno do 3D vira só calor ao fundo
+    g = np.clip(1 - np.sqrt(((xx - W / 2) / 760) ** 2 + ((yy - 900) / 700) ** 2), 0, 1)[..., None] ** 2
+    return np.clip(CBG * (1 + .02 * td) + g * LAR * .12, 0, 1)
 
 
 BURNS = [(tb(96), 0), (tb(116), 1)]
@@ -488,11 +533,11 @@ def frame(fi):
         if tq - BW / 2 <= t < tq + BW / 2:
             old = scene(min(t, tq - 1e-3))
             new = scene(max(t, tq))
-            m, edge = burn_mask(t, tq - BW / 2, BW, sd)
+            m, edge, char = burn_mask(t, tq - BW / 2, BW, sd)
+            old = old * (1 - .65 * char[..., None]) + np.array([.08, .03, .01]) * .65 * char[..., None]
             img = old * (1 - m[..., None]) + new * m[..., None]
-            e = blur(edge, 3)[..., None]
-            img = 1 - (1 - img) * (1 - np.clip(e * 1.6, 0, 1) * np.array([1, .55, .18]))   # contorno em brasa
-            img = img + blur(edge, 18)[..., None] * LAR * .5
+            img = 1 - (1 - img) * (1 - np.clip(edge * 1.3, 0, 1)[..., None] * np.array([1, .62, .25]))   # linha em brasa
+            img = img + blur(edge, 14)[..., None] * LAR * .45
     if img is None:
         img = scene(t)
     if t > DUR - 1.0:
