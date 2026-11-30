@@ -24,26 +24,29 @@ LAR, FER, CRE, PRE = (np.array(c, np.float32) / 255 for c in ((226, 99, 42), (20
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 rng = np.random.default_rng(4)
 
-# ---------------- linha do tempo (s) ----------------
-A0, A1 = 0.0, 1.5        # drone: "FALTAM"
-B0, B1 = 1.5, 3.45       # número "4" com o sítio dentro → zoom-through
-ZT = 2.95                # início do zoom-through
+# ---------------- linha do tempo no ritmo da música (1000 Graus, 152 BPM) ----------------
+import json as _json
+BEATS = _json.load(open('camp/contagem/beats_1000graus.json'))['beats_rel']
+BT = [b for b in BEATS if b >= 1.5 - 1e-3]          # batida 0 = entrada do "4" (refrão em 0:57,47)
+A0, A1 = 0.0, BT[0]      # drone: "FALTAM"
+B0, B1 = BT[0], BT[5]    # número "4" → zoom-through (5 batidas)
+ZT = B1 - .5
 V7 = C + '06_videos_2025/'
-# montagem: 4 seções (lugar, louvor, diversão, comunhão); cortes secos no ritmo dentro da seção,
-# whip-pan + light leak entre seções. (nome do clipe, duração)
+# montagem: 4 seções (lugar, louvor, diversão, comunhão); um corte por batida,
+# whip-pan + light leak entre seções. (nome do clipe, nº de batidas)
 SECTIONS = [
-    ('O SÍTIO', 'Retiro das Pedras', [('sitio', .6), ('D2', .5), ('lago', .5), ('D3', .45), ('D4', .45)]),
-    ('3 DIAS', 'com Deus.', [('L1', .5), ('L3', .5), ('L5', .5), ('L6', .5), ('L4', .45)]),
-    ('GINCANA', 'risada.', [('G1', .45), ('v07', .45), ('G3', .45), ('v09', .45), ('G5', .45)]),
-    ('VIVER ISSO.', 'vem', [('v08', .45), ('g24', .45), ('v10', .45), ('L2', .55)]),
+    ('O SÍTIO', 'Retiro das Pedras', [('sitio', 2), ('D2', 1), ('lago', 1), ('D3', 1), ('D4', 1)]),
+    ('3 DIAS', 'com Deus.', [('L1', 1), ('L3', 1), ('L5', 1), ('L6', 1), ('L4', 1)]),
+    ('GINCANA', 'risada.', [('G1', 1), ('v07', 1), ('G3', 1), ('v09', 1), ('G5', 1)]),
+    ('VIVER ISSO.', 'vem', [('v08', 1), ('g24', 1), ('v10', 1), ('L2', 2)]),
 ]
 CUTS = []          # (inicio, fim, clipe, seção)
-_t = 3.45
+_bi = 5
 for si, (_, _, clips) in enumerate(SECTIONS):
-    for nm, d in clips:
-        CUTS.append((_t, _t + d, nm, si))
-        _t += d
-G0 = _t            # cartela
+    for nm, nb in clips:
+        CUTS.append((BT[_bi], BT[_bi + nb], nm, si))
+        _bi += nb
+G0 = BT[_bi]       # cartela, na batida
 SEC_T = [(min(c[0] for c in CUTS if c[3] == si), max(c[1] for c in CUTS if c[3] == si)) for si in range(len(SECTIONS))]
 WHIP = 0.24              # duração do whip-pan
 
