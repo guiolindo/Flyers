@@ -28,3 +28,11 @@ Igreja Pentecostal Deus é Amor · Av. VP2-A, 1885 · Nova Contagem, Contagem - 
 - Verso: convite ("Escreva com calma, ore sobre cada área e guarde este papel na sua Bíblia. Em dezembro, releia e
   agradeça"), título "O que você vai construir em 2027?", **pergunta-guia por área** + linhas livres,
   "Meu versículo para 2027", nome e data.
+
+## v3 (feedback: "falta paisagem, caminho, objetivo" + "o 3D ficou maquete básica, volte ao layout")
+- **3D descartado** (pasta `3d/` fica só como registro; não usar): a maquete/paisagem em Blender não chegou no nível.
+- Frente = **foto real** de estrada de terra entrando no campo (`foto/estrada_3840.jpg`, "Scenic dirt road in spring",
+  Unsplash, via Wikimedia Commons, licença livre), levada ao **nascer do sol** por `foto/tratar.py`
+  (céu azul-marinho → âmbar, sol no ponto de fuga da estrada, campo dourado, sombras frias).
+- No ponto de fuga (o objetivo), a casa sobre a rocha em **traço de arquiteto** com o 2027 dourado, na frente do sol.
+- Hierarquia: título → casa/sol no fim da estrada → versículo → 4 pilares → carimbo.

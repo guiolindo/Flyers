@@ -17,7 +17,7 @@ TEX_CLA = R + '/assets/packs/Texturas/Resource Boy - White Paper Textures/'
 tex_esc = TEX_ESC + sorted(os.listdir(TEX_ESC))[0]
 tex_cla = TEX_CLA + sorted(os.listdir(TEX_CLA))[1]
 LOGO = R + '/assets/logo-ipda-oficial.png'
-MAQ = D + '/3d/maquete.png'
+FUNDO = D + '/foto/fundo.jpg'          # estrada ao nascer do sol (Unsplash via Wikimedia Commons, licença livre)
 import json as _json
 PIL = _json.load(open(D + '/3d/pilares.json'))
 
@@ -80,7 +80,7 @@ def cota_v(x, y0, y1, txt, cor, op=.55):
             f'font-family="Inter" font-size="2.2" letter-spacing=".5" stroke="none">{txt}</text></g>')
 
 
-def casa(cor, ouro, x0=17, x1=131.5):
+def casa(cor, ouro, x0=17, x1=131.5, traco=False):
     """fachada da casa: frontão com o ano, entablamento, 4 pilares (as 4 áreas), degraus e a rocha."""
     s = []
     cx = (x0 + x1) / 2
@@ -92,7 +92,8 @@ def casa(cor, ouro, x0=17, x1=131.5):
     # entablamento (arquitrave + friso)
     s.append(f'<rect x="{x0 - 3}" y="{yE0}" width="{x1 - x0 + 6}" height="{yE1 - yE0}" fill="none" stroke="{cor}" stroke-width=".45"/>')
     s.append(f'<line x1="{x0 - 1}" y1="{yE0 + 3.2}" x2="{x1 + 1}" y2="{yE0 + 3.2}" stroke="{cor}" stroke-width=".18" opacity=".6"/>')
-    s.append(f'<text x="{cx}" y="{yE1 - 1.2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="2.1" letter-spacing="1.6" fill="{cor}" opacity=".8">SOBRE A ROCHA</text>')
+    if not traco:
+        s.append(f'<text x="{cx}" y="{yE1 - 1.2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="2.1" letter-spacing="1.6" fill="{cor}" opacity=".8">SOBRE A ROCHA</text>')
     # pilares
     n = 4
     pw = 13.0
@@ -103,6 +104,8 @@ def casa(cor, ouro, x0=17, x1=131.5):
         s.append(f'<rect x="{px - 1.2}" y="{yC0}" width="{pw + 2.4}" height="2.4" fill="none" stroke="{cor}" stroke-width=".35"/>')   # capitel
         s.append(f'<rect x="{px}" y="{yC0 + 2.4}" width="{pw}" height="{yC1 - yC0 - 4.8}" fill="none" stroke="{cor}" stroke-width=".4"/>')
         s.append(f'<rect x="{px - 1.2}" y="{yC1 - 2.4}" width="{pw + 2.4}" height="2.4" fill="none" stroke="{cor}" stroke-width=".35"/>')  # base
+        if traco:
+            continue
         s.append(f'<circle cx="{pcx}" cy="{yC0 + 9.5}" r="5.2" fill="{NAVY if cor == CRE else "none"}" stroke="{ouro}" stroke-width=".3"/>')
         s.append(icon(k, pcx, yC0 + 9.5, 6.6, ouro, 1.5))
         # nome no fuste, de baixo para cima
@@ -141,37 +144,39 @@ def selo(cor, fundo, y=191.5):
     return ''.join(s)
 
 
+HX, HZ = 74.25, 103.0      # ponto de fuga da estrada = onde o sol nasce = onde a casa fica (mm)
+
+
 def frente():
-    """maquete 3D (Blender) como imagem; por cima: título em lettering, versículo, anotações de arquiteto e carimbo."""
-    s = [f'<rect width="{CW}" height="{CH}" fill="{NAVY}"/>',
-         f'<image href="file://{MAQ}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice"/>',
-         f'<linearGradient id="topo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2A38" stop-opacity=".95"/>'
-         f'<stop offset=".3" stop-color="#15202B" stop-opacity=".6"/><stop offset=".42" stop-color="#15202B" stop-opacity="0"/></linearGradient>',
-         f'<rect width="{CW}" height="{CH}" fill="url(#topo)"/>',
-         f'<radialGradient id="aura" cx=".48" cy=".5" r=".45"><stop offset="0" stop-color="#3A5573" stop-opacity=".35"/><stop offset="1" stop-color="#15202B" stop-opacity="0"/></radialGradient>',
-         f'<rect width="{CW}" height="{CH}" fill="url(#aura)" style="mix-blend-mode:screen"/>',
-         f'<g opacity=".55">{grade("#8FB0CF", .1, .2)}</g>'.replace('<line', '<line clip-path="url(#ctop)"'),
-         f'<clipPath id="ctop"><rect width="{CW}" height="78"/></clipPath>',
-         f'<rect x="6" y="6" width="{CW - 12}" height="{CH - 12}" fill="none" stroke="{CRE}" stroke-width=".3" opacity=".7"/>',
+    """foto da estrada ao nascer do sol; a casa sobre a rocha em traço de arquiteto no horizonte, na frente do sol;
+    linhas de fuga ligam o começo da estrada ao objetivo. Título em cima; versículo, 4 pilares e carimbo embaixo."""
+    k = 35 / 114.5                                   # escala do desenho da casa
+    tx, ty = HX - k * 74.25, HZ - k * 157.8
+    s = [f'<image href="file://{FUNDO}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice"/>',
+         f'<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101924" stop-opacity=".82"/>'
+         f'<stop offset=".32" stop-color="#101924" stop-opacity=".25"/><stop offset=".45" stop-color="#101924" stop-opacity="0"/>'
+         f'<stop offset=".7" stop-color="#101924" stop-opacity="0"/><stop offset=".86" stop-color="#0d141d" stop-opacity=".78"/>'
+         f'<stop offset="1" stop-color="#0d141d" stop-opacity=".95"/></linearGradient>',
+         f'<rect width="{CW}" height="{CH}" fill="url(#gt)"/>',
+         '<filter id="brilho" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".6" result="b"/>'
+         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
+         '<style>.traco path,.traco rect,.traco line{stroke-width:.8}</style>',
+         f'<g class="traco" filter="url(#brilho)" transform="translate({tx:.3f},{ty:.3f}) scale({k:.4f})">{casa(CRE, GOLD, traco=True)}</g>',
+         f'<rect x="6" y="6" width="{CW - 12}" height="{CH - 12}" fill="none" stroke="{CRE}" stroke-width=".3" opacity=".6"/>',
          f'<text x="12" y="13.6" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{CRE}" opacity=".75">PROJETO Nº {ANO}</text>',
          f'<text x="{CW - 12}" y="13.6" text-anchor="end" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{CRE}" opacity=".75">ESCALA 1 : 365</text>',
          f'<text x="{CW / 2 - 36}" y="30" font-family="SerifIt" font-size="11" fill="{CRE}">Meu</text>',
          f'<text x="{CW / 2}" y="54" text-anchor="middle" font-family="Anton" font-size="27" letter-spacing="1.4" fill="{CRE}">PROJETO</text>',
          f'<text x="{CW / 2 + 33}" y="63.5" text-anchor="middle" font-family="SerifIt" font-size="15" fill="{GOLD}">de vida</text>',
-         f'<text x="{CW / 2}" y="73.5" text-anchor="middle" font-family="SerifIt" font-size="4.2" fill="{CRE}" opacity=".9">“…edificou a sua casa sobre a rocha.”  <tspan dx="1.5" font-family="Inter" font-size="2" letter-spacing="1" fill="{GOLD}">MATEUS 7:24</tspan></text>']
-    # anotações de arquiteto: ponto no pilar → linha → etiqueta (ícone + nome) abaixo da rocha
-    lab_x = [24, 58, 92, 125]
-    yl = 182.5
-    for (k, nome), lx in zip(PILARES, lab_x):
-        px, py = PIL[k][0] * CW, PIL[k][1] * CH
-        ym = py + 30
-        s.append(f'<g stroke="{CRE}" stroke-width=".22" fill="none" opacity=".9">'
-                 f'<path d="M{px:.2f} {py:.2f} L{px:.2f} {ym:.2f} L{lx} {yl - 5.5}"/></g>')
-        s.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r=".9" fill="{GOLD}" stroke="{NAVY}" stroke-width=".25"/>')
-        s.append(f'<circle cx="{lx}" cy="{yl - 2}" r="3.5" fill="{NAVY}" stroke="{GOLD}" stroke-width=".3"/>')
-        s.append(icon(k, lx, yl - 2, 4.6, GOLD, 1.6))
-        s.append(f'<text x="{lx}" y="{yl + 5.2}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="2.4" letter-spacing=".7" fill="{CRE}">{nome}</text>')
-    s.append(selo(CRE, '#15202Bcc', 192.5))
+         f'<text x="{CW / 2}" y="160.5" text-anchor="middle" font-family="SerifIt" font-size="4.4" fill="{CRE}">“…edificou a sua casa sobre a rocha.”</text>',
+         f'<text x="{CW / 2}" y="165" text-anchor="middle" font-family="Inter" font-weight="600" font-size="2" letter-spacing="1.2" fill="{GOLD}">MATEUS 7:24</text>']
+    # os 4 pilares do projeto
+    xs = [27, 58, 90.5, 121.5]
+    for (kk, nome), x in zip(PILARES, xs):
+        s.append(f'<circle cx="{x}" cy="176" r="4.4" fill="#0d141dcc" stroke="{GOLD}" stroke-width=".3"/>')
+        s.append(icon(kk, x, 176, 5.6, GOLD, 1.5))
+        s.append(f'<text x="{x}" y="185" text-anchor="middle" font-family="Inter" font-weight="700" font-size="2.4" letter-spacing=".7" fill="{CRE}">{nome}</text>')
+    s.append(selo(CRE, '#0d141dcc', 192.5))
     return ''.join(s)
 
 
