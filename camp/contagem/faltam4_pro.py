@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 OUT = sys.argv[1]
 MUS = sys.argv[2] if len(sys.argv) > 2 else None
 MUS_T0 = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
-W, H, FPS, DUR = 1080, 1920, 30, 14.5
+W, H, FPS, DUR = 1080, 1920, 30, 24.5
 NF = int(DUR * FPS)
 F = '/root/.local/share/fonts/'
 C = 'assets/camp/'
@@ -25,28 +25,26 @@ yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 rng = np.random.default_rng(4)
 
 # ---------------- linha do tempo no ritmo da música (1000 Graus, 152 BPM) ----------------
+# BT[0] = tempo 1 de um compasso; tudo cai em tempos fortes (a cada 2 batidas); seções de 2 compassos.
 import json as _json
-BEATS = _json.load(open('camp/contagem/beats_1000graus.json'))['beats_rel']
-BT = [b for b in BEATS if b >= 1.5 - 1e-3]          # batida 0 = entrada do "4" (refrão em 0:57,47)
-A0, A1 = 0.0, BT[0]      # drone: "FALTAM"
-B0, B1 = BT[0], BT[5]    # número "4" → zoom-through (5 batidas)
-ZT = B1 - .5
+BT = _json.load(open('camp/contagem/beats_1000graus.json'))['beats_rel']
+A0, A1 = 0.0, BT[8]      # 2 compassos de drone + "FALTAM" (a música cresce)
+B0, B1 = BT[8], BT[16]   # o "4" entra no 1º tempo da frase (refrão) e é atravessado no fim do compasso 2
+ZT = BT[14] + .1
 V7 = C + '06_videos_2025/'
-# montagem: 4 seções (lugar, louvor, diversão, comunhão); um corte por batida,
-# whip-pan + light leak entre seções. (nome do clipe, nº de batidas)
 SECTIONS = [
-    ('O SÍTIO', 'Retiro das Pedras', [('sitio', 2), ('D2', 1), ('lago', 1), ('D3', 1), ('D4', 1)]),
-    ('3 DIAS', 'com Deus.', [('L1', 1), ('L3', 1), ('L5', 1), ('L6', 1), ('L4', 1)]),
-    ('GINCANA', 'risada.', [('G1', 1), ('v07', 1), ('G3', 1), ('v09', 1), ('G5', 1)]),
-    ('VIVER ISSO.', 'vem', [('v08', 1), ('g24', 1), ('v10', 1), ('L2', 2)]),
+    ('O SÍTIO', 'Retiro das Pedras', [('sitio', 2), ('D2', 2), ('lago', 2), ('D4', 2)]),
+    ('3 DIAS', 'com Deus.', [('L1', 2), ('L3', 2), ('L5', 2), ('L6', 2)]),
+    ('GINCANA', 'risada.', [('G1', 2), ('v07', 2), ('G3', 2), ('v09', 2)]),
+    ('VIVER ISSO.', 'vem', [('v08', 2), ('g24', 2), ('v10', 2), ('L2', 2)]),
 ]
-CUTS = []          # (inicio, fim, clipe, seção)
-_bi = 5
+CUTS = []
+_bi = 16
 for si, (_, _, clips) in enumerate(SECTIONS):
     for nm, nb in clips:
         CUTS.append((BT[_bi], BT[_bi + nb], nm, si))
         _bi += nb
-G0 = BT[_bi]       # cartela, na batida
+G0 = BT[_bi]       # cartela (BT[48])
 SEC_T = [(min(c[0] for c in CUTS if c[3] == si), max(c[1] for c in CUTS if c[3] == si)) for si in range(len(SECTIONS))]
 WHIP = 0.24              # duração do whip-pan
 
@@ -110,8 +108,8 @@ def load_crop(path, t0, dur, top=0.0, bottom=1.0, push=1.08):
 
 CL = {
     'drone': load(P + 'D1.mp4', 0, 2.1, 1.12),
-    'sitio': load(P + 'sitio.mp4', 0.3, 3.4, 1.08),
-    'lago': load(P + 'sitio.mp4', 4.4, 1.0, 1.08),
+    'sitio': load(P + 'sitio.mp4', 0.3, 4.6, 1.08),
+    'lago': load(P + 'sitio.mp4', 4.6, 1.0, 1.08),
     'D2': load(P + 'D2.mp4', .3, 1.2, 1.08), 'D3': load(P + 'D3.mp4', .3, 1.2, 1.08), 'D4': load(P + 'D4.mp4', .3, 1.2, 1.08),
     'L1': load(P + 'L1.mp4', 2, 1, 1.06), 'L3': load(P + 'L3.mp4', 2, 1, 1.06), 'L5': load(P + 'L5.mp4', 3, 1, 1.06),
     'L6': load(P + 'L6.mp4', 2, 1, 1.06), 'L4': load(P + 'L4.mp4', 1, 1, 1.06), 'L2': load(P + 'L2.mp4', 3, 1.2, 1.06),
@@ -267,7 +265,10 @@ def frame(fi):
     t = fi / FPS
     # ---------- A: drone + FALTAM ----------
     if t < A1:
-        img = frame_of('drone', t, push=.10, cy=.45)
+        if t < BT[4]:
+            img = frame_of('drone', t, push=.10, cy=.45)
+        else:                                                                    # corte no tempo 1 do 2º compasso
+            img = frame_of('D3', t - BT[4], push=.08)
         img = img * (.55 + .45 * expo(t / .5))                                   # fade-in a partir do preto
         img = put_text(img, M_FALTAM, (W - M_FALTAM.shape[1]) // 2, 860, CRE, .25, A1 - .2, t)
         if t > A1 - .2:                                                        # escurece para o número
@@ -373,6 +374,8 @@ def frame(fi):
         img = put_text(img, M_G3, (W - M_G3.shape[1]) // 2, 1225, CRE, G0 + .85, None, t, shadow=.4)
         img = put_text(img, M_G4, (W - M_G4.shape[1]) // 2, 1300, CRE * .85, G0 + .95, None, t, shadow=.4)
         img = put_text(img, M_G5, (W - M_G5.shape[1]) // 2, 1390, LAR, G0 + 1.05, None, t, shadow=.3)
+    if t > DUR - .9:
+        img = img * max(0, (DUR - t) / .9)
     img = img * VIG + GRAIN[fi % 6]
     return (np.clip(img, 0, 1) * 255).astype(np.uint8)
 
