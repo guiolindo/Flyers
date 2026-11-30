@@ -260,7 +260,7 @@ def fogo_frame(i):
     q = FP['q'][min(max(i, 0), len(FP['q']) - 1)]
     k = w0 / (b1 - b0)                               # px da faixa por px da placa
     cw = int(h0 * 9 / 16)
-    vc = q['u'] + .27 * FP['WPX'] * q['s']           # centro visual das letras (o apoio fica sob o H/O)
+    vc = q['u'] - 4                                  # centro visual das letras (medido no render)
     cx = np.clip(vc, b0 + cw / k / 2, 1095 - cw / k / 2)   # nunca pega a marca d'água (x > 1095)
     x0 = int((cx - b0) * k - cw / 2)
     crop = fr[:, x0:x0 + cw]
@@ -271,7 +271,13 @@ def fogo_frame(i):
     rx, ry = 150 * q['s'] * k * sc, 40 * q['s'] * k * sc
     g = np.clip(1 - ((xx - gx) / rx) ** 2 - ((yy - gy) / ry) ** 2, 0, 1) ** 1.6 * fogo_heat(i)
     im = 1 - (1 - im) * (1 - g[..., None] * LAR * .55)
-    return grade(im, 1.0)
+    im = grade(im, 1.0)
+    # brasa: o metal quente estoura para amarelo na correção → recolore pelo brilho numa rampa vermelho→laranja→âmbar
+    Lm = (im * [.3, .59, .11]).sum(-1, keepdims=True)
+    hot = np.clip((im[..., :1] - im[..., 2:3] - .25) / .25, 0, 1) * np.clip((Lm - .35) / .25, 0, 1)
+    ramp = np.clip(np.where(Lm < .75, np.array([.55, .12, .02]) + (LAR - [.55, .12, .02]) * (Lm / .75),
+                            LAR + (np.array([1.0, .72, .42]) - LAR) * ((Lm - .75) / .25)), 0, 1)
+    return im * (1 - hot) + ramp * hot
 
 
 def alfa_frame(i):
