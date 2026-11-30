@@ -59,3 +59,34 @@ Crédito "Imagens: Tito Filmes" pequeno na cartela, porque o vídeo usa drone (r
 - **PC (RTX 2060, via ponte):** plano-herói CG (`blender_hoje.py`, rodado por `pc_blender.py`),
   drone com a logo oficial (`out_story_oficial`, já pronto).
 - **Nuvem:** montagem, grade, letreiros, som (`montar_hoje.py`, `audio_hoje.py`).
+
+---
+
+## 5. v2 — depois do feedback "isso dá pra fazer no KineMaster"
+
+Feedback do Guilherme (30/11): o roteiro v1 (cortes + texto por cima + whip + light leak) é nível de app.
+Pediu efeito "de verdade", com **design inteligente e direção**: pode ser grande como em filme, desde que tenha motivo,
+e que **prenda desde o primeiro segundo**.
+
+Conceito: **"1000 Graus"**, o dia em que o sítio pega fogo. Todo efeito sai dessa ideia.
+
+| Momento | Efeito | Por que existe |
+|---|---|---|
+| 0–3,5 s · gancho | "É HOJE" 3D **rastreado no gramado real** do drone (`blender_hoje_drone.py`), acende em brasa no drop (0,4 s); placa levada ao fim de tarde para a brasa aparecer; luz na grama | o título está **no lugar** do evento, não colado na tela |
+| 3,5–6,7 s | close do mesmo metal (CG, `blender_hoje.py`) | plano geral → close, como em cinema |
+| 6,7 s | tilt para cima com as brasas → luzes do teto do louvor | movimento casado: o fogo vira o culto |
+| 6,7–9,8 s | "PRA ADORAR." **atrás das pessoas** (recorte RVM) | quem adora está na frente da palavra |
+| 13 s e 20,8 s | troca de seção por **queima** (linha fina em brasa) | mesmo fogo do título, não transição de pacote |
+| 20,8–23,9 s | foto do grupo em **2,5D** (profundidade Depth Anything); "JUNTOS." atrás do grupo | a câmera entra na foto; o grupo fica na frente da palavra |
+| 23,9 s → fim | cartela em zonas nas paradas da banda; "É HOJE" na última | um dado por vez, hierarquia limpa |
+
+Música: refrão final de "1000 Graus", de 4:56,7 a 5:30 (~34 s), começando 0,4 s antes do drop.
+
+### Lições técnicas (PC)
+- **Denoiser OptiX sempre** (`scn.cycles.denoiser = "OPTIX"`): o OIDN cai no i7-2600 e leva ~70 s por quadro (com OptiX: ~4 s).
+- Emissão das letras e das brasas com `emission_sampling = NONE` (a luz na grama vem das luzes pontuais).
+- O Python da ponte **não tem torch**: recorte RVM e profundidade rodam aqui na nuvem em ONNX
+  (`recorte_rvm.py`, `profundidade.py`).
+- Cancelar tarefa na ponte **não fecha o Blender** que já está rodando; render agora é retomável (`use_overwrite=False`).
+- O apoio do texto (U,V) fica sob o H/O; o centro visual é ~0,27 × largura à direita (`fogo_proj.py`).
+- Marca d'água da Tito no drone fica em x > 1095 px: o recorte 9:16 nunca passa disso.

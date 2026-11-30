@@ -260,13 +260,14 @@ def fogo_frame(i):
     q = FP['q'][min(max(i, 0), len(FP['q']) - 1)]
     k = w0 / (b1 - b0)                               # px da faixa por px da placa
     cw = int(h0 * 9 / 16)
-    cx = np.clip(q['u'] - 12, b0 + cw / k / 2, 1095 - cw / k / 2)   # nunca pega a marca d'água (x > 1095)
+    vc = q['u'] + .27 * FP['WPX'] * q['s']           # centro visual das letras (o apoio fica sob o H/O)
+    cx = np.clip(vc, b0 + cw / k / 2, 1095 - cw / k / 2)   # nunca pega a marca d'água (x > 1095)
     x0 = int((cx - b0) * k - cw / 2)
     crop = fr[:, x0:x0 + cw]
     im = np.asarray(Image.fromarray(crop).resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
     # luz da brasa caindo na grama à frente das letras (some com o calor)
     sc = H / h0                                       # px de saída por px da faixa
-    gx, gy = ((q['u'] - b0) * k - x0) * sc, (q['v'] + 6) * k * sc
+    gx, gy = ((vc - b0) * k - x0) * sc, (q['v'] + 6) * k * sc
     rx, ry = 150 * q['s'] * k * sc, 40 * q['s'] * k * sc
     g = np.clip(1 - ((xx - gx) / rx) ** 2 - ((yy - gy) / ry) ** 2, 0, 1) ** 1.6 * fogo_heat(i)
     im = 1 - (1 - im) * (1 - g[..., None] * LAR * .55)
