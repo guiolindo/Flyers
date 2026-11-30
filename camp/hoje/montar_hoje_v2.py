@@ -493,8 +493,8 @@ def scene(t):
         img = img * (1 - np.roll(blur(a, 22), 18, 0)[..., None] * .7)
         img = img * (1 - a[..., None]) + rgb * a[..., None]
         ly = LY + lh + 70
-        img = put_text(img, M_DATAS, (W - M_DATAS.shape[1]) // 2, ly + EH_H + 90, CRE, tb(134), None, t, shadow=.4)
-        img = put_text(img, M_LOCAL, (W - M_LOCAL.shape[1]) // 2, ly + EH_H + 180, CRE * .88, tb(134) + .12, None, t, shadow=.4)
+        img = put_text(img, M_DATAS, (W - M_DATAS.shape[1]) // 2, ly + EH_H + 90, CRE, tb(129), None, t, shadow=.4)
+        img = put_text(img, M_LOCAL, (W - M_LOCAL.shape[1]) // 2, ly + EH_H + 180, CRE * .88, tb(134), None, t, shadow=.4)
         img = put_text(img, M_TITO, (W - M_TITO.shape[1]) // 2, H - 120, CRE * .55, tb(134) + .3, None, t, shadow=0)
         if t >= tb(142) - .02:
             tp = t - (tb(142) - .02)
@@ -518,7 +518,7 @@ def cartela_bg(td):
     global CBG
     if CBG is None:
         h = hero_frame(105)
-        CBG = blur(h, 40) * .5                               # o forno do 3D vira só calor ao fundo
+        CBG = blur(h, 40) * .36                              # o forno do 3D vira só calor ao fundo
     g = np.clip(1 - np.sqrt(((xx - W / 2) / 760) ** 2 + ((yy - 900) / 700) ** 2), 0, 1)[..., None] ** 2
     return np.clip(CBG * (1 + .02 * td) + g * LAR * .12, 0, 1)
 

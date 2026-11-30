@@ -56,6 +56,7 @@ if __name__ == '__main__':
     A.place(sfx, A.woosh(.9, 150, 6000, .85) * 2.4, end_at=tb(124), peak=.85)
     A.place(sfx, A.impact(1.4, 46, 1.0) * 1.0, at=tb(124)); ev.append(tb(124))
     A.place(sfx, A.impact(1.0, 55, .7) * .7, at=tb(134))
+    A.place(sfx, A.impact(1.0, 58, .6) * .6, at=tb(129))
     A.place(sfx, A.impact(2.2, 40, 1.0) * 1.3, at=tb(142)); ev.append(tb(142))
     A.place(sfx, fire(2.4) * .7, at=tb(142) + .01)
     for e in ev:
