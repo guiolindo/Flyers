@@ -17,13 +17,16 @@ TEX_CLA = R + '/assets/packs/Texturas/Resource Boy - White Paper Textures/'
 tex_esc = TEX_ESC + sorted(os.listdir(TEX_ESC))[0]
 tex_cla = TEX_CLA + sorted(os.listdir(TEX_CLA))[1]
 LOGO = R + '/assets/logo-ipda-oficial.png'
+MAQ = D + '/3d/maquete.png'
+import json as _json
+PIL = _json.load(open(D + '/3d/pilares.json'))
 
 NAVY, NAVY2, CRE, GOLD, GOLD_D = '#15202B', '#1D2A38', '#F3EBDD', '#E2A84B', '#B7731C'
 ANO = '2027'
 IGREJA = 'Igreja Pentecostal Deus é Amor'
 END1 = 'Av. VP2-A, 1885 · Nova Contagem'
 END2 = 'Contagem - MG'
-PASTOR = 'Pr. Sebastião'
+PASTOR = 'Pb. Sebastião'
 
 # ícones de linha (viewBox 24×24), mesmo traço em todos
 ICON = {
@@ -125,68 +128,94 @@ def casa(cor, ouro, x0=17, x1=131.5):
 
 def selo(cor, fundo, y=191.5):
     """carimbo/legenda da planta (title block): igreja, endereço com bairro e pastor."""
-    x0, x1, h = 12, 136.5, 13.5
+    x0, x1, h = 12, 136.5, 11.0
     s = [f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="{h}" fill="{fundo}" stroke="{cor}" stroke-width=".3"/>',
          f'<line x1="{x0 + 16}" y1="{y}" x2="{x0 + 16}" y2="{y + h}" stroke="{cor}" stroke-width=".2"/>',
          f'<line x1="{x1 - 33}" y1="{y}" x2="{x1 - 33}" y2="{y + h}" stroke="{cor}" stroke-width=".2"/>',
-         f'<image href="file://{LOGO}" x="{x0 + 2}" y="{y + 1.2}" width="12" height="11.1"/>',
-         f'<text x="{x0 + 19}" y="{y + 4.9}" font-family="Inter" font-weight="700" font-size="2.6" fill="{cor}">{IGREJA}</text>',
-         f'<text x="{x0 + 19}" y="{y + 8.4}" font-family="Inter" font-size="2.3" fill="{cor}" opacity=".85">{END1}</text>',
-         f'<text x="{x0 + 19}" y="{y + 11.4}" font-family="Inter" font-size="2.3" fill="{cor}" opacity=".85">{END2}</text>',
-         f'<text x="{x1 - 31}" y="{y + 5}" font-family="Inter" font-size="1.8" letter-spacing=".5" fill="{cor}" opacity=".7">PASTOR RESPONSÁVEL</text>',
-         f'<text x="{x1 - 31}" y="{y + 10}" font-family="SerifIt" font-size="4.6" fill="{cor}">{PASTOR}</text>']
+         f'<image href="file://{LOGO}" x="{x0 + 2.8}" y="{y + .8}" width="10" height="9.4"/>',
+         f'<text x="{x0 + 19}" y="{y + 4.0}" font-family="Inter" font-weight="700" font-size="2.6" fill="{cor}">{IGREJA}</text>',
+         f'<text x="{x0 + 19}" y="{y + 7.0}" font-family="Inter" font-size="2.3" fill="{cor}" opacity=".85">{END1}</text>',
+         f'<text x="{x0 + 19}" y="{y + 9.8}" font-family="Inter" font-size="2.3" fill="{cor}" opacity=".85">{END2}</text>',
+         f'<text x="{x1 - 31}" y="{y + 4.2}" font-family="Inter" font-size="1.8" letter-spacing=".5" fill="{cor}" opacity=".7">PASTOR RESPONSÁVEL</text>',
+         f'<text x="{x1 - 31}" y="{y + 8.8}" font-family="SerifIt" font-size="4.6" fill="{cor}">{PASTOR}</text>']
     return ''.join(s)
 
 
 def frente():
+    """maquete 3D (Blender) como imagem; por cima: título em lettering, versículo, anotações de arquiteto e carimbo."""
     s = [f'<rect width="{CW}" height="{CH}" fill="{NAVY}"/>',
-         f'<image href="file://{tex_esc}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:screen" opacity=".22"/>',
-         f'<radialGradient id="luz" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#2E4560" stop-opacity=".9"/><stop offset="1" stop-color="{NAVY}" stop-opacity="0"/></radialGradient>',
-         f'<rect width="{CW}" height="{CH}" fill="url(#luz)"/>',
-         grade('#8FB0CF', .10, .2),
+         f'<image href="file://{MAQ}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice"/>',
+         f'<linearGradient id="topo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2A38" stop-opacity=".95"/>'
+         f'<stop offset=".3" stop-color="#15202B" stop-opacity=".6"/><stop offset=".42" stop-color="#15202B" stop-opacity="0"/></linearGradient>',
+         f'<rect width="{CW}" height="{CH}" fill="url(#topo)"/>',
+         f'<radialGradient id="aura" cx=".48" cy=".5" r=".45"><stop offset="0" stop-color="#3A5573" stop-opacity=".35"/><stop offset="1" stop-color="#15202B" stop-opacity="0"/></radialGradient>',
+         f'<rect width="{CW}" height="{CH}" fill="url(#aura)" style="mix-blend-mode:screen"/>',
+         f'<g opacity=".55">{grade("#8FB0CF", .1, .2)}</g>'.replace('<line', '<line clip-path="url(#ctop)"'),
+         f'<clipPath id="ctop"><rect width="{CW}" height="78"/></clipPath>',
          f'<rect x="6" y="6" width="{CW - 12}" height="{CH - 12}" fill="none" stroke="{CRE}" stroke-width=".3" opacity=".7"/>',
          f'<text x="12" y="13.6" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{CRE}" opacity=".75">PROJETO Nº {ANO}</text>',
          f'<text x="{CW - 12}" y="13.6" text-anchor="end" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{CRE}" opacity=".75">ESCALA 1 : 365</text>',
-         # título em lettering: "Meu" itálico / PROJETO em Anton / "de vida" itálico dourado encaixado
-         f'<text x="{CW / 2 - 36}" y="31" font-family="SerifIt" font-size="11" fill="{CRE}">Meu</text>',
-         f'<text x="{CW / 2}" y="55" text-anchor="middle" font-family="Anton" font-size="27" letter-spacing="1.4" fill="{CRE}">PROJETO</text>',
-         f'<text x="{CW / 2 + 33}" y="64.5" text-anchor="middle" font-family="SerifIt" font-size="15" fill="{GOLD}">de vida</text>',
-         casa(CRE, GOLD),
-         cota_v(9.5, 70, 150, '365 DIAS', CRE),
-         f'<text x="{CW / 2}" y="183.2" text-anchor="middle" font-family="SerifIt" font-size="4.6" fill="{CRE}">“…edificou a sua casa sobre a rocha.”</text>',
-         f'<text x="{CW / 2}" y="187.6" text-anchor="middle" font-family="Inter" font-weight="600" font-size="2.1" letter-spacing="1.2" fill="{GOLD}">MATEUS 7:24</text>',
-         selo(CRE, 'none')]
+         f'<text x="{CW / 2 - 36}" y="30" font-family="SerifIt" font-size="11" fill="{CRE}">Meu</text>',
+         f'<text x="{CW / 2}" y="54" text-anchor="middle" font-family="Anton" font-size="27" letter-spacing="1.4" fill="{CRE}">PROJETO</text>',
+         f'<text x="{CW / 2 + 33}" y="63.5" text-anchor="middle" font-family="SerifIt" font-size="15" fill="{GOLD}">de vida</text>',
+         f'<text x="{CW / 2}" y="73.5" text-anchor="middle" font-family="SerifIt" font-size="4.2" fill="{CRE}" opacity=".9">“…edificou a sua casa sobre a rocha.”  <tspan dx="1.5" font-family="Inter" font-size="2" letter-spacing="1" fill="{GOLD}">MATEUS 7:24</tspan></text>']
+    # anotações de arquiteto: ponto no pilar → linha → etiqueta (ícone + nome) abaixo da rocha
+    lab_x = [24, 58, 92, 125]
+    yl = 182.5
+    for (k, nome), lx in zip(PILARES, lab_x):
+        px, py = PIL[k][0] * CW, PIL[k][1] * CH
+        ym = py + 30
+        s.append(f'<g stroke="{CRE}" stroke-width=".22" fill="none" opacity=".9">'
+                 f'<path d="M{px:.2f} {py:.2f} L{px:.2f} {ym:.2f} L{lx} {yl - 5.5}"/></g>')
+        s.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r=".9" fill="{GOLD}" stroke="{NAVY}" stroke-width=".25"/>')
+        s.append(f'<circle cx="{lx}" cy="{yl - 2}" r="3.5" fill="{NAVY}" stroke="{GOLD}" stroke-width=".3"/>')
+        s.append(icon(k, lx, yl - 2, 4.6, GOLD, 1.6))
+        s.append(f'<text x="{lx}" y="{yl + 5.2}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="2.4" letter-spacing=".7" fill="{CRE}">{nome}</text>')
+    s.append(selo(CRE, '#15202Bcc', 192.5))
     return ''.join(s)
 
 
+PERGUNTAS = {
+    'saude': 'Que cuidado vou ter com o corpo que Deus me deu?',
+    'familia': 'O que eu quero ver acontecer na minha casa?',
+    'financas': 'Que metas vou buscar e o que vou entregar nas mãos de Deus?',
+    'deus': 'Como vou buscar mais a presença de Deus este ano?',
+}
+
+
 def verso():
+    """papel claro para escrever: convite + 4 pilares com pergunta-guia + versículo do ano + nome e data."""
     INK = NAVY2
     s = [f'<rect width="{CW}" height="{CH}" fill="#F4EEE3"/>',
-         f'<image href="file://{tex_cla}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:multiply" opacity=".55"/>',
-         grade('#7E9BB8', .16, .28),
+         f'<image href="file://{tex_cla}" x="0" y="0" width="{CW}" height="{CH}" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:multiply" opacity=".5"/>',
+         grade('#7E9BB8', .14, .26),
          f'<rect x="6" y="6" width="{CW - 12}" height="{CH - 12}" fill="none" stroke="{INK}" stroke-width=".3" opacity=".7"/>',
          f'<text x="12" y="13.6" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{INK}" opacity=".7">PROJETO Nº {ANO} · FOLHA 2</text>',
          f'<text x="{CW - 12}" y="13.6" text-anchor="end" font-family="Inter" font-weight="600" font-size="2.2" letter-spacing="1" fill="{INK}" opacity=".7">ESCALA 1 : 365</text>',
-         f'<text x="12" y="27" font-family="SerifIt" font-size="9.5" fill="{INK}">Faça aqui seu pedido para</text>',
-         f'<text x="12" y="43" font-family="Anton" font-size="17" letter-spacing="1" fill="{GOLD_D}">{ANO}</text>',
-         f'<text x="{CW - 12}" y="35.6" text-anchor="end" font-family="Inter" font-size="2.5" fill="{INK}" opacity=".8">Escreva o que você vai</text>',
-         f'<text x="{CW - 12}" y="39.4" text-anchor="end" font-family="Inter" font-size="2.5" fill="{INK}" opacity=".8">entregar a Deus em cada área.</text>',
-         f'<line x1="12" y1="47" x2="{CW - 12}" y2="47" stroke="{INK}" stroke-width=".35"/>']
-    y = 53
-    bh = 32.0
+         f'<text x="12" y="26" font-family="SerifIt" font-size="9" fill="{INK}">O que você vai</text>',
+         f'<text x="12" y="40.5" font-family="Anton" font-size="13.5" letter-spacing=".6" fill="{INK}">CONSTRUIR EM <tspan fill="{GOLD_D}">{ANO}?</tspan></text>',
+         f'<text x="12" y="47" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Escreva com calma, ore sobre cada área e guarde este papel na sua Bíblia.</text>',
+         f'<text x="12" y="50.8" font-family="Inter" font-size="2.55" fill="{INK}" opacity=".85">Em dezembro, releia e agradeça pelo que Deus construiu.</text>',
+         f'<line x1="12" y1="55" x2="{CW - 12}" y2="55" stroke="{INK}" stroke-width=".35"/>']
+    y = 59.5
+    bh = 28.4
     for k, nome in PILARES:
-        s.append(f'<rect x="12" y="{y}" width="{CW - 24}" height="{bh - 3}" fill="#F4EEE3" opacity=".55"/>')
-        s.append(f'<circle cx="17.2" cy="{y + 4.4}" r="4" fill="none" stroke="{GOLD_D}" stroke-width=".3"/>')
-        s.append(icon(k, 17.2, y + 4.4, 5, INK, 1.6))
-        s.append(f'<text x="24" y="{y + 6.2}" font-family="Anton" font-size="5.4" letter-spacing=".8" fill="{INK}">{nome}</text>')
-        for li in range(4):
-            ly = y + 13.0 + li * 5.4
+        s.append(f'<circle cx="16.4" cy="{y + 3.6}" r="3.6" fill="none" stroke="{GOLD_D}" stroke-width=".3"/>')
+        s.append(icon(k, 16.4, y + 3.6, 4.6, INK, 1.6))
+        s.append(f'<text x="22.6" y="{y + 5.4}" font-family="Anton" font-size="5" letter-spacing=".8" fill="{INK}">{nome}</text>')
+        s.append(f'<text x="{CW - 12}" y="{y + 5.2}" text-anchor="end" font-family="SerifIt" font-size="3.5" fill="{INK}" opacity=".85">{PERGUNTAS[k]}</text>')
+        for li in range(3):
+            ly = y + 13 + li * 5.4
             s.append(f'<line x1="12" y1="{ly}" x2="{CW - 12}" y2="{ly}" stroke="{INK}" stroke-width=".18" opacity=".55"/>')
         y += bh
-    y = 185.6
-    s.append(f'<text x="12" y="{y + 2.2}" font-family="Inter" font-weight="600" font-size="2.3" letter-spacing=".8" fill="{INK}">NOME</text>')
-    s.append(f'<line x1="24" y1="{y + 2.4}" x2="92" y2="{y + 2.4}" stroke="{INK}" stroke-width=".25"/>')
-    s.append(f'<text x="{CW - 12}" y="{y + 2.2}" text-anchor="end" font-family="SerifIt" font-size="3.8" fill="{INK}">sobre a rocha · Mateus 7:24</text>')
+    y = 177.5
+    s.append(f'<text x="12" y="{y}" font-family="Inter" font-weight="700" font-size="2.3" letter-spacing=".8" fill="{GOLD_D}">MEU VERSÍCULO PARA {ANO}</text>')
+    s.append(f'<line x1="63" y1="{y + .3}" x2="{CW - 12}" y2="{y + .3}" stroke="{INK}" stroke-width=".25"/>')
+    y = 185.5
+    s.append(f'<text x="12" y="{y}" font-family="Inter" font-weight="700" font-size="2.3" letter-spacing=".8" fill="{INK}">NOME</text>')
+    s.append(f'<line x1="24.5" y1="{y + .3}" x2="98" y2="{y + .3}" stroke="{INK}" stroke-width=".25"/>')
+    s.append(f'<text x="102" y="{y}" font-family="Inter" font-weight="700" font-size="2.3" letter-spacing=".8" fill="{INK}">DATA</text>')
+    s.append(f'<text x="{CW - 12}" y="{y}" text-anchor="end" font-family="Inter" font-size="2.6" fill="{INK}" opacity=".6">____ / ____ / {ANO}</text>')
     s.append(selo(INK, '#F4EEE3', 191.5))
     return ''.join(s)
 
