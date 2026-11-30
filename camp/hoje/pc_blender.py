@@ -24,6 +24,14 @@ os.makedirs(work, exist_ok=True)
 fonts = r"D:\Edicao_tools\fonts"
 args = [os.path.join(fonts, "Anton.ttf"), os.path.join(fonts, "InstrumentSerif-Italic.ttf"), work] + extra
 t0 = time.time()
+ja = sorted(glob.glob(os.path.join(work, env.get("PREFIX", "hoje_") + "*.png")))
+print("quadros já prontos:", len(ja))
+for f in ja:                                    # quadro cortado no meio (PNG inválido) é refeito
+    try:
+        from PIL import Image
+        Image.open(f).verify()
+    except Exception:
+        os.remove(f); print("refazendo", f)
 log = open(os.path.join(OUT, "blender.log"), "w", encoding="utf-8", errors="replace")
 p = subprocess.run([BL, "-b", "-P", script, "--"] + args, env=env, stdout=log, stderr=subprocess.STDOUT)
 log.close()

@@ -322,5 +322,6 @@ if os.environ.get("STILL"):
         bpy.ops.render.render(write_still=True)
 else:
     scn.render.filepath = os.path.join(OUT, "hoje_")
+    scn.render.use_overwrite = False        # retomável: pula quadros já renderizados
     bpy.ops.render.render(animation=True)
 print("BLENDER_OK", round(hw, 2), round(hh, 2))
