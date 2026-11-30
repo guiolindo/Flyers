@@ -7,6 +7,8 @@ O Guilherme acompanha quase sempre **pelo celular**: entregue sempre **PNG pront
 
 ## Leia antes de qualquer arte
 
+0. `docs/COMO-PEDIR-UMA-ARTE.md` — visão geral do fluxo (o que o Guilherme manda, o que você entrega).
+
 1. `docs/DIRETRIZES-DESIGN.md` — o que o Guilherme considera arte boa, erros já cometidos, regras.
 2. `docs/CLIENTE-EXPANSAO.md` — dados fixos do cliente (endereço, pastor, cores, logos).
 3. `referencias/LEIA-ME.md` — as 9 artes de referência e o que tirar de cada uma.
