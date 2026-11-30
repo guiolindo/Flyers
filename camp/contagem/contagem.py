@@ -78,13 +78,34 @@ def grade(fr, k=1.0):
 
 
 print('carregando clipes…', flush=True)
-CL = {
-    'jogo': load_clip(V + 'v09.mp4', 8.0, 6.0, top=.2),              # noite, bola — legenda no topo cortada
-    'gincana': load_clip(V + 'v07.mp4', 4.0, 6.0, top=.05),           # da varanda
-    'festa': load_clip(V + 'v08.mp4', 2.0, 2.0, top=.24),             # comemoração — legenda cortada
-    'gramado': load_clip(V + 'v10.mp4', 3.0, 2.0, top=.05, bottom=.9),  # brincadeira — marca de baixo cortada
-    'jogo2': load_clip(V + 'v09.mp4', 20.0, 2.0, top=.2),
-}
+P = C + '08_videos_pc/retiro_'
+# cada dia mostra um lado do Camp (variedade na série):
+#   4 = o lugar · 3 = o louvor · 2 = a diversão · 1 = a comunhão · 0 = tudo
+TEMA = {
+    4: dict(hook=(P + 'D1.mp4', 0), num=(P + 'sitio.mp4', 2), cuts=[(P + 'D2.mp4', 0), (P + 'D3.mp4', 0), (P + 'D4.mp4', 0), (P + 'L2.mp4', 3)],
+            frases=[('O SÍTIO', ''), ('', 'te espera.'), ('3 DIAS', ''), ('vem ', 'VIVER ISSO.')]),
+    3: dict(hook=(P + 'L2.mp4', 0), num=(P + 'L5.mp4', 2), cuts=[(P + 'L1.mp4', 1), (P + 'L3.mp4', 1), (P + 'L6.mp4', 1), (P + 'L4.mp4', 0)],
+            frases=[('3 DIAS', ''), ('', 'com Deus.'), ('ADORAÇÃO', ''), ('vem ', 'VIVER ISSO.')]),
+    2: dict(hook=(P + 'G1.mp4', 0), num=(P + 'G3.mp4', 0), cuts=[(P + 'G2.mp4', 1), (V + 'v07.mp4', 6), (P + 'G4.mp4', 1), (V + 'v09.mp4', 12)],
+            frases=[('GINCANA', ''), ('', 'risada.'), ('ALEGRIA', ''), ('vem ', 'VIVER ISSO.')]),
+    1: dict(hook=(V + 'v08.mp4', 4), num=(P + 'L1.mp4', 2), cuts=[(V + 'v08.mp4', 10), (P + 'G5.mp4', 1), (V + 'v10.mp4', 6), (P + 'L6.mp4', 3)],
+            frases=[('COMUNHÃO', ''), ('', 'amigos.'), ('PROPÓSITO', ''), ('é ', 'AMANHÃ.')]),
+    0: dict(hook=(P + 'L5.mp4', 0), num=(P + 'D1.mp4', 0), cuts=[(P + 'L2.mp4', 4), (P + 'G1.mp4', 2), (P + 'D4.mp4', 0), (P + 'L3.mp4', 3)],
+            frases=[('CHEGOU', ''), ('', 'o dia.'), ('NOS VEMOS', ''), ('', 'no sítio.')]),
+}[N]
+
+
+def load(src, dur):
+    path, t0 = src
+    top = .24 if 'v08' in path else (.2 if 'v09' in path else (.05 if 'v07' in path or 'v10' in path else 0))
+    bottom = .9 if 'v10' in path else 1.0
+    return load_clip(path, t0, dur, top=top, bottom=bottom)
+
+
+CL = {'hook': load(TEMA['hook'], 1.5), 'num': load(TEMA['num'], 3.5)}
+for k_, src in enumerate(TEMA['cuts']):
+    CL[f'c{k_}'] = load(src, 1.3)
+PHRASES_T = TEMA['frases']
 
 
 def clip(name, i):
@@ -147,8 +168,7 @@ if unit:
     m_unit = text_mask(unit, font('Storm Gust.ttf', 330)).rotate(7, expand=True, resample=Image.BICUBIC)
 
 # frases dos cortes (palavra forte em Anton + acento em Instrument Serif itálico) — mensagens já aprovadas na campanha
-PHRASES = [('3 DIAS', ''), ('', 'com Deus.'), ('NO SÍTIO', ''), ('vem ', 'VIVER ISSO.')]
-CUTS = ['gincana', 'festa', 'gramado', 'jogo2']
+CUTS = ['c0', 'c1', 'c2', 'c3']
 
 # cartela final
 logo = Image.open(C + '02_logos/expansao_camp_nova_contagem_laranja.png').convert('RGBA')
@@ -184,7 +204,7 @@ def frame(f):
     t = f / FPS
     # ---------- A: gancho — o jogo à noite + "FALTAM" ----------
     if t < T_NUM:
-        img = grade(clip('jogo', f)[None])[0]
+        img = grade(clip('hook', f)[None])[0]
         img = img * (.75 + .25 * ease(t / .4))
         p = (t - .15) / .45
         img = text_layer(img, m_lab, (W - m_lab.width) // 2, 820, CRE, p)
@@ -192,10 +212,10 @@ def frame(f):
     elif t < T_CUTS:
         tb = t - T_NUM
         i = f - int(T_NUM * FPS)
-        bgv = grade(clip('gincana', i)[None], .22)[0]
+        bgv = grade(clip('num', i)[None], .22)[0]
         bgv = np.asarray(Image.fromarray((bgv * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))).astype(np.float32) / 255
         img = bgv * .9 + PRE * .1
-        inside = np.clip(grade(clip('gincana', i)[None], 1.25)[0] * .8 + LAR * .2, 0, 1)
+        inside = np.clip(grade(clip('num', i)[None], 1.25)[0] * .8 + LAR * .2, 0, 1)
         s = 1.12 - .12 * ease(tb / .7)                            # o número "assenta"
         if abs(s - 1) > 1e-3:
             M = np.asarray(Image.fromarray((BIG_A * 255).astype(np.uint8)).resize((int(W * s), int(H * s)), Image.BILINEAR)).astype(np.float32) / 255
@@ -230,10 +250,9 @@ def frame(f):
             ox, oy = (im.width - W) // 2, (im.height - H) // 2
             img = np.asarray(im.crop((ox, oy, ox + W, oy + H))).astype(np.float32) / 255
         img = img * (1 - np.clip((yy - 900) / 800, 0, 1)[..., None] * .55)     # escurece base p/ texto
-        strong, acc = PHRASES[k_]
+        a1, a2 = PHRASES_T[k_]
+        strong, acc = (a1, a2) if a1 and not a2 else ((a2, a1.strip()) if a1 and a2 else ('', a2))
         pr = (tc - k_ * CUT_LEN) / .35
-        if k_ == 3:
-            strong, acc = 'VIVER ISSO.', 'vem'
         y = 1020
         if strong:
             ms = text_mask(strong, font('Anton-Regular.ttf', 170), track=4)
