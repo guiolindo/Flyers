@@ -1,4 +1,4 @@
-"""Flyer de SAÍDA do Expansão Camp — conceito "passagem de embarque".
+"""Flyer de SAÍDA do Expansão Camp — "CARAVANA" (palavra que o pessoal usa) + passagem de embarque.
 Céu de fim de tarde (saída às 16h), serra ao fundo (o sítio fica na serra), ônibus em SILHUETA com farol aceso
 (foto livre do Wikimedia Commons; em silhueta a pintura e o nome da empresa somem: não dá a entender qual empresa leva).
 Passagem: origem (R. VL-6, 1000 · Nova Contagem) → destino (Sítio Retiro das Pedras · Ravena, Sabará/MG); EMBARQUE 16H dominante.
@@ -14,9 +14,9 @@ F = os.path.expanduser('~/.local/share/fonts/')
 OUT = os.path.join(D, 'ENTREGA')
 os.makedirs(OUT, exist_ok=True)
 NAVY, NAVY2, LAR, FER, CRE, PRE = (29, 42, 56), (21, 32, 43), (226, 99, 42), (200, 80, 30), (246, 236, 220), (11, 13, 16)
-DATA = 'SEX · 4 DEZ'          # 1º dia do Camp (confirmar com o Guilherme)
+DATA = 'SEXTA · 04/12'       # 1º dia do Camp (confirmar com o Guilherme); formato que o pessoal usa: dd/mm
 HORA = '16H'
-ORIG_1, ORIG_2 = 'NOVA CONTAGEM', 'R. VL-6, 1000 · Nova Contagem, Contagem - MG'
+ORIG_1, ORIG_2 = 'SEDE SETORIAL DE NOVA CONTAGEM', 'R. VL-6, 1000 · Nova Contagem, Contagem - MG'   # nome que o pessoal conhece + endereço
 DEST_1, DEST_2 = 'RETIRO DAS PEDRAS', 'Sítio Retiro das Pedras · Ravena, Sabará/MG'
 
 
@@ -47,7 +47,10 @@ def onibus(largura):
     al[int(H0 * .42):int(H0 * .58), :int(W0 * .1)] = 0          # placa pendurada no retrovisor
     L = (a * [.3, .59, .11]).sum(-1)[..., None]
     L = np.clip((L - .08) / .8, 0, 1)
-    body = np.array([14, 20, 30]) / 255 + (np.array([70, 78, 92]) / 255) * L ** 1.4       # lado da sombra (sol atrás)
+    # duotone da marca (como o ônibus monocromático do Conex): sombra azul-marinho → luz laranja/creme
+    Lc = L ** 1.25
+    body = np.where(Lc < .55, np.array([13, 19, 28]) / 255 + (np.array([150, 62, 34]) / 255 - np.array([13, 19, 28]) / 255) * (Lc / .55),
+                    np.array([150, 62, 34]) / 255 + (np.array([246, 200, 160]) / 255 - np.array([150, 62, 34]) / 255) * ((Lc - .55) / .45))
     A = Image.fromarray((al * 255).astype(np.uint8))
     sh = np.asarray(A.transform(A.size, Image.AFFINE, (1, 0, -5, 0, 1, 6))).astype(np.float32) / 255
     rim = np.clip(al - sh, 0, 1) * (np.linspace(1, 0, H0)[:, None] ** .8 > .35)           # só contorno de cima
@@ -55,7 +58,7 @@ def onibus(largura):
     body = body + rim * np.array([1.0, .62, .32]) * .9
     # luz quente vindo de trás (direita) pela lateral
     xr = np.linspace(1, 0, W0)[None, :, None]                                                   # sol à esquerda, atrás da frente
-    body = body + (xr ** 2.5) * np.array([.30, .14, .05]) * (.3 + L)
+    body = body + (xr ** 2.5) * np.array([.18, .08, .02]) * (.3 + L)
     yr = np.linspace(0, 1, H0)[:, None, None]
     body = body * (1 - .35 * yr ** 2)                                                           # embaixo mais escuro
     out = np.dstack([np.clip(body, 0, 1), al])
@@ -143,23 +146,30 @@ def passagem(w, h, compacta=False):
     d.ellipse((lx - 13, y1 - 13, lx + 13, y1 + 13), outline=NAVY, width=5)
     d.ellipse((lx - 13, y2 - 13, lx + 13, y2 + 13), fill=LAR)
     tx = p + 60
-    d.text((tx, y1 - 52), 'ORIGEM', font=fnt('Inter.ttf', 24, 'SemiBold'), fill=(*NAVY, 170))
-    d.text((tx, y1 - 22), ORIG_1, font=fnt('Anton-Regular.ttf', 66), fill=NAVY)
-    d.text((tx, y1 + 62), ORIG_2, font=fnt('Inter.ttf', 27, 'Medium'), fill=NAVY)
+    d.text((tx, y1 - 52), 'SAÍDA', font=fnt('Inter.ttf', 24, 'SemiBold'), fill=(*NAVY, 170))
+    d.text((tx, y1 - 22), ORIG_1, font=fnt('Anton-Regular.ttf', 52), fill=NAVY)
+    d.text((tx, y1 + 50), ORIG_2, font=fnt('Inter.ttf', 27, 'Medium'), fill=NAVY)
     d.text((tx, y2 - 52), 'DESTINO', font=fnt('Inter.ttf', 24, 'SemiBold'), fill=(*NAVY, 170))
-    d.text((tx, y2 - 22), DEST_1, font=fnt('Anton-Regular.ttf', 66), fill=NAVY)
-    d.text((tx, y2 + 62), DEST_2, font=fnt('Inter.ttf', 27, 'Medium'), fill=NAVY)
+    d.text((tx, y2 - 22), DEST_1, font=fnt('Anton-Regular.ttf', 52), fill=NAVY)
+    d.text((tx, y2 + 50), DEST_2, font=fnt('Inter.ttf', 27, 'Medium'), fill=NAVY)
     # canhoto: EMBARQUE 16H (o dado principal) e DATA
     cy = corpo_h + 50
-    d.text((p, cy), 'EMBARQUE', font=fnt('Inter.ttf', 26, 'Bold'), fill=(*NAVY, 170))
+    d.text((p, cy), 'HORÁRIO', font=fnt('Inter.ttf', 26, 'Bold'), fill=(*NAVY, 170))
     fh = fnt('Anton-Regular.ttf', int((h - corpo_h) * .62))
     d.text((p - 6, cy + 30), HORA, font=fh, fill=LAR)
     bx = int(w * .60)
     d.line([(bx - 30, cy + 10), (bx - 30, h - 50)], fill=(*NAVY, 60), width=2)
     d.text((bx, cy), 'DATA', font=fnt('Inter.ttf', 26, 'Bold'), fill=(*NAVY, 170))
     d.text((bx, cy + 36), DATA.split(' · ')[0], font=fnt('Anton-Regular.ttf', 64), fill=NAVY)
-    d.text((bx, cy + 116), DATA.split(' · ')[1], font=fnt('Anton-Regular.ttf', 92), fill=NAVY)
+    d.text((bx, cy + 116), DATA.split(' · ')[1], font=fnt('Anton-Regular.ttf', 108), fill=NAVY)
     return t
+
+
+def txt_sombra(im, xy, txt, font, cor, r=10, op=200):
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).text(xy, txt, font=font, fill=op)
+    im.paste(Image.new('RGBA', im.size, (15, 10, 12, 255)), (0, 0), m.filter(ImageFilter.GaussianBlur(r)))
+    ImageDraw.Draw(im).text(xy, txt, font=font, fill=cor)
 
 
 def logo(w):
@@ -192,8 +202,8 @@ def story():
     d = ImageDraw.Draw(im)
     lg = logo(250)
     im.alpha_composite(lg, (64, 70))
-    d.text((64, 215), 'Hora de', font=fnt('InstrumentSerif-Italic.ttf', 104), fill=CRE)
-    d.text((60, 318), 'EMBARCAR.', font=fnt('Anton-Regular.ttf', 150), fill=CRE)
+    d.text((58, 200), 'CARAVANA', font=fnt('Anton-Regular.ttf', 200), fill=CRE)
+    txt_sombra(im, (66, 445), 'rumo ao Expansão Camp', fnt('InstrumentSerif-Italic.ttf', 76), (255, 214, 178))
     t = passagem(W - 120, 900)
     sombra_bloco(im, t, (60, 940))
     return grao(im.convert('RGB'))
@@ -212,8 +222,8 @@ def quadrado():
     im.paste(Image.new('RGBA', (W, H), (*PRE, 255)), (0, 0), g)
     d = ImageDraw.Draw(im)
     im.alpha_composite(logo(190), (56, 48))
-    d.text((56, 150), 'Hora de', font=fnt('InstrumentSerif-Italic.ttf', 72), fill=CRE)
-    d.text((52, 222), 'EMBARCAR.', font=fnt('Anton-Regular.ttf', 104), fill=CRE)
+    d.text((50, 140), 'CARAVANA', font=fnt('Anton-Regular.ttf', 132), fill=CRE)
+    txt_sombra(im, (56, 300), 'rumo ao Expansão Camp', fnt('InstrumentSerif-Italic.ttf', 52), (255, 214, 178), 8, 230)
     # passagem deitada: corpo à esquerda, canhoto à direita
     w, h = W - 100, 470
     t = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -233,15 +243,15 @@ def quadrado():
     td.ellipse((lx - 10, y1 - 10, lx + 10, y1 + 10), outline=NAVY, width=4)
     td.ellipse((lx - 10, y2 - 10, lx + 10, y2 + 10), fill=LAR)
     tx = p + 40
-    for (yb, lab, a1, a2) in ((y1, 'ORIGEM', ORIG_1, ORIG_2), (y2, 'DESTINO', DEST_1, DEST_2)):
+    for (yb, lab, a1, a2) in ((y1, 'SAÍDA', ORIG_1, ORIG_2), (y2, 'DESTINO', DEST_1, DEST_2)):
         td.text((tx, yb - 42), lab, font=fnt('Inter.ttf', 18, 'SemiBold'), fill=(*NAVY, 170))
-        td.text((tx, yb - 18), a1, font=fnt('Anton-Regular.ttf', 46), fill=NAVY)
+        td.text((tx, yb - 18), a1, font=fnt('Anton-Regular.ttf', 34 if len(a1) > 20 else 46), fill=NAVY)
         td.text((tx, yb + 42), a2, font=fnt('Inter.ttf', 18, 'Medium'), fill=NAVY)
     sx = cx + 36
-    td.text((sx, 50), 'EMBARQUE', font=fnt('Inter.ttf', 20, 'Bold'), fill=(*NAVY, 170))
+    td.text((sx, 50), 'HORÁRIO', font=fnt('Inter.ttf', 20, 'Bold'), fill=(*NAVY, 170))
     td.text((sx - 4, 70), HORA, font=fnt('Anton-Regular.ttf', 150), fill=LAR)
     td.text((sx, 290), 'DATA', font=fnt('Inter.ttf', 20, 'Bold'), fill=(*NAVY, 170))
-    td.text((sx, 318), DATA, font=fnt('Anton-Regular.ttf', 62), fill=NAVY)
+    td.text((sx, 318), DATA, font=fnt('Anton-Regular.ttf', 54), fill=NAVY)
     sombra_bloco(im, t, (50, 560), 26)
     return grao(im.convert('RGB'))
 
