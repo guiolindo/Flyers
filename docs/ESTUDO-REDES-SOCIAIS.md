@@ -1,5 +1,9 @@
 # Estudo de redes sociais (resumo do que serve para nós)
 
+(v2, 01/12: incluídos também `reports/Crescimento de conta no TikTok.md` — pesquisa com fontes oficiais/estudos/relatos —,
+`estudos/ep4/agente_retencao.md`, `agente_emocao.md`, `agente_som_imagem.md` e `CONHECIMENTO_EXTRA.md`; parte desses estudos
+foi produzida com o modelo Fable 5.2, segundo o Guilherme.)
+
 Fonte: pasta do Guilherme no PC, `Desktop\Videos para TikTok e Instagram` (projeto de vídeos animados de ciência/humor,
 outro tema), lida em 01/12/2026: `estudos/MANUAL_VIRAL.md` (o que manda lá), `GUIA_DO_GANCHO.md`,
 `DIRETRIZES_PRODUCAO.md`, `PLANO_QUALIDADE_VISUAL.md`, `ep4/CHECKLIST_GANCHO.md`, `ep8/PRE_PRODUCAO_v2.md` e o código
@@ -37,3 +41,38 @@ Cada REBOBINAR dura 16–34 quadros (0,5–1,1 s):
 - **o ano rolando** grande no centro (1972 → 1970 → 1969…);
 - cada época com filtro próprio (VHS/filme/P&B) e música própria entrando no tranco.
 Funciona porque tem **motivo** (o personagem aperta rebobinar); sem motivo vira "glitch", que o Camp evita.
+
+## 5. O que a pesquisa de crescimento diz (graus de confiança da própria pesquisa)
+- **Oficial (TikTok):** seguidores e sucessos anteriores **não são fatores diretos**; terminar um vídeo longo é **sinal forte**.
+  O TikTok não publica pesos; "compartilhar vale 5x curtir" é invenção.
+- **Estudo:** **rever (replay) é o maior salto** de personalização medido; **compartilhamento** é o engajamento mais ligado a
+  views (bem mais que comentário); engajamento normal ~4% das views.
+- **Estudo (Buffer, 11,4 mi posts):** postar 2–5x/semana dá +17% por post, mas a **mediana não muda**; o que cresce é o topo.
+- **Relato (não confiar):** horário mágico, "lote de teste de 300 pessoas", "postar pelo PC derruba", "shadowban".
+  Views baixas quase sempre = gancho reprovado, não punição.
+
+## 6. Retenção e emoção (estudos do Ep. 4)
+- **Começar pelo pico (in medias res):** o quadro 0 é o meio da ação, não o começo; a imagem chega antes da palavra.
+- **Uma pergunta longa aberta cedo e paga só no fim**; o pico "uau" antes de ~25 s; **escalada** (o último item é o mais forte;
+  nunca três iguais); ligar trechos com **"mas"/"então"**, nunca "e depois".
+- **Contador/barra na tela** (HUD) segura: profundidade, cronômetro, contagem. → A nossa contagem regressiva É um contador.
+- **Curtir = satisfação** (resposta justa, "uau" no fim). **Mandar = identidade** ("manda pro amigo que…") ou utilidade.
+  **Comentar** = lado para escolher. **Seguir** = promessa de continuação.
+- **Hold frames:** parar a imagem quando o texto precisa ser lido; movimento quando é ação (40–55% do tempo em movimento).
+- **Silêncio total no meio = convite para sair**; corte de música só antes do "uau" (8–15 quadros).
+
+## 7. Som (especificação deles, útil para nós)
+- Todo efeito com **ataque claro** (pico em ≤ 10 ms), **cauda ≤ 1 s**, e **2–4 quadros antes** da palavra/imagem que anuncia.
+- Impacto em **3 camadas**: estalo + corpo + grave (40–60 Hz); um arquivo só soa "bip".
+- Efeito **com fonte visível**; checar se cada um é audível na mix final (≥ 6 dB acima do fundo).
+
+## 8. Aplicação direta no Expansão
+| Regra deles | Como entra nas nossas peças |
+|---|---|
+| Quadro 0 = pico, em movimento | contagem/É HOJE abrem já no meio de um momento forte (nada de logo entrando devagar) |
+| Contador na tela | a contagem 4·3·2·1 vira um **HUD fixo da série** (mesmo lugar, mesmo estilo em todos os dias) |
+| Série reconhecível | mesmo formato, mesma música-tema e mesmo fecho em Faltam 4/3/2/1 e É HOJE |
+| Pergunta aberta paga no fim | cada dia abre uma lembrança e só no fim revela "faltam X" |
+| Mandar = identidade | fecho com "manda pra quem vai com você" (story/WhatsApp), não "comente" |
+| Replay | fim emendando no começo quando der (o último quadro chama o primeiro) |
+| Gancho primeiro | aprovar os 3 s iniciais antes do resto (prévia curta para o Guilherme) |

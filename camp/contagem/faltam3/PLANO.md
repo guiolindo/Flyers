@@ -81,3 +81,10 @@ e o "3" cai no drop. Efeito de rebobinar: só nas rajadas (e só depois de ver o
 - Música: subida de "1000 Graus" (a bateria volta) até o drop no "3". Som: clique de videocassete, fita voltando, woosh, impacto.
 - Texto: só "3 dias de" + a palavra do momento (≤ 3 palavras na tela por vez). Sem glitch fora das trocas.
 - Gancho testado antes do resto: prévia dos 3 s iniciais para o Guilherme aprovar.
+
+**Ajustes pelos estudos completos (v3.1):**
+- **HUD da série:** um contador fixo no canto ("FALTAM 3" + 4 casinhas, uma acesa por dia) igual em 3/2/1 — vira a marca
+  da contagem e o público reconhece de primeira.
+- **Escalada:** Palavra → Adoração → Comunhão (o abraço, o mais forte, por último), e o "Faltam 3" no drop como resposta.
+- **Fecho que gera envio:** "manda pra quem vai com você" pequeno na cartela (mandar = identidade), em vez de pedir comentário.
+- **Replay:** o último quadro (cartela) volta ao primeiro com um "◀◀" curto, para emendar se a pessoa rever.
