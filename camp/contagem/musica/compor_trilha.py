@@ -21,6 +21,7 @@ from scipy.signal import lfilter
 
 OUT = sys.argv[1]
 VAR = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+INTRO = sys.argv[3] if len(sys.argv) > 3 else 'rebobina'     # 'rebobina' (Faltam 3) | 'limpa' (Faltam 2 em diante)
 SR = 48000
 BPM = 153.0
 P = 60 / BPM
@@ -284,6 +285,36 @@ def fita_ruido():
     return o
 
 
+def intro_limpa(intro):
+    """abertura sem oscilação de fita (Guilherme: 'o áudio no início ficou meio ruim'): grave no quadro 0 + acorde de piano
+    sustentado; tema ao piano para a frente, suave, com cordas; EFEITO DE REVERB INVERTIDO (o acorde do verso 'puxa' o som)
+    terminando exatamente na batida 8; sopro de ar (whoosh) 6,5→8 para a câmera atravessar o número."""
+    o = np.zeros((N, 2), np.float32)
+    ac0 = render([(0, 7.5, n, 70) for n in (35, 47, 50, 54)], 0, 100)             # Si menor grave, sustentado
+    tema = render([(b, d, n + 12, 52) for b, d, n, v in intro], 0, 90)            # tema uma oitava acima, leve
+    cordas = render([(0, 4, n, 55) for n in (47, 50, 54)] + [(4, 4, n, 62) for n in (43, 47, 50)], 49, 80)
+    o += fx(ac0, Pedalboard([Reverb(room_size=.9, damping=.5, wet_level=.4, dry_level=.7)])) * .8
+    o += fx(tema, Pedalboard([HighpassFilter(300), Reverb(room_size=.85, wet_level=.45, dry_level=.6)])) * .55
+    o += fx(cordas, Pedalboard([Reverb(room_size=.9, wet_level=.4, dry_level=.6)])) * .5
+    # reverb invertido do acorde do verso (Ré): só a cauda molhada, invertida, termina na batida 8
+    ac8 = render([(0, 2, n, 95) for n in (50, 54, 57, 62)], 0, 110)[:int(4 * SR)]
+    cauda = fx(np.vstack([ac8, np.zeros((int(2 * SR), 2), np.float32)]), Pedalboard([Reverb(room_size=.97, damping=.2, wet_level=1.0, dry_level=0.0, width=1.0)]))
+    cauda = cauda[::-1][-int(2.4 * P * SR) * 1:]                                  # ~1 s de subida
+    fim = int(8 * P * SR); ini = fim - len(cauda)
+    cauda = cauda * np.linspace(0, 1, len(cauda))[:, None] ** 1.5
+    o[ini:fim] += cauda / (np.abs(cauda).max() + 1e-9) * .5
+    # whoosh: ruído filtrado abrindo, termina na batida 8
+    n = int(1.5 * P * SR); t = np.linspace(0, 1, n)
+    w = np.zeros(n); x = rng.normal(0, 1, n)
+    for i in range(0, n, 256):
+        a = .01 + .25 * t[i] ** 2
+        w[i:i + 256] = lfilter([a], [1, -(1 - a)], x[i:i + 256])
+    w = w / (np.abs(w).max() + 1e-9) * t ** 2 * .22
+    o[fim - n:fim, 0] += w; o[fim - n:fim, 1] += np.roll(w, 200)
+    im = impacto(.5); o[:len(im)] += im[:, None] * .3                         # grave no quadro 0 (o "2" aparece)
+    return o
+
+
 # ---------------- montagem ----------------
 if __name__ == '__main__':
     intro, verso, drop, final = piano_partes()
@@ -296,6 +327,8 @@ if __name__ == '__main__':
     seg = seg[-int(8 * P * SR):]
     pno_rev = np.zeros((N, 2), np.float32); pno_rev[:len(seg)] = seg
     pno_rev = fx(pno_rev, Pedalboard([LowpassFilter(1800), Reverb(room_size=.6, wet_level=.35, dry_level=.8)]))
+    if INTRO == 'limpa':
+        pno_rev = intro_limpa(intro)
     pno = render(verso + drop, 0, 105)
     pno_final = render(final, 0, 110)
     pad = render(pad_notas(8, 48, 0, 58) + [(48, 14, n, 70) for n in (50, 54, 57)], 49, 85)        # Cordas lentas (Slow Strings)
@@ -332,7 +365,7 @@ if __name__ == '__main__':
            + fx(lead, rev_xl) * .45 * sc[:, None])
     mus = mus * (1 - env_secao(31, 32)) + mus * env_secao(31, 32) * .08         # vácuo antes do drop
     mus = filtro_subida(mus)
-    mus = mus + pno_rev * .6
+    mus = mus + pno_rev * (.6 if INTRO != 'limpa' else .8)
     fim = fx(pno_final * 1.0 + cordas * env_secao(48, 66) * .5 + coral * env_secao(48, 66) * .45, rev_xl)
     mus = mus * (1 - env_secao(48, 66)) + fim * env_secao(48, 66)
     mus = mus * (1 + .4 * env_secao(32, 48)) + fx(trompas, rev_l) * .55 * env_secao(32, 66)   # refrão é o ponto mais forte
