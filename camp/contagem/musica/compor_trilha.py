@@ -1,4 +1,6 @@
 """Trilha ORIGINAL da contagem do Expansão Camp (tema próprio, sem música de terceiros).
+v2 (Guilherme: "ficou um estilo bem fora da igreja"): estilo LOUVOR congregacional com orquestra — bateria acústica,
+tímpanos, contrabaixo, cordas, coral e trompas; sem 808, palmas ou chimbal de trap.
 153 BPM (meio tempo), Ré maior, ciclo Bm–G–D–A (1 compasso cada). Estrutura amarrada à edição (batidas do vídeo):
   0–8   REBOBINAR: o tema ao piano tocado AO CONTRÁRIO, abafado, com chiado de fita e oscilação
   8–24  verso: piano em arpejo + pad; grave só na cabeça do compasso; chimbal entra em 16
@@ -226,6 +228,44 @@ def bateria():
     return d, kick_env
 
 
+def bateria_igreja():
+    """bateria acústica de louvor (kit GM, canal 10): bumbo 1 e 3, caixa 2 e 4, condução no prato; viradas nos tons;
+    tímpanos em rufo na subida (programa 47). Nada de 808/palmas/chimbal picotado."""
+    KICK, SNR, HH, RIDE, CRASH, T1, T2, T3 = 36, 38, 42, 51, 49, 50, 47, 43
+    n = []
+    for b in range(16, 24):                                   # verso 2: só bumbo leve e prato de condução
+        if b % 2 == 0:
+            n.append((b, .5, KICK, 60))
+        n.append((b, .5, RIDE, 45))
+    for b in range(24, 30):                                   # subida: bumbo em todas, caixa crescendo
+        n.append((b, .5, KICK, 70 + (b - 24) * 6))
+    for j, b in enumerate(np.arange(28, 31, .5)):
+        n.append((b, .25, SNR, 50 + j * 7))
+    for j, b in enumerate(np.arange(30, 31, .25)):
+        n.append((b, .2, (T1, T2, T3, T3)[j % 4], 95))
+    for c in range(32, 48, 4):                                # drop: louvor 4/4
+        for bb in range(4):
+            b = c + bb
+            n.append((b, .5, KICK if bb % 2 == 0 else SNR, 110 if bb % 2 == 0 else 100))
+            n.append((b, .5, HH, 70)); n.append((b + .5, .5, HH, 55))
+        if c % 8 == 4:                                        # virada de tons no fim de cada 2 compassos
+            for j, bb in enumerate(np.arange(3, 4, .25)):
+                n.append((c + bb, .2, (T1, T1, T2, T3)[j], 100))
+    n += [(32, 2, CRASH, 120), (40, 2, CRASH, 105), (48, 4, CRASH, 115), (48, 1, KICK, 120)]
+    kit = render(n, 0, 110, canal=9)
+    tim = render([(24 + j * .125, .12, 41, int(30 + 55 * j / 48)) for j in range(48)] + [(32, 1, 41, 120), (48, 2, 41, 127)],
+                 47, 110)                                     # tímpanos (Fá grave, rufo crescendo)
+    return kit, tim
+
+
+def prato_swell():
+    """prato abrindo (rufo de baqueta de feltro) antes do drop: subida suave, sem ruído eletrônico."""
+    n = int(2.6 * P * SR); t = np.linspace(0, 1, n)
+    x = lfilter([1, -1], [1, -.2], rng.normal(0, 1, n)) * t ** 3 * .035
+    o = np.zeros((N, 2), np.float32); i = int(29.4 * P * SR); o[i:i + n, 0] = x[:N - i]; o[i:i + n, 1] = x[:N - i]
+    return o
+
+
 def sub_bass():
     s = np.zeros((N, 2), np.float32)
     for c in range(2, 6):                                      # verso: grave longo só na cabeça do compasso
@@ -258,19 +298,25 @@ if __name__ == '__main__':
     pno_rev = fx(pno_rev, Pedalboard([LowpassFilter(1800), Reverb(room_size=.6, wet_level=.35, dry_level=.8)]))
     pno = render(verso + drop, 0, 105)
     pno_final = render(final, 0, 110)
-    pad = render(pad_notas(8, 48, 0, 62) + [(48, 14, n, 70) for n in (50, 54, 57)], 89, 90)        # Pad 2 (warm)
+    pad = render(pad_notas(8, 48, 0, 58) + [(48, 14, n, 70) for n in (50, 54, 57)], 49, 85)        # Cordas lentas (Slow Strings)
     cordas = render(pad_notas(24, 48, 0, 78) + [(48, 14, n, 85) for n in (50, 54, 57, 62)], 48, 100)
     coral = render(pad_notas(32, 48, 1, 88) + [(48, 14, n, 90) for n in (62, 66, 69)], 52, 105)     # Choir Aahs
-    baixo = render(baixo_notas(8, 48), 38, 90)
-    tom = [(c * 4, 3.8, n, 86) for c, n in zip(range(8, 12), (78, 76, 74, 76))]           # linha do tema no drop
+    baixo = render(baixo_notas(8, 32) + [(c * 4 + bb * .5, .45, RAIZ[ACORDES[c % 4][0]] + 12, 92) for c in range(8, 12) for bb in range(8)],
+                   33, 95)                                    # contrabaixo de dedo (verso: notas longas; drop: colcheias)
+    trompas = render(pad_notas(32, 48, 0, 85) + [(48, 14, n, 95) for n in (50, 54, 57)], 60, 100)   # trompas
+    tom = [(c * 4, 3.8, n, 86) for c, n in zip(range(8, 12), (78, 76, 74, 76))]           # linha do tema no drop (coral)
     lead = render(tom, 52, 95)
-    bat, kick_env = bateria()
-    sub = sub_bass()
+    kit, tim = bateria_igreja()
+    kick_env = np.zeros(N, np.float32)
+    bat = kit * (1 + .35 * env_secao(32, 48)) + tim * .65 + prato_swell()
+    for b_ in (32, 48):
+        poe(bat, impacto(.5), b_, .45)                        # só um grave sutil sob o tímpano no drop e no fim
     print('mixando…', flush=True)
     rev_l = Pedalboard([Reverb(room_size=.85, damping=.4, wet_level=.38, dry_level=.75, width=1.0)])
     rev_xl = Pedalboard([Reverb(room_size=.95, damping=.3, wet_level=.55, dry_level=.6, width=1.0)])
     # sidechain (abaixa pads quando o bumbo bate no drop)
-    sc = np.convolve(kick_env, np.exp(-np.arange(int(.25 * SR)) / (.08 * SR)), mode='full')[:N]
+    from scipy.signal import fftconvolve
+    sc = fftconvolve(kick_env, np.exp(-np.arange(int(.25 * SR)) / (.08 * SR)))[:N]
     sc = 1 - .45 * np.clip(sc / (sc.max() + 1e-9), 0, 1)
     # filtro da subida (abre de 400 Hz até tudo) aplicado em blocos
     def filtro_subida(x):
@@ -286,10 +332,12 @@ if __name__ == '__main__':
            + fx(lead, rev_xl) * .45 * sc[:, None])
     mus = mus * (1 - env_secao(31, 32)) + mus * env_secao(31, 32) * .08         # vácuo antes do drop
     mus = filtro_subida(mus)
-    mus = mus + pno_rev * .9 + fita_ruido()
+    mus = mus + pno_rev * .6
     fim = fx(pno_final * 1.0 + cordas * env_secao(48, 66) * .5 + coral * env_secao(48, 66) * .45, rev_xl)
     mus = mus * (1 - env_secao(48, 66)) + fim * env_secao(48, 66)
-    mix = mus + fx(bat, Pedalboard([Reverb(room_size=.35, wet_level=.12, dry_level=.95)])) + sub * .8
+    mus = mus * (1 + .4 * env_secao(32, 48)) + fx(trompas, rev_l) * .55 * env_secao(32, 66)   # refrão é o ponto mais forte
+    mix = mus + fx(bat, Pedalboard([Reverb(room_size=.6, wet_level=.22, dry_level=.9)]))
+    mix = mix * (1 - .35 * env_secao(24, 31) - .6 * env_secao(31, 32))     # subida cresce, mas o refrão é o maior; vácuo de verdade
     # saída suave no fim (sem corte): o reverb se desfaz
     f = int(2.0 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
     mix = fx(mix, Pedalboard([Compressor(threshold_db=-16, ratio=2.5, attack_ms=15, release_ms=120), Gain(4), Limiter(-1.0)]))
