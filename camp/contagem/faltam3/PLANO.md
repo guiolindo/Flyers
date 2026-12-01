@@ -61,3 +61,23 @@ vídeos são dos retiros passados, então o vídeo **rebobina as lembranças** e
 
 Música: trocar a ponte calma pela **subida** de "1000 Graus" (4:44,5 → drop 4:57,1): as rajadas aceleram com a bateria
 e o "3" cai no drop. Efeito de rebobinar: só nas rajadas (e só depois de ver o episódio 8, para seguir o que ele fez).
+
+---
+
+## v3 do plano (1/12, depois de ver o episódio 8 e os estudos do Guilherme) — PARA APROVAR
+**Conceito: "REBOBINA."** As fotos e vídeos são dos retiros de 2024 e 2025, então o vídeo **rebobina as lembranças**
+(o efeito "volta no tempo" do Ep. 8, com motivo) e depois **avança** até hoje: faltam 3 dias.
+
+| Tempo | O que acontece | Efeito |
+|---|---|---|
+| 0,0 s | **vídeo do louvor (2025) já em movimento**, cheio de gente; "◀◀ REBOBINAR" no canto e o ano **2026 → 2025** rolando | gancho: movimento + "o que foi isso?" no quadro 0 |
+| ~0,8 s | para em **2025**: **"Palavra."** (Bíblia aberta, a004) | carimbo de data de câmera "2025" no canto |
+| ~3,3 s | ◀◀ rebobina **2025 → 2024** (fita rasgando, 0,6 s) | clique + fita voltando |
+| ~3,9 s | **"Adoração."** (louvor de olhos fechados, y145) | |
+| ~6,4 s | **"Comunhão."** abraços (y215 → y216 → y217, um por batida) | |
+| ~9,5 s | **▶▶ AVANÇAR** 2024 → 2026: rajada rápida de fotos e vídeos dos retiros, acelerando com a bateria | a "volta" com dopamina |
+| ~12,5 s | **drop**: preto 1 tempo → **"Faltam 3 dias."** + 4·5·6 de dezembro + local + logo | woosh no "3" (pedido do grupo) |
+
+- Música: subida de "1000 Graus" (a bateria volta) até o drop no "3". Som: clique de videocassete, fita voltando, woosh, impacto.
+- Texto: só "3 dias de" + a palavra do momento (≤ 3 palavras na tela por vez). Sem glitch fora das trocas.
+- Gancho testado antes do resto: prévia dos 3 s iniciais para o Guilherme aprovar.
