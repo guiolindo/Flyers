@@ -31,3 +31,5 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
   movimento só na traseira, poeira da estrada nas rodas (névoa 104, tingida), farol aceso + flare anamórfico (pack 08);
   `acabamento()` — vazamento de luz quente SÓ no canto de cima (049, máscara radial), brilho suave nas partes claras,
   cor unificada (luz quente, sombra fria) e vinheta. Lição: light leak na tela inteira deixou tudo leitoso; usar máscara.
+- v3.3 ("botar a luz no farol"): o farol acende no FORMATO da peça (contorno medido na foto original, 330–411 px):
+  lente branco-quente + brilho + halo laranja + facho para a frente + flare anamórfico (pack 08), tudo em modo Tela.

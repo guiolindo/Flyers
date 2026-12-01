@@ -168,7 +168,10 @@ def onibus(largura):
     out = out.crop(bb)
     sc = largura / out.width
     out = out.resize((largura, int(out.height * sc)), Image.LANCZOS)
-    farois = [((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in ((372, 487), (186, 452))]
+    # farol direito (o que aparece): contorno da peça na foto original, levado para a escala final
+    lamp = [(330, 506), (344, 494), (372, 478), (396, 464), (411, 457), (408, 468), (386, 482), (356, 499), (336, 509)]
+    farois = [[((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in lamp],
+              [((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in ((176, 478), (190, 482), (194, 494), (180, 490))]]
     return out.filter(ImageFilter.UnsharpMask(2, 60, 2)), farois
 
 
@@ -310,21 +313,31 @@ def onibus_em_movimento(base, b, xy, farois, poeira_op=.3):
     layer = Image.new('RGB', (W, H), (0, 0, 0))
     layer.paste(fog, (xy[0] + int(b.width * .42), xy[1] + int(b.height * .80)))           # rodas e traseira
     base = tela(base, layer, poeira_op)
-    # faróis + flare anamórfico (pack de lens flare, modo tela)
+    # faróis ACESOS no formato da peça: lente quente-branca + brilho em volta + facho para a frente + flare anamórfico
     fl = Image.new('RGB', (W, H), (0, 0, 0))
-    for fx, fy in farois:
-        x, y = int(xy[0] + fx), int(xy[1] + fy)
-        if -200 * K < x < W:
-            g = Image.new('L', (W, H), 0)
-            gd = ImageDraw.Draw(g)
-            for r_, v in ((120 * K, 40), (46 * K, 120), (16 * K, 255)):
-                gd.ellipse((x - r_ * 1.4, y - r_ * .5, x + r_ * 1.4, y + r_ * .5), fill=v)
-            fl.paste(Image.new('RGB', (W, H), (255, 236, 205)), (0, 0), g.filter(ImageFilter.GaussianBlur(6 * K)))
-            fla = pack('Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', (int(900 * K), int(500 * K)))
-            fl2 = Image.new('RGB', (W, H), (0, 0, 0))
-            fl2.paste(fla, (x - fla.width // 2, y - fla.height // 2))
-            fl = Image.fromarray(np.maximum(np.asarray(fl), np.asarray(fl2)))
-    return tela(base, fl, .85)
+    for poly in farois:
+        P = [(xy[0] + px, xy[1] + py) for px, py in poly]
+        cx_ = sum(p[0] for p in P) / len(P); cy_ = sum(p[1] for p in P) / len(P)
+        if not (-300 * K < cx_ < W):
+            continue
+        lente = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(lente).polygon(P, fill=255)
+        nucleo = lente.filter(ImageFilter.GaussianBlur(2 * K))
+        brilho = lente.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(22 * K))
+        halo = lente.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(70 * K))
+        # facho: cone suave saindo do farol para a esquerda/baixo (a frente do ônibus)
+        facho = Image.new('L', (W, H), 0)
+        fd = ImageDraw.Draw(facho)
+        L_ = 900 * K
+        fd.polygon([(cx_, cy_ - 10 * K), (cx_ - L_, cy_ - 160 * K), (cx_ - L_, cy_ + 260 * K), (cx_, cy_ + 14 * K)], fill=70)
+        facho = facho.filter(ImageFilter.GaussianBlur(60 * K))
+        for m_, cor, k_ in ((halo, (255, 170, 90), .55), (facho, (255, 214, 160), 1.0), (brilho, (255, 228, 190), 1.0), (nucleo, (255, 250, 240), 1.0)):
+            fl = Image.fromarray(np.clip(np.asarray(fl).astype(np.float32) + np.asarray(m_).astype(np.float32)[..., None] / 255 * np.array(cor) * k_, 0, 255).astype(np.uint8))
+        fla = pack('Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', (int(1100 * K), int(560 * K)))
+        fl2 = Image.new('RGB', (W, H), (0, 0, 0))
+        fl2.paste(fla, (int(cx_ - fla.width / 2), int(cy_ - fla.height / 2)))
+        fl = Image.fromarray(np.maximum(np.asarray(fl), (np.asarray(fl2).astype(np.float32) * .8).astype(np.uint8)))
+    return tela(base, fl, 1.0)
 
 
 def acabamento(im, leak='049.jpg', leak_op=.45, bloom=.22):
