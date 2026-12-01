@@ -27,3 +27,7 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
   CARAVANA letra a letra — diminui para a direita (a caravana indo embora), inclinada para frente, letras encaixadas com
   vão fino, riscos de velocidade cortando C-A-R, sombra sólida em bloco ferrugem (volume, sem contorno grosso), desgaste.
   Logo virou adesivo com borda branca (combina com as fitas).
+- v3.2 (Guilherme: "efeitos no flyer, luz etc., sem exagero, algo profissional"): `onibus_em_movimento()` — borrão de
+  movimento só na traseira, poeira da estrada nas rodas (névoa 104, tingida), farol aceso + flare anamórfico (pack 08);
+  `acabamento()` — vazamento de luz quente SÓ no canto de cima (049, máscara radial), brilho suave nas partes claras,
+  cor unificada (luz quente, sombra fria) e vinheta. Lição: light leak na tela inteira deixou tudo leitoso; usar máscara.

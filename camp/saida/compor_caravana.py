@@ -164,9 +164,12 @@ def onibus(largura):
         a[Y0:Y1, X0:X1] = reg
     a = np.clip(a, 0, 1)
     out = Image.fromarray((np.dstack([a, al]) * 255).astype(np.uint8), 'RGBA')
-    out = out.crop(out.getbbox())
-    out = out.resize((largura, int(out.height * largura / out.width)), Image.LANCZOS)
-    return out.filter(ImageFilter.UnsharpMask(2, 60, 2))
+    bb = out.getbbox()
+    out = out.crop(bb)
+    sc = largura / out.width
+    out = out.resize((largura, int(out.height * sc)), Image.LANCZOS)
+    farois = [((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in ((372, 487), (186, 452))]
+    return out.filter(ImageFilter.UnsharpMask(2, 60, 2)), farois
 
 
 def logo(w):
@@ -276,6 +279,76 @@ def adesivo(img, borda=10):
     return out
 
 
+PK = R + '/assets/packs/'
+
+
+def pack(rel, size):
+    return Image.open(PK + rel).convert('RGB').resize(size, Image.LANCZOS)
+
+
+def tela(base, over, op):
+    """modo Tela (screen) com opacidade."""
+    a = np.asarray(base.convert('RGB')).astype(np.float32) / 255
+    o = np.asarray(over.convert('RGB')).astype(np.float32) / 255 * op
+    r = 1 - (1 - a) * (1 - o)
+    return Image.fromarray((r * 255).astype(np.uint8)).convert('RGBA')
+
+
+def onibus_em_movimento(base, b, xy, farois, poeira_op=.3):
+    """ônibus com borrão de movimento só na traseira (a frente fica nítida), sombra, poeira da estrada nas rodas,
+    faróis acesos com brilho de lente horizontal discreto."""
+    W, H = base.size
+    bl = b.filter(ImageFilter.BoxBlur(26 * K))
+    ramp = Image.linear_gradient('L').rotate(90).resize(b.size)           # 0 à esquerda (frente) → 255 à direita (trás)
+    ramp = ramp.point(lambda v: int(max(0, v - 110) * 1.4))
+    mov = Image.composite(bl, b, ramp)
+    mov.putalpha(ImageChops.lighter(b.split()[3], Image.composite(bl.split()[3], Image.new('L', b.size, 0), ramp)))
+    colar(base, mov, xy, 0, True)
+    # poeira subindo atrás das rodas (névoa baixa, tingida de terra/laranja)
+    fog = pack('Fumaça, névoa e poeira/Resource Boy - Fog Textures/104.jpg', (int(b.width * .9), int(b.height * .4)))
+    fog = Image.fromarray(np.clip(np.asarray(fog).astype(np.float32) * np.array([1.0, .66, .42]), 0, 255).astype(np.uint8))
+    layer = Image.new('RGB', (W, H), (0, 0, 0))
+    layer.paste(fog, (xy[0] + int(b.width * .42), xy[1] + int(b.height * .80)))           # rodas e traseira
+    base = tela(base, layer, poeira_op)
+    # faróis + flare anamórfico (pack de lens flare, modo tela)
+    fl = Image.new('RGB', (W, H), (0, 0, 0))
+    for fx, fy in farois:
+        x, y = int(xy[0] + fx), int(xy[1] + fy)
+        if -200 * K < x < W:
+            g = Image.new('L', (W, H), 0)
+            gd = ImageDraw.Draw(g)
+            for r_, v in ((120 * K, 40), (46 * K, 120), (16 * K, 255)):
+                gd.ellipse((x - r_ * 1.4, y - r_ * .5, x + r_ * 1.4, y + r_ * .5), fill=v)
+            fl.paste(Image.new('RGB', (W, H), (255, 236, 205)), (0, 0), g.filter(ImageFilter.GaussianBlur(6 * K)))
+            fla = pack('Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', (int(900 * K), int(500 * K)))
+            fl2 = Image.new('RGB', (W, H), (0, 0, 0))
+            fl2.paste(fla, (x - fla.width // 2, y - fla.height // 2))
+            fl = Image.fromarray(np.maximum(np.asarray(fl), np.asarray(fl2)))
+    return tela(base, fl, .85)
+
+
+def acabamento(im, leak='049.jpg', leak_op=.45, bloom=.22):
+    """luz e cor finais: vazamento de luz quente do canto, brilho nas partes claras, cor unificada, vinheta."""
+    W, H = im.size
+    lk = pack('Overlays de luz — usar em TelaScreen/Resource Boy - Light Leak Overlays/' + leak, (W, H))
+    yy0, xx0 = np.mgrid[0:H, 0:W].astype(np.float32)
+    canto = np.clip(1 - np.sqrt(((xx0 - W) / (W * .9)) ** 2 + (yy0 / (H * .45)) ** 2), 0, 1) ** 1.6   # só o canto de cima/direita
+    lk = Image.fromarray((np.asarray(lk).astype(np.float32) * canto[..., None]).astype(np.uint8))
+    im = tela(im, lk, leak_op)
+    a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
+    L = (a * [.3, .59, .11]).sum(-1, keepdims=True)
+    br = np.clip((L - .72) / .28, 0, 1) * a
+    br = np.asarray(Image.fromarray((br * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(18 * K))).astype(np.float32) / 255
+    a = 1 - (1 - a) * (1 - br * bloom)
+    sh = np.clip(1 - L / .35, 0, 1) ** 1.5
+    a = a * (1 - sh * .12) + np.array([.06, .1, .16]) * sh * .12
+    a = a + (L ** 2) * (np.array([1.0, .9, .78]) - .92) * .18
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    vig = np.clip(1.28 - np.sqrt(((xx / W - .5) * 1.15) ** 2 + ((yy / H - .5) * .95) ** 2) * 1.1, .62, 1)[..., None]
+    a = np.clip(a * vig, 0, 1)
+    return Image.fromarray((a * 255).astype(np.uint8)).convert('RGBA')
+
+
 def grao(im, k=6):
     a = np.asarray(im).astype(np.float32)
     a += np.random.default_rng(1).normal(0, k, a.shape[:2])[..., None]
@@ -322,11 +395,12 @@ def story():
     texto_fita(im, (210 * K, y + h1 + 40 * K), [('DESTINO:  RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 56)),
                                                 ('Ravena · Sabará/MG', fnt('Montserrat[wght].ttf', 32, 'ExtraBold'))], 1.6, CRE, PRE, (30, 16), 41)
     # ônibus grande na cor do Camp, cortado pela borda esquerda e de baixo
-    b = onibus(1500 * K)
-    colar(im, b, (-430 * K, H - b.height + 120 * K), 0, True)
-    # textura geral + reduz
+    b, far = onibus(1500 * K)
+    im = onibus_em_movimento(im, b, (-430 * K, H - b.height + 120 * K), far)
+    # textura geral, luz e cor finais
     g2 = textura('037.jpg', (W, H)).point(lambda v: v * 50 // 255)
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
+    im = acabamento(im, '049.jpg', .55)
     out = im.convert('RGB').resize((1080, 1920), Image.LANCZOS)
     return grao(out)
 
@@ -355,11 +429,12 @@ def quadrado():
                                             ('R. VL-6, 1000 · Nova Contagem, Contagem - MG', fnt('Montserrat[wght].ttf', 20, 'Bold'))], 2.2, LAR, PRE, (26, 14), 31)
     texto_fita(im, (470 * K, 430 * K + h1 + 26 * K), [('DESTINO: RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 40)),
                                                      ('Ravena · Sabará/MG', fnt('Montserrat[wght].ttf', 24, 'ExtraBold'))], 1.6, CRE, PRE, (24, 12), 41)
-    b = onibus(980 * K)
-    colar(im, b, (-330 * K, H - b.height + 90 * K), 0, True)
+    b, far = onibus(980 * K)
+    im = onibus_em_movimento(im, b, (-330 * K, H - b.height + 90 * K), far, .28)
     colar(im, adesivo(logo(210 * K), 8), (810 * K, 905 * K), -4, True)
     g2 = textura('037.jpg', (W, H)).point(lambda v: v * 50 // 255)
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
+    im = acabamento(im, '049.jpg', .5)
     return grao(im.convert('RGB').resize((1080, 1080), Image.LANCZOS))
 
 
