@@ -33,3 +33,5 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
   cor unificada (luz quente, sombra fria) e vinheta. Lição: light leak na tela inteira deixou tudo leitoso; usar máscara.
 - v3.3 ("botar a luz no farol"): o farol acende no FORMATO da peça (contorno medido na foto original, 330–411 px):
   lente branco-quente + brilho + halo laranja + facho para a frente + flare anamórfico (pack 08), tudo em modo Tela.
+- v3.4 ("o ônibus todo sujo é estranho"): textura de desgaste aplicada ANTES do ônibus (só fundo e grafismo); ônibus
+  limpo, com nitidez e contraste local; poeira reduzida (0,18). Regra: desgaste é para papel/spray/letra, não para o produto.

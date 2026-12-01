@@ -172,7 +172,8 @@ def onibus(largura):
     lamp = [(330, 506), (344, 494), (372, 478), (396, 464), (411, 457), (408, 468), (386, 482), (356, 499), (336, 509)]
     farois = [[((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in lamp],
               [((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in ((176, 478), (190, 482), (194, 494), (180, 490))]]
-    return out.filter(ImageFilter.UnsharpMask(2, 60, 2)), farois
+    out = out.filter(ImageFilter.UnsharpMask(3, 90, 2)).filter(ImageFilter.UnsharpMask(18, 25, 3))   # nitidez + contraste local
+    return out, farois
 
 
 def logo(w):
@@ -408,11 +409,11 @@ def story():
     texto_fita(im, (210 * K, y + h1 + 40 * K), [('DESTINO:  RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 56)),
                                                 ('Ravena · Sabará/MG', fnt('Montserrat[wght].ttf', 32, 'ExtraBold'))], 1.6, CRE, PRE, (30, 16), 41)
     # ônibus grande na cor do Camp, cortado pela borda esquerda e de baixo
-    b, far = onibus(1500 * K)
-    im = onibus_em_movimento(im, b, (-430 * K, H - b.height + 120 * K), far)
-    # textura geral, luz e cor finais
+    # desgaste só no fundo e nos elementos gráficos (o ônibus fica limpo, por cima)
     g2 = textura('037.jpg', (W, H)).point(lambda v: v * 50 // 255)
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
+    b, far = onibus(1500 * K)
+    im = onibus_em_movimento(im, b, (-430 * K, H - b.height + 120 * K), far, .18)
     im = acabamento(im, '049.jpg', .55)
     out = im.convert('RGB').resize((1080, 1920), Image.LANCZOS)
     return grao(out)
@@ -442,11 +443,11 @@ def quadrado():
                                             ('R. VL-6, 1000 · Nova Contagem, Contagem - MG', fnt('Montserrat[wght].ttf', 20, 'Bold'))], 2.2, LAR, PRE, (26, 14), 31)
     texto_fita(im, (470 * K, 430 * K + h1 + 26 * K), [('DESTINO: RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 40)),
                                                      ('Ravena · Sabará/MG', fnt('Montserrat[wght].ttf', 24, 'ExtraBold'))], 1.6, CRE, PRE, (24, 12), 41)
-    b, far = onibus(980 * K)
-    im = onibus_em_movimento(im, b, (-330 * K, H - b.height + 90 * K), far, .28)
-    colar(im, adesivo(logo(210 * K), 8), (810 * K, 905 * K), -4, True)
     g2 = textura('037.jpg', (W, H)).point(lambda v: v * 50 // 255)
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
+    b, far = onibus(980 * K)
+    im = onibus_em_movimento(im, b, (-330 * K, H - b.height + 90 * K), far, .18)
+    colar(im, adesivo(logo(210 * K), 8), (810 * K, 905 * K), -4, True)
     im = acabamento(im, '049.jpg', .5)
     return grao(im.convert('RGB').resize((1080, 1080), Image.LANCZOS))
 
