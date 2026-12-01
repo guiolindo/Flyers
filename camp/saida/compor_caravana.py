@@ -170,8 +170,7 @@ def onibus(largura):
     out = out.resize((largura, int(out.height * sc)), Image.LANCZOS)
     # farol direito (o que aparece): contorno da peça na foto original, levado para a escala final
     lamp = [(330, 506), (344, 494), (372, 478), (396, 464), (411, 457), (408, 468), (386, 482), (356, 499), (336, 509)]
-    farois = [[((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in lamp],
-              [((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in ((176, 478), (190, 482), (194, 494), (180, 490))]]
+    farois = [[((x - bb[0]) * sc, (y - bb[1]) * sc) for x, y in lamp]]     # só o farol visível (o outro fica no canto do para-choque)
     out = out.filter(ImageFilter.UnsharpMask(3, 90, 2)).filter(ImageFilter.UnsharpMask(18, 25, 3))   # nitidez + contraste local
     return out, farois
 
@@ -330,13 +329,15 @@ def onibus_em_movimento(base, b, xy, farois, poeira_op=.3):
         facho = Image.new('L', (W, H), 0)
         fd = ImageDraw.Draw(facho)
         L_ = 900 * K
-        fd.polygon([(cx_, cy_ - 10 * K), (cx_ - L_, cy_ - 160 * K), (cx_ - L_, cy_ + 260 * K), (cx_, cy_ + 14 * K)], fill=70)
+        fd.polygon([(cx_, cy_ - 8 * K), (cx_ - L_, cy_ - 90 * K), (cx_ - L_, cy_ + 120 * K), (cx_, cy_ + 10 * K)], fill=45)
         facho = facho.filter(ImageFilter.GaussianBlur(60 * K))
         for m_, cor, k_ in ((halo, (255, 170, 90), .55), (facho, (255, 214, 160), 1.0), (brilho, (255, 228, 190), 1.0), (nucleo, (255, 250, 240), 1.0)):
             fl = Image.fromarray(np.clip(np.asarray(fl).astype(np.float32) + np.asarray(m_).astype(np.float32)[..., None] / 255 * np.array(cor) * k_, 0, 255).astype(np.uint8))
         fla = pack('Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', (int(1100 * K), int(560 * K)))
         fl2 = Image.new('RGB', (W, H), (0, 0, 0))
-        fl2.paste(fla, (int(cx_ - fla.width / 2), int(cy_ - fla.height / 2)))
+        fa = np.asarray(fla.convert('L').filter(ImageFilter.GaussianBlur(8 * K))).astype(np.float32)
+        hy, hx = np.unravel_index(fa.argmax(), fa.shape)                       # ponto quente do flare → no centro do farol
+        fl2.paste(fla, (int(cx_ - hx), int(cy_ - hy)))
         fl = Image.fromarray(np.maximum(np.asarray(fl), (np.asarray(fl2).astype(np.float32) * .8).astype(np.uint8)))
     return tela(base, fl, 1.0)
 

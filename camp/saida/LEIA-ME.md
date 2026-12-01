@@ -35,3 +35,5 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
   lente branco-quente + brilho + halo laranja + facho para a frente + flare anamórfico (pack 08), tudo em modo Tela.
 - v3.4 ("o ônibus todo sujo é estranho"): textura de desgaste aplicada ANTES do ônibus (só fundo e grafismo); ônibus
   limpo, com nitidez e contraste local; poeira reduzida (0,18). Regra: desgaste é para papel/spray/letra, não para o produto.
+- v3.5 ("o brilho está no para-choque, não no farol"): só o farol visível acende (o outro fica no canto do para-choque);
+  o ponto mais quente da textura de flare é localizado e alinhado ao centro do farol (a textura 08 não é centrada).
