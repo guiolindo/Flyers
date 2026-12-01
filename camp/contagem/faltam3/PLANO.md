@@ -38,3 +38,26 @@ Revisão assistindo com som antes de entregar.
 ## 5. Para o 2 e o 1 (mesmo sistema, outras fotos)
 - Faltam 2: "2 dias para… [ex.: ouvir. / cantar.]" — a definir com as fotos.
 - Faltam 1: "Amanhã." — foto de grupo (todos juntos), sem tríptico.
+
+---
+
+## v2 do plano (Guilherme, 1/12): "pode usar vídeos também, senão fica estático; fotos passando bem rápido, com efeito na tela"
+Quem decide a mídia é o Guilherme; o "só foto" do grupo é sugestão a considerar.
+Referência dele: pasta da área de trabalho **"Vídeos para TikTok e Instagram"**, **episódio 8**, efeito de **"volta no tempo"**.
+(Não ver agora: o PC fica desligado até ele liberar.)
+
+**Ideia mantida** ("3 dias de… Palavra. Adoração. Comunhão."), agora com o conceito **"volta no tempo"**: as fotos e
+vídeos são dos retiros passados, então o vídeo **rebobina as lembranças** e para em cada momento.
+
+| Tempo | Imagem | Movimento |
+|---|---|---|
+| 0–1,6 s | rajada rebobinando (~12 fotos/vídeos, 2–3 quadros cada, de trás para frente) | gancho: já começa em movimento |
+| 1,6–4,7 s | **Palavra.** foto da Bíblia | para de repente; push-in lento |
+| 4,7–5,5 s | rajada curta | |
+| 5,5–8,6 s | **Adoração.** **vídeo** do louvor (L2/L5, os melhores clipes) | o vídeo corre normal |
+| 8,6–9,4 s | rajada curta | |
+| 9,4–12,5 s | **Comunhão.** abraços (y215 → y216 → y217, um por batida, o último segura) | |
+| 12,5 s | **drop**: "Faltam **3** dias." + woosh + cartela | |
+
+Música: trocar a ponte calma pela **subida** de "1000 Graus" (4:44,5 → drop 4:57,1): as rajadas aceleram com a bateria
+e o "3" cai no drop. Efeito de rebobinar: só nas rajadas (e só depois de ver o episódio 8, para seguir o que ele fez).
