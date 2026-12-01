@@ -40,3 +40,5 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
 - v3.6 ("a luz laranja vazando não faz sentido"): farol de LED = luz BRANCA levemente fria (halo, facho, núcleo e o flare
   convertido para branco-frio); vazamento de luz laranja do canto REMOVIDO (luz sem fonte). Regra: toda luz precisa de
   fonte visível e da cor dessa fonte.
+
+- 01/12 12:22: Mizael confirmou com o motorista: **saída às 17:00** (não 16h). Arte atualizada.

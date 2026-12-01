@@ -15,7 +15,7 @@ OUT = os.path.join(D, 'ENTREGA')
 os.makedirs(OUT, exist_ok=True)
 NAVY, NAVY2, LAR, FER, CRE, PRE = (29, 42, 56), (21, 32, 43), (226, 99, 42), (200, 80, 30), (246, 236, 220), (11, 13, 16)
 DATA = 'SEXTA · 04/12'       # 1º dia do Camp (confirmar com o Guilherme); formato que o pessoal usa: dd/mm
-HORA = '16H'
+HORA = '17H'
 ORIG_1, ORIG_2 = 'SEDE SETORIAL DE NOVA CONTAGEM', 'R. VL-6, 1000 · Nova Contagem, Contagem - MG'   # nome que o pessoal conhece + endereço
 DEST_1, DEST_2 = 'RETIRO DAS PEDRAS', 'Sítio Retiro das Pedras · Ravena, Sabará/MG'
 

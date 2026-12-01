@@ -1,4 +1,4 @@
-"""CARAVANA — Expansão Camp (saída sexta 04/12 às 16h, Sede Setorial de Nova Contagem).
+"""CARAVANA — Expansão Camp (saída sexta 04/12 às 17h, Sede Setorial de Nova Contagem).
 Referência de nível: "Caravana Conex Nacional '23" (endesign): energia de rua — spray, papel rasgado com padrão de texto,
 título gigante de borda a borda, informações em FITAS tortas de alto contraste, ônibus grande na cor da marca cortado
 pela borda, setas do Expansão. Aqui com a identidade do Camp: laranja, azul-marinho, creme e o azul-claro da faixa do logo.
@@ -407,7 +407,7 @@ def story():
     fv = fnt('Anton-Regular.ttf', 74)
     fs = fnt('Montserrat[wght].ttf', 30, 'Bold')
     y = 880 * K
-    h1 = texto_fita(im, (150 * K, y), [('SAÍDA:  SEXTA 04/12  ÀS 16H', fnt('Anton-Regular.ttf', 66)),
+    h1 = texto_fita(im, (150 * K, y), [('SAÍDA:  SEXTA 04/12  ÀS 17H', fnt('Anton-Regular.ttf', 66)),
                                        ('Sede Setorial de Nova Contagem', fnt('Montserrat[wght].ttf', 36, 'ExtraBold')),
                                        ('R. VL-6, 1000 · Nova Contagem, Contagem - MG', fs)], 2.2, LAR, PRE, (34, 20), 31)
     texto_fita(im, (210 * K, y + h1 + 40 * K), [('DESTINO:  RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 56)),
@@ -442,7 +442,7 @@ def quadrado():
     t = lettering('CARAVANA', W - 80 * K, 0)
     colar(im, t, (12 * K, 20 * K), 0, True)
     texto_fita(im, (250 * K, 290 * K), [('RUMO AO EXPANSÃO CAMP', fnt('Montserrat[wght].ttf', 36, 'Black'))], 2.5, LAR, PRE, (26, 12), 21)
-    h1 = texto_fita(im, (420 * K, 430 * K), [('SAÍDA: SEXTA 04/12 ÀS 16H', fnt('Anton-Regular.ttf', 50)),
+    h1 = texto_fita(im, (420 * K, 430 * K), [('SAÍDA: SEXTA 04/12 ÀS 17H', fnt('Anton-Regular.ttf', 50)),
                                             ('Sede Setorial de Nova Contagem', fnt('Montserrat[wght].ttf', 28, 'ExtraBold')),
                                             ('R. VL-6, 1000 · Nova Contagem, Contagem - MG', fnt('Montserrat[wght].ttf', 20, 'Bold'))], 2.2, LAR, PRE, (26, 14), 31)
     texto_fita(im, (470 * K, 430 * K + h1 + 26 * K), [('DESTINO: RETIRO DAS PEDRAS', fnt('Anton-Regular.ttf', 40)),
