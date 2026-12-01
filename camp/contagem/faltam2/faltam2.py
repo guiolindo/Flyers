@@ -98,10 +98,10 @@ SEG = [(8, 12, 'foto', 'y226', dict(cx=.3, cy=.45)),          # ORAR (o zoom do 
        (14, 16, 'foto', 'y224', dict(cx=.62, cy=.4)),
        (16, 18, 'video', 'L3', dict(t0=1.2)),                                         # CANTAR
        (18, 20, 'foto', 'y057', dict(cx=.42, cy=.45, atras='CANTAR.', ty=300)),
-       (20, 22, 'foto', 'y119', dict(cx=.5, cy=.5, sil=True)),
+       (20, 22, 'foto', 'y145', dict(cx=.5, cy=.4, sil=True, atras='CANTAR.', ty=300)),
        (22, 24, 'foto', 'y138', dict(cx=.5, cy=.45)),
-       (32, 36, 'foto', 'y212', dict(cx=.5, cy=.55, sil=True)),   # JUNTOS (drop)
-       (36, 38, 'foto', 'y213', dict(cx=.5, cy=.5)),
+       (32, 36, 'foto', 'y217', dict(cx=.5, cy=.5, sil=True)),   # JUNTOS (drop)
+       (36, 38, 'foto', 'y212', dict(cx=.5, cy=.55)),
        (38, 40, 'foto', 'y218', dict(cx=.78, cy=.5, zoom=1.35)),
        (40, 42, 'video', 'L2', dict(t0=6.5)),                                         # refrão
        (42, 43, 'foto', 'y074', dict(cx=.4)),
@@ -308,18 +308,12 @@ def frame(fi):
                 s_ = math.exp(math.log(12) * (1 - v) + math.log(S_CART) * v)
                 C_ = np.array([W / 2, H / 2]) + (C_CART - np.array([W / 2, H / 2])) * v
                 img = janela(img, s_, C_, tempo_txt=0, extr=min(1, v * 1.5) * .6)
-        # cortina de luz (troca de seção 16 e 40): linha clara varrendo, a cena nova vem atrás dela
-        for kb, vert in ((16, False), (40, True)):
-            dq = t - bt(kb)
-            if -1 / FPS <= dq < 5 / FPS:
-                p = sstep((dq + 1 / FPS) / (6 / FPS))
-                img = linha(img, int(H * p), 1.2) if not vert else img
+        # (sem varredura de luz nem risco: transição com efeito só onde tem motivo — o 2, a linha da tela dividida, o recuo)
         # refrão: impacto (depois da silhueta)
         dd = t - bt(32) - 3 / FPS
         if 0 <= dd < .35:
             img = f3.soco(img, .14 * (1 - dd / .35))
             img = np.roll(img, int(22 * math.exp(-dd / .07) * math.sin(dd * 80)), 0)
-        img = f3.risco(img, (t - bt(40)) / .5, 1240)
         if s is None or not (s[4].get('sil') and t - bt(s[0]) < 3 / FPS):
             img = f3.halacao(img)
         if not (s is not None and s[0] == 46 and k > 46.6):
