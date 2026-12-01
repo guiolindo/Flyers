@@ -88,3 +88,16 @@ e o "3" cai no drop. Efeito de rebobinar: só nas rajadas (e só depois de ver o
 - **Escalada:** Palavra → Adoração → Comunhão (o abraço, o mais forte, por último), e o "Faltam 3" no drop como resposta.
 - **Fecho que gera envio:** "manda pra quem vai com você" pequeno na cartela (mandar = identidade), em vez de pedir comentário.
 - **Replay:** o último quadro (cartela) volta ao primeiro com um "◀◀" curto, para emendar se a pessoa rever.
+
+---
+
+## Produzido (01/12) — `faltam3.py` + `audio_faltam3.py` → `saida/faltam3_1080.mp4` (25,2 s) e `saida/faltam3_whatsapp.mp4`
+Linguagem da contagem nacional (`referencias/expansao-nacional/ANALISE-CONTAGEM-NACIONAL.md`), com o conceito de rebobinar:
+- 0–3,1 s: rajada de 12 fotos (meia batida → uma batida), zoom para trás + borrão lateral de 1 quadro, "<< 2026 → 2024" no canto,
+  **"FALTAM 3" empilhado já no quadro 0**.
+- 3,1–6,3 s PALAVRA (Bíblia a004, pregador a023, y158) · 6,3–9,4 s ADORAÇÃO (vídeo L2, y145 com silhueta branca, y137)
+- 9,4–12,2 s rajada acelerando (10 fotos) · respiro preto de meia batida · 12,55 s **drop**: silhueta branca do abraço (y217)
+  → COMUNHÃO (y217, y216 com silhueta, y215) · 15,7–18,8 s refrão: vídeos L5/L1, multidão girada 90°, "EXPANSÃO CAMP" empilhado.
+- 18,8 s **corte seco da música** → cartela parada (FALTAM pequeno + "3 DIAS", faixa de luz, info) → +3 s grave volta com o
+  @ e "manda pra quem vai com você" → escurece.
+- Cor: escuro e dessaturado, sombra azul-petróleo × luz quente, verde de parede neutralizado, grão; @ fixo no canto.
