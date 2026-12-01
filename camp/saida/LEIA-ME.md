@@ -23,3 +23,7 @@ setas oficiais do Expansão (azul-claro da faixa do logo) apontando para a frent
 contraste (Anton + Montserrat Black), ônibus grande **pintado de laranja** cortado pela borda (marcas da empresa apagadas
 por inpainting). Saída: `ENTREGA/caravana-camp_story_1080x1920.png`, `ENTREGA/caravana-camp_whatsapp_1080x1080.png`.
 A versão "passagem" (`compor_saida.py`) foi reprovada.
+- v3.1 (Guilherme: "é disso que estou falando desde o primeiro flyer… só faltou um lettering"): `lettering()` desenha
+  CARAVANA letra a letra — diminui para a direita (a caravana indo embora), inclinada para frente, letras encaixadas com
+  vão fino, riscos de velocidade cortando C-A-R, sombra sólida em bloco ferrugem (volume, sem contorno grosso), desgaste.
+  Logo virou adesivo com borda branca (combina com as fitas).

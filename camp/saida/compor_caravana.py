@@ -208,6 +208,74 @@ def padrao_texto(size, txt, f, cor, ang=-8):
     return big.crop(((big.width - W) // 2, (big.height - H) // 2, (big.width - W) // 2 + W, (big.height - H) // 2 + H))
 
 
+def lettering(texto, largura, altura, escala_fim=.7, inclin=.18, cor=CRE, cor_bloco=FER):
+    """CARAVANA desenhada: letras diminuindo para a direita (a caravana indo embora), inclinadas para frente,
+    encaixadas com vão fino (cada letra por cima da anterior), riscos de velocidade nas primeiras letras e
+    sombra sólida em bloco (volume, sem contorno). Devolve RGBA."""
+    n = len(texto)
+    ft = fnt('Anton-Regular.ttf', 400)
+    d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
+    masks = []
+    for i, ch in enumerate(texto):
+        bb = d0.textbbox((0, 0), ch, font=ft)
+        m = Image.new('L', (bb[2] - bb[0] + 8, bb[3] - bb[1] + 8), 0)
+        ImageDraw.Draw(m).text((4 - bb[0], 4 - bb[1]), ch, font=ft, fill=255)
+        masks.append(m)
+    esc = [1 - (1 - escala_fim) * (i / (n - 1)) for i in range(n)]
+    h0 = masks[0].height
+    sobre = .055                                                    # encaixe: cada letra avança sobre a anterior
+    larg = sum(m.width * e for m, e in zip(masks, esc)) - sum(masks[i].width * esc[i] * sobre for i in range(1, n))
+    k = largura / (larg + h0 * inclin)
+    H_ = int(h0 * k) + 40 * K
+    W_ = int(largura) + 40 * K
+    comp = Image.new('L', (W_, H_), 0)
+    x = 20 * K
+    meio = H_ / 2
+    gap = int(5 * K)
+    for i, (m, e) in enumerate(zip(masks, esc)):
+        w_, h_ = int(m.width * e * k), int(m.height * e * k)
+        mm = m.resize((w_, h_), Image.LANCZOS)
+        if i:
+            x -= int(masks[i].width * e * k * sobre)
+        y = int(meio - h_ / 2 + (1 - e) * h0 * k * .18)               # a linha de base sobe um pouco (ponto de fuga acima)
+        L = Image.new('L', (W_, H_), 0)
+        L.paste(mm, (x, y))
+        vao = L.filter(ImageFilter.MaxFilter(2 * gap + 1))
+        comp = ImageChops.subtract(comp, vao)
+        comp = ImageChops.lighter(comp, L)
+        x += w_
+    # riscos de velocidade (cortes horizontais) nas três primeiras letras, saindo da esquerda
+    cut = Image.new('L', (W_, H_), 0)
+    cd = ImageDraw.Draw(cut)
+    for j, (fy, comp_x) in enumerate(((.62, .42), (.70, .30), (.78, .20))):
+        y = int(H_ * fy)
+        cd.rounded_rectangle((0, y, int(W_ * comp_x), y + int(7 * K)), radius=int(3 * K), fill=255)
+    comp = ImageChops.subtract(comp, cut)
+    # inclinação para frente
+    comp = comp.transform((W_ + int(H_ * inclin), H_), Image.AFFINE, (1, inclin, -H_ * inclin, 0, 1, 0), resample=Image.BICUBIC)
+    # sombra em bloco (volume)
+    out = Image.new('RGBA', (comp.width + 24 * K, comp.height + 24 * K), (0, 0, 0, 0))
+    for t in range(1, 16 * K, 2):
+        out.paste(Image.new('RGBA', comp.size, (*cor_bloco, 255)), (t, t), comp)
+    out.paste(Image.new('RGBA', comp.size, (*cor, 255)), (0, 0), comp)
+    wear = textura('009.jpg', out.size).point(lambda v: 255 - min(255, v * 2))
+    out.putalpha(ImageChops.multiply(out.split()[3], wear))
+    return out
+
+
+def adesivo(img, borda=10):
+    """logo como adesivo: borda branca recortada + sombra."""
+    a = img.split()[3]
+    pad = borda * K * 2
+    big = Image.new('L', (img.width + pad * 2, img.height + pad * 2), 0)
+    big.paste(a, (pad, pad))
+    contorno = big.filter(ImageFilter.MaxFilter(2 * borda * K + 1)).filter(ImageFilter.GaussianBlur(1))
+    out = Image.new('RGBA', big.size, (0, 0, 0, 0))
+    out.paste(Image.new('RGBA', big.size, (255, 253, 248, 255)), (0, 0), contorno)
+    out.alpha_composite(img, (pad, pad))
+    return out
+
+
 def grao(im, k=6):
     a = np.asarray(im).astype(np.float32)
     a += np.random.default_rng(1).normal(0, k, a.shape[:2])[..., None]
@@ -237,21 +305,12 @@ def story():
     # setas do Expansão (azul-claro da faixa do logo) apontando para a direita = a caravana indo; cortadas pela borda
     colar(im, seta(300 * K, AZC), (880 * K, 600 * K), 0, True)
     colar(im, seta(190 * K, AZC), (790 * K, 660 * K), 0, True)
-    # título gigante
-    t = Image.new('RGBA', (W, 420 * K), (0, 0, 0, 0))
-    ft = fnt('Anton-Regular.ttf', 300)
-    d = ImageDraw.Draw(t)
-    bb = d.textbbox((0, 0), 'CARAVANA', font=ft)
-    sc = (W - 70 * K) / (bb[2] - bb[0])
-    ft = fnt('Anton-Regular.ttf', 300 * sc)
-    bb = d.textbbox((0, 0), 'CARAVANA', font=ft)
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], 10 * K - bb[1]), 'CARAVANA', font=ft, fill=(*CRE, 255))
-    wear = textura('009.jpg', t.size).point(lambda v: 255 - min(255, v * 2))           # desgaste de spray na letra
-    t.putalpha(ImageChops.multiply(t.split()[3], wear))
-    colar(im, t, (0, 250 * K), 0, True)
+    # título: lettering
+    t = lettering('CARAVANA', W - 90 * K, 0)
+    colar(im, t, (14 * K, 205 * K), 0, True)
     # fita "rumo ao EXPANSÃO CAMP" (como o "CONEX NACIONAL")
     texto_fita(im, (300 * K, 570 * K), [('RUMO AO EXPANSÃO CAMP', fnt('Montserrat[wght].ttf', 46, 'Black'))], 2.5, LAR, PRE, (30, 14), 21)
-    im.alpha_composite(logo(300 * K), (70 * K, 700 * K))
+    colar(im, adesivo(logo(290 * K)), (50 * K, 690 * K), -4, True)
     # informações em fitas (alto contraste)
     fl = fnt('Montserrat[wght].ttf', 40, 'Black')
     fv = fnt('Anton-Regular.ttf', 74)
@@ -288,17 +347,8 @@ def quadrado():
     colar(im, pap, (0, 0), 0, True)
     colar(im, seta(230 * K, AZC), (930 * K, 230 * K), 0, True)
     colar(im, seta(150 * K, AZC), (860 * K, 270 * K), 0, True)
-    t = Image.new('RGBA', (W, 300 * K), (0, 0, 0, 0))
-    d = ImageDraw.Draw(t)
-    ft = fnt('Anton-Regular.ttf', 200)
-    bb = d.textbbox((0, 0), 'CARAVANA', font=ft)
-    sc = (W - 70 * K) / (bb[2] - bb[0])
-    ft = fnt('Anton-Regular.ttf', 200 * sc)
-    bb = d.textbbox((0, 0), 'CARAVANA', font=ft)
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], 10 * K - bb[1]), 'CARAVANA', font=ft, fill=(*CRE, 255))
-    wear = textura('009.jpg', t.size).point(lambda v: 255 - min(255, v * 2))
-    t.putalpha(ImageChops.multiply(t.split()[3], wear))
-    colar(im, t, (0, 50 * K), 0, True)
+    t = lettering('CARAVANA', W - 80 * K, 0)
+    colar(im, t, (12 * K, 20 * K), 0, True)
     texto_fita(im, (250 * K, 290 * K), [('RUMO AO EXPANSÃO CAMP', fnt('Montserrat[wght].ttf', 36, 'Black'))], 2.5, LAR, PRE, (26, 12), 21)
     h1 = texto_fita(im, (420 * K, 430 * K), [('SAÍDA: SEXTA 04/12 ÀS 16H', fnt('Anton-Regular.ttf', 50)),
                                             ('Sede Setorial de Nova Contagem', fnt('Montserrat[wght].ttf', 28, 'ExtraBold')),
@@ -307,7 +357,7 @@ def quadrado():
                                                      ('Ravena · Sabará/MG', fnt('Montserrat[wght].ttf', 24, 'ExtraBold'))], 1.6, CRE, PRE, (24, 12), 41)
     b = onibus(980 * K)
     colar(im, b, (-330 * K, H - b.height + 90 * K), 0, True)
-    im.alpha_composite(logo(220 * K), (820 * K, 940 * K))
+    colar(im, adesivo(logo(210 * K), 8), (810 * K, 905 * K), -4, True)
     g2 = textura('037.jpg', (W, H)).point(lambda v: v * 50 // 255)
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
     return grao(im.convert('RGB').resize((1080, 1080), Image.LANCZOS))

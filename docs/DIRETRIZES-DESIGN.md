@@ -97,3 +97,14 @@ com luz, sombra e posição, não recolorindo. Vermelho forte: usar em área peq
 - PDF de render HTML fica gigante (30–55 MB): não subir; gerar só para impressão.
 - "Tema" separado: PNG 1920×1080, fundo preto, só o título + logo Expansão, **fiel ao título
   da arte** (sem contorno/adesivo — ele reprovou).
+
+
+## Nível de referência aprovado (1/12/2026): "Caravana Conex Nacional '23" → `camp/saida/compor_caravana.py`
+O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas nesse nível".
+- Linguagem com **matéria**: spray com escorrido, papel rasgado com borda de fibra, fitas adesivas tortas, adesivo com borda branca,
+  padrão de texto repetido, textura grunge por cima de tudo.
+- **Título = lettering desenhado com intenção** (ex.: CARAVANA diminuindo para a direita = indo embora; riscos de velocidade;
+  letras encaixadas; sombra em bloco). Fonte digitada pura ainda é "Canva".
+- Informação em **blocos de alto contraste** (fita laranja + texto preto pesado), legível de longe.
+- Imagem grande, **na cor da marca**, cortada pela borda (escala e tensão).
+- O contrário disso ("limpo", centralizado, gradiente suave, ícones finos) ele chama de "Canva fraco".
