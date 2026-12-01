@@ -3,7 +3,7 @@ Linguagem da contagem do evento nacional (referencias/expansao-nacional/ANALISE-
 rajadas de microcortes de FOTOS (câmera boa) alternadas com rostos segurados; poucas frases empilhadas em grotesca pesada,
 cortadas pela borda, na cor da cena; silhueta branca no tempo forte; imagem escura e dessaturada (azul × laranja) com grão;
 cartela final parada em silêncio. Conceito do Guilherme: REBOBINAR as lembranças (retiros de 2024/2025) até hoje.
-Música: subida de "1000 Graus" (bateria volta) → drop no COMUNHÃO → refrão → corte seco na cartela.
+Música: TRILHA PRÓPRIA (camp/contagem/musica/compor_trilha.py), sem corte seco: o acorde final se desfaz no reverb.
 uso: python3 camp/contagem/faltam3/faltam3.py saida.mp4 [audio.wav]   |   PREVIA=0.1,3.5 → PNGs
 """
 import json
@@ -86,7 +86,15 @@ def foto(nome, cx=.5, cy=.45, zoom=1.0, rot=0, push=.06):
         im = Image.open(A + ('a2025/' if nome[0] == 'a' else 'y2024/') + nome + '.jpg').convert('RGB')
         c, box = crop916(im, cx, cy, zoom, rot)
         c = c.resize((int(W * (1 + push)), int(H * (1 + push))), Image.LANCZOS)
-        CACHE[key] = (look(np.asarray(c).astype(np.float32) / 255), box, im.size)
+        dp = None
+        pp = MK + nome + '_prof.png'
+        if os.path.exists(pp) and not rot:
+            dm = Image.open(pp).resize(im.size, Image.BICUBIC)
+            x0, y0, cw, ch = box
+            dm = dm.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BICUBIC)
+            dp = np.asarray(dm).astype(np.float32) / 65535
+            dp = np.asarray(Image.fromarray((dp * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+        CACHE[key] = (look(np.asarray(c).astype(np.float32) / 255), box, im.size, dp)
     return CACHE[key]
 
 
@@ -186,6 +194,8 @@ def empilha(img, txt, s, t_in, t, y, x=46, n=3, lado='baixo', cor=None, eco=.09,
             continue
         op = p * (.35 if (apaga_meio and i == 1) else (1.0 if i == (n - 1 if lado == 'baixo' else 0) else .78))
         a = place(m, x, y + i * lh) * op
+        if p < .98:                                                       # entra desfocado
+            a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur((1 - p) * 16))).astype(np.float32) / 255
         img = img * (1 - a[..., None]) + cor * a[..., None]
     return img
 
@@ -250,6 +260,86 @@ SEG += [(31, 32, 'preto', None, {}),                                  # respiro 
         (47, 48, 'foto', 'y242', {})]
 
 
+def warp25(arr, d, u, z0):
+    """2,5D: a câmera entra na foto e o que está perto (pessoas, mãos) avança mais que o fundo (profundidade Depth Anything)."""
+    hA, wA = arr.shape[:2]
+    e = sstep(u) * .6 + u * .4
+    zf = z0 * (1 + e * (.025 + .085 * d))
+    X = wA / 2 + (xx - W / 2) * (wA / W) / zf
+    Y = hA / 2 + (yy - H / 2) * (hA / H) / zf - 18 * e * (1 - d)
+    X = np.clip(X, 0, wA - 1.001); Y = np.clip(Y, 0, hA - 1.001)
+    x0 = X.astype(np.int32); y0 = Y.astype(np.int32); fx = (X - x0)[..., None]; fy = (Y - y0)[..., None]
+    return (arr[y0, x0] * (1 - fx) * (1 - fy) + arr[y0, x0 + 1] * fx * (1 - fy) + arr[y0 + 1, x0] * (1 - fx) * fy + arr[y0 + 1, x0 + 1] * fx * fy)
+
+
+def giro(img, ang, n=5):
+    """borrão de giro (transição de rotação, como no nacional)."""
+    if abs(ang) < .2:
+        return img
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+    acc = np.zeros_like(img)
+    for i in range(n):
+        a = ang * (i / (n - 1) - .5)
+        acc += np.asarray(im.rotate(a, resample=Image.BILINEAR, expand=False).resize((W, H))).astype(np.float32) / 255
+    return acc / n
+
+
+def soco(img, f, n=5):
+    """zoom de impacto com borrão radial (drop)."""
+    if f <= 0:
+        return img
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+    acc = np.zeros_like(img)
+    for i in range(n):
+        z = 1 + f * (i / (n - 1))
+        w2, h2 = int(W * z), int(H * z)
+        c = im.resize((w2, h2), Image.BILINEAR).crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+        acc += np.asarray(c).astype(np.float32) / 255
+    return acc / n
+
+
+def rebobina_fx(img, fi):
+    """só no rebobinar: separação de cor + faixa tremendo + linhas finas (fita)."""
+    r = rng.integers(4, 9)
+    out = img.copy()
+    out[..., 0] = np.roll(img[..., 0], r, 1); out[..., 2] = np.roll(img[..., 2], -r, 1)
+    y0 = int((fi * 137) % H); h = 40 + (fi * 53) % 120
+    out[y0:y0 + h] = np.roll(out[y0:y0 + h], int((fi * 71) % 60) - 30, 1)
+    out[::4] *= .9
+    return out
+
+
+LEAK = None
+
+
+def vazamento(img, k_):
+    """flash de luz quente de 1–2 quadros nas trocas de seção (pack Light Leak, modo tela)."""
+    global LEAK
+    if LEAK is None:
+        LEAK = np.asarray(Image.open('assets/packs/Overlays de luz — usar em TelaScreen/Resource Boy - Light Leak Overlays/049.jpg')
+                          .convert('RGB').resize((W, H))).astype(np.float32) / 255
+    return 1 - (1 - img) * (1 - LEAK * k_)
+
+
+def risco(img, p, y=760):
+    """risco de luz horizontal atravessando (como o flare fino do nacional)."""
+    if not 0 < p < 1:
+        return img
+    x = -200 + p * (W + 400)
+    g = np.exp(-((yy - y) / 3.5) ** 2) * np.clip(1 - np.abs(xx - x) / 520, 0, 1) ** 2
+    g2 = np.exp(-((yy - y) / 40) ** 2) * np.clip(1 - np.abs(xx - x) / 700, 0, 1) ** 2 * .35
+    return 1 - (1 - img) * (1 - (g + g2)[..., None] * np.array([1, .72, .45]))
+
+
+def halacao(img):
+    """brilho quente em volta das luzes fortes (halação de filme)."""
+    L = (img * [.3, .59, .11]).sum(-1)
+    br = np.clip((L - .62) / .38, 0, 1)[..., None] * img
+    b = np.asarray(Image.fromarray((br * 255).astype(np.uint8)).resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(7))
+                   .resize((W, H), Image.BILINEAR)).astype(np.float32) / 255
+    return 1 - (1 - img) * (1 - b * np.array([1, .6, .35]) * .35)
+
+
 def seg_at(k):
     for s in SEG:
         if s[0] <= k < s[1]:
@@ -268,10 +358,10 @@ def img_seg(s, t):
         i = min(int(tl * FPS), len(fr) - 1)
         a = look(fr[i].astype(np.float32) / 255)
         return enquadra(a, 1 + .04 * tl / max(dur, .1))
-    arr, box, size = foto(nome, o.get('cx', .5), o.get('cy', .45), o.get('zoom', 1.0), o.get('rot', 0))
+    arr, box, size, dp = foto(nome, o.get('cx', .5), o.get('cy', .45), o.get('zoom', 1.0), o.get('rot', 0))
     rebob = k1 <= 8                                                   # na rajada inicial a câmera "volta" (zoom para trás)
     z = 1.06 - .05 * (tl / dur) if rebob else 1.0 + .05 * (tl / dur)
-    img = enquadra(arr, z)
+    img = warp25(arr, dp, tl / dur, z) if dp is not None else enquadra(arr, z)
     if o.get('sil') and tl < 3 / FPS:                                 # silhueta branca chapada nos 3 primeiros quadros
         m = mascara(nome, box, size)
         m = enquadra(np.repeat(m[..., None], 3, -1), z * (1.06 / 1.06))[..., 0]
@@ -305,8 +395,28 @@ def frame(fi):
             img = empilha(img, 'COMUNHÃO.', 170, bt(32), t, 1350, n=3, apaga_meio=True)
         elif 40 <= k < 48:
             img = empilha(img, 'EXPANSÃO CAMP', 112, bt(40), t, 150, n=3, lado='cima', eco=.06)
+        if k < 8:
+            img = rebobina_fx(img, fi)
+        # transições de giro nas trocas de seção (2 quadros antes + 3 depois)
+        for kb in (8, 16, 24, 40):
+            dtq = t - bt(kb)
+            if -2 / FPS <= dtq < 3 / FPS:
+                img = giro(img, 9 * (1 - abs(dtq) * FPS / 3))
+                if 0 <= dtq < 2 / FPS:
+                    img = vazamento(img, .55)
+        # drop: zoom de impacto + tremor (depois da silhueta)
+        dd = t - bt(32) - 3 / FPS
+        if 0 <= dd < .35:
+            img = soco(img, .14 * (1 - dd / .35))
+            sh = int(22 * math.exp(-dd / .07) * math.sin(dd * 80))
+            img = np.roll(img, sh, 0)
+        # riscos de luz atravessando
+        img = risco(img, (t - bt(16)) / .5, 700)
+        img = risco(img, (t - bt(40)) / .5, 1240)
         if k >= 47.6:
             img = np.clip(img + (k - 47.6) / .4 * .6, 0, 1)
+        if not (s[4].get('sil') and t - bt(s[0]) < 3 / FPS):              # a silhueta branca fica limpa (sem brilho em volta)
+            img = halacao(img)
         img = marca(img)
     else:
         img = cartela(t - CART)
@@ -332,8 +442,10 @@ def cartela(td):
         CBG = bg
     img = CBG.copy()
     # FALTAM pequeno encaixado no canto de "3 DIAS" (lettering)
-    p = expo(td / .25)
+    p = expo(td / .35)
     big = tm('3 DIAS', 300, -.03)
+    if p < .98:
+        big = np.asarray(Image.fromarray((big * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur((1 - p) * 18))).astype(np.float32) / 255
     y_big = 900
     a = place(big, (W - big.shape[1]) // 2, y_big) * p
     img = img * (1 - a[..., None]) + CRE * a[..., None]
