@@ -18,6 +18,26 @@ python3 ponte.py esperar <id> ; python3 ponte.py baixar <id> resultados/
 python3 ponte.py ligar ; python3 ponte.py tarefa desligar '{"teste":true}'
 ```
 
+## Ponte 2.0 (30/11/2026) — o que mudou
+- **Cancelar para de verdade**: `python3 ponte.py cancelar <id>` (ou `DELETE /tarefas/:id`) mata o processo no PC em ~15 s,
+  até no meio de um render. (Na 1.x o cancelamento não fechava o Blender: o PC ficava ocupado até ele terminar.)
+- **Repetir**: `ponte.py repetir <id>` copia a tarefa para o fim da fila (os arquivos de entrada precisam ainda existir).
+- **Fila**: `ponte.py fila limpar | pausar | retomar`.
+- **Log ao vivo**: `ponte.py log <id>`; o log sobe a cada ~20 s. Script que imprime `PROGRESSO: 42` (com `flush=True`)
+  faz a barra andar — `camp/hoje/pc_blender.py` já manda um PROGRESSO por quadro salvo.
+- **Erro completo** (até 1500 caracteres, traceback inteiro) no campo `erro`.
+- `GET /pc` mostra `executando`, `pausada`, `naFila` e `alguemEntrou` (pessoa logada no Windows: o PC **não** desliga sozinho;
+  "desligar" só com 30 min sem ninguém mexer).
+- Queda de luz no meio: a tarefa volta para a fila 1 vez. Executor reiniciado: vira erro (usar `repetir`).
+- Manual sempre atual: `ponte.py ajuda` (`GET /ajuda`); novidades: `ponte.py novidades` (`novidades ok` marca como lidas).
+
+## Lições de render no PC (É HOJE, 30/11)
+- Cycles: **sempre `scn.cycles.denoiser = "OPTIX"`**. O padrão (OIDN) cai no i7-2600 e leva ~70 s por quadro; com OptiX, ~2–4 s.
+- Emissão que não precisa iluminar a cena: `material.cycles.emission_sampling = "NONE"`.
+- O Python da ponte **não tem torch**: recorte de pessoas (RVM) e profundidade (Depth Anything) rodam na nuvem em ONNX
+  (`camp/hoje/recorte_rvm.py`, `camp/hoje/profundidade.py`).
+- Render longo: `scn.render.use_overwrite = False` deixa retomar pulando quadros prontos.
+
 ## Quando usar o PC
 - **Aqui na nuvem:** texto, layout, flyer em prévia, poucas fotos, CPU de poucos minutos.
 - **No PC:** vídeo (NVENC), interpolação de FPS (RIFE), upscale com IA (Real-ESRGAN), Blender/Cycles,

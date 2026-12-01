@@ -10,6 +10,14 @@ Só biblioteca padrão. Precisa das variáveis PONTE_URL e PONTE_CHAVE (a chave 
   python ponte.py esperar <id>                    # acompanha até terminar (o PC liga sozinho se estiver desligado)
   python ponte.py baixar <id> [pasta]             # baixa os resultados da tarefa
   python ponte.py ligar                           # só liga o PC (sem tarefa)
+  --- ponte 2.0 (30/11/2026) ---
+  python ponte.py log <id>                        # log inteiro (ao vivo enquanto roda)
+  python ponte.py cancelar <id>                   # cancela; se estiver rodando, o PC mata o processo em ~15 s
+  python ponte.py repetir <id>                    # copia a tarefa para o fim da fila (depois de erro/cancelamento)
+  python ponte.py fila limpar | pausar | retomar  # cancela o que está na fila / segura a fila / solta
+  python ponte.py novidades [ok]                  # o que mudou na ponte (ok = marcar como lidas)
+  python ponte.py ajuda                           # manual atual da ponte (GET /ajuda)
+Scripts: imprima "PROGRESSO: 42" (flush=True) para a barra andar; o log sobe a cada ~20 s.
 """
 import json
 import os
@@ -157,5 +165,31 @@ if __name__ == "__main__":
     elif cmd == "ligar":
         req("POST", "/ligar")
         print("pedido enviado: o tablet liga o PC em até ~2 min")
+    elif cmd == "log":
+        r = req("GET", f"/tarefas/{a[0]}/log")
+        print(r.decode("utf-8", "replace") if isinstance(r, bytes) else json.dumps(r, ensure_ascii=False, indent=2))
+    elif cmd == "cancelar":
+        print(req("POST", f"/tarefas/{a[0]}/cancelar").get("estado"))
+    elif cmd == "repetir":
+        print(json.dumps(req("POST", f"/tarefas/{a[0]}/repetir"), ensure_ascii=False))
+    elif cmd == "fila":
+        acao = a[0] if a else ""
+        if acao == "limpar":
+            print(json.dumps(req("POST", "/fila/limpar"), ensure_ascii=False))
+        elif acao in ("pausar", "retomar"):
+            print(json.dumps(req("POST", "/fila/pausar", {"pausada": acao == "pausar"}), ensure_ascii=False))
+        else:
+            sys.exit("uso: ponte.py fila limpar | pausar | retomar")
+    elif cmd == "novidades":
+        if a and a[0] == "ok":
+            print(json.dumps(req("POST", "/novidades/ok"), ensure_ascii=False))
+        else:
+            d = req("GET", "/novidades")
+            print(d.get("versao"))
+            for n in d.get("novidades", []):
+                print("-", n)
+    elif cmd == "ajuda":
+        r = req("GET", "/ajuda")
+        print(r.decode("utf-8", "replace") if isinstance(r, bytes) else r)
     else:
         print(__doc__)

@@ -33,7 +33,18 @@ for f in ja:                                    # quadro cortado no meio (PNG in
     except Exception:
         os.remove(f); print("refazendo", f)
 log = open(os.path.join(OUT, "blender.log"), "w", encoding="utf-8", errors="replace")
-p = subprocess.run([BL, "-b", "-P", script, "--"] + args, env=env, stdout=log, stderr=subprocess.STDOUT)
+# ponte 2.0: lê a saída ao vivo e manda "PROGRESSO: n" a cada quadro salvo (a barra da tarefa anda)
+NF_ = int(env.get("NF", "1")) if modo == "anim" else max(1, len(env.get("STILL", "0").split(",")))
+p = subprocess.Popen([BL, "-b", "-P", script, "--"] + args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                     text=True, encoding="utf-8", errors="replace")
+feitos = 0
+for ln in p.stdout:
+    log.write(ln)
+    if ln.startswith("Saved:") or "skipping existing frame" in ln:
+        feitos += 1
+        print(f"PROGRESSO: {min(99, int(feitos * 100 / NF_))}", flush=True)
+        print(ln.strip()[:120], flush=True)
+p.wait()
 log.close()
 print("blender rc", p.returncode, "em", round(time.time() - t0), "s")
 print(open(os.path.join(OUT, "blender.log"), encoding="utf-8", errors="replace").read()[-1500:])
