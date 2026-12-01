@@ -15,3 +15,11 @@ Pedido (Mizael/Ezequiel): "informações sobre saída e o horário… vai sair d
   deles: "SEXTA · 04/12".
 - Do design, só o do Conex serve de referência: ônibus **monocromático na cor da marca** → aqui em duotone azul-marinho/laranja.
 - Retorno: as caravanas antigas informavam ("Retorno após o evento"); **não temos o dado** → perguntar.
+
+## v3 — `compor_caravana.py` (Guilherme: "faltou criatividade, parece Canva fraco, letras ilegíveis; olhe o Conex Nacional")
+Referência de nível: **"Caravana Conex Nacional '23"** (endesign). Linguagem de rua: spray laranja com escorrido,
+título "CARAVANA" de borda a borda com desgaste, fita "RUMO AO EXPANSÃO CAMP", papel rasgado com "EXPANSÃO CAMP" repetido,
+setas oficiais do Expansão (azul-claro da faixa do logo) apontando para a frente, informações em **fitas** de alto
+contraste (Anton + Montserrat Black), ônibus grande **pintado de laranja** cortado pela borda (marcas da empresa apagadas
+por inpainting). Saída: `ENTREGA/caravana-camp_story_1080x1920.png`, `ENTREGA/caravana-camp_whatsapp_1080x1080.png`.
+A versão "passagem" (`compor_saida.py`) foi reprovada.
