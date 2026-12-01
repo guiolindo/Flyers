@@ -1,0 +1,40 @@
+# "Faltam 3 dias" (1/12) — plano para aprovação
+
+O grupo pediu: **3, 2 e 1 só com foto**. Feito com as regras novas (ver `docs/HISTORICO-E-FEEDBACK.md`, crítica do É HOJE).
+
+## 1. Avaliação do material (antes do conceito)
+- ~400 fotos (álbuns 2024/2025 + retiros anteriores), 1600 px: **boas**, e com **emoção de verdade** (Bíblia nas mãos,
+  louvor de olhos fechados, abraços na oração). Melhores que os vídeos.
+- Problema: paredes verdes de 2024 com flash → tratamento de cor que vira o verde em oliva neutro (pele quase intocada).
+- Fotos em pé (y215–y217) servem inteiras no vertical; deitadas, só como recorte de detalhe.
+
+## 2. Ideia única
+**"3 dias de… Palavra. Adoração. Comunhão."** Três dias, três momentos, três fotos, cada uma segurada tempo suficiente
+para sentir. Um só sistema de texto: "3 dias de" pequeno em cima, a palavra grande embaixo (Instrument Serif itálico).
+Nenhum efeito além de **push-in lento** e **corte seco na batida**.
+
+| Momento | Foto | Por quê |
+|---|---|---|
+| Palavra. | `a2025/a004` (Bíblia aberta nas mãos, recorte da página) | detalhe, silêncio, começo |
+| Adoração. | `y2024/y145` (louvando de olhos fechados, no microfone: regra ok) | rosto, entrega |
+| Comunhão. | `y2024/y217` (abraço na hora da oração, foto em pé) | o momento mais forte, deixado por último |
+
+## 3. Roteiro na música ("1000 Graus", ponte calma 4:31,98 → entrada da bateria 4:44,5; ~16 s)
+| Tempo | Batidas | Imagem | Texto | Som |
+|---|---|---|---|---|
+| 0,0–3,1 s | 0–8 | Palavra (já no 1º quadro: gancho) | "3 dias de" / "Palavra." | ponte (voz e teclado) |
+| 3,1–6,3 s | 8–16 | Adoração | "Adoração." | |
+| 6,3–9,4 s | 16–24 | Comunhão | "Comunhão." | |
+| 9,4–12,0 s | 24–31 | as 3 fotos lado a lado (tríptico) | — | subida começa |
+| 12,0–12,5 s | 31–32 | preto | — | respiro |
+| 12,5–16,5 s | 32+ | cartela: "Faltam **3** dias." + 4·5·6 de dezembro + local + logo | | bateria entra + **woosh no "3"** (pedido do grupo) |
+
+Quadros-chave: `quadros/roteiro_quadros.jpg` (e cada quadro separado em `quadros/`).
+
+## 4. Produção (depois da aprovação; tudo na nuvem, sem o PC)
+Composição em Python (como o Faltam 4), 1080×1920, grão leve, mesma cor nas 3 fotos; versões Instagram e WhatsApp.
+Revisão assistindo com som antes de entregar.
+
+## 5. Para o 2 e o 1 (mesmo sistema, outras fotos)
+- Faltam 2: "2 dias para… [ex.: ouvir. / cantar.]" — a definir com as fotos.
+- Faltam 1: "Amanhã." — foto de grupo (todos juntos), sem tríptico.
