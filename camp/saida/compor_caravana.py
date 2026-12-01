@@ -331,9 +331,12 @@ def onibus_em_movimento(base, b, xy, farois, poeira_op=.3):
         L_ = 900 * K
         fd.polygon([(cx_, cy_ - 8 * K), (cx_ - L_, cy_ - 90 * K), (cx_ - L_, cy_ + 120 * K), (cx_, cy_ + 10 * K)], fill=45)
         facho = facho.filter(ImageFilter.GaussianBlur(60 * K))
-        for m_, cor, k_ in ((halo, (255, 170, 90), .55), (facho, (255, 214, 160), 1.0), (brilho, (255, 228, 190), 1.0), (nucleo, (255, 250, 240), 1.0)):
+        # farol de LED: luz BRANCA levemente fria (nada de laranja: o laranja não tem fonte nenhuma)
+        for m_, cor, k_ in ((halo, (200, 220, 255), .35), (facho, (225, 236, 255), .9), (brilho, (235, 242, 255), 1.0), (nucleo, (255, 255, 255), 1.0)):
             fl = Image.fromarray(np.clip(np.asarray(fl).astype(np.float32) + np.asarray(m_).astype(np.float32)[..., None] / 255 * np.array(cor) * k_, 0, 255).astype(np.uint8))
         fla = pack('Overlays de luz — usar em TelaScreen/Resource-Boy-Lens-Flare-Overlays/08.jpg', (int(1100 * K), int(560 * K)))
+        fl_L = np.asarray(fla.convert('L')).astype(np.float32)[..., None]          # flare dourado → branco-frio (cor do LED)
+        fla = Image.fromarray(np.clip(fl_L * np.array([.92, .97, 1.0]), 0, 255).astype(np.uint8))
         fl2 = Image.new('RGB', (W, H), (0, 0, 0))
         fa = np.asarray(fla.convert('L').filter(ImageFilter.GaussianBlur(8 * K))).astype(np.float32)
         hy, hx = np.unravel_index(fa.argmax(), fa.shape)                       # ponto quente do flare → no centro do farol
@@ -415,7 +418,7 @@ def story():
     im.paste(Image.new('RGBA', (W, H), (255, 245, 230, 255)), (0, 0), g2)
     b, far = onibus(1500 * K)
     im = onibus_em_movimento(im, b, (-430 * K, H - b.height + 120 * K), far, .18)
-    im = acabamento(im, '049.jpg', .55)
+    im = acabamento(im, '049.jpg', 0)
     out = im.convert('RGB').resize((1080, 1920), Image.LANCZOS)
     return grao(out)
 
@@ -449,7 +452,7 @@ def quadrado():
     b, far = onibus(980 * K)
     im = onibus_em_movimento(im, b, (-330 * K, H - b.height + 90 * K), far, .18)
     colar(im, adesivo(logo(210 * K), 8), (810 * K, 905 * K), -4, True)
-    im = acabamento(im, '049.jpg', .5)
+    im = acabamento(im, '049.jpg', 0)
     return grao(im.convert('RGB').resize((1080, 1080), Image.LANCZOS))
 
 

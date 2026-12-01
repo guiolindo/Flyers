@@ -37,3 +37,6 @@ A versão "passagem" (`compor_saida.py`) foi reprovada.
   limpo, com nitidez e contraste local; poeira reduzida (0,18). Regra: desgaste é para papel/spray/letra, não para o produto.
 - v3.5 ("o brilho está no para-choque, não no farol"): só o farol visível acende (o outro fica no canto do para-choque);
   o ponto mais quente da textura de flare é localizado e alinhado ao centro do farol (a textura 08 não é centrada).
+- v3.6 ("a luz laranja vazando não faz sentido"): farol de LED = luz BRANCA levemente fria (halo, facho, núcleo e o flare
+  convertido para branco-frio); vazamento de luz laranja do canto REMOVIDO (luz sem fonte). Regra: toda luz precisa de
+  fonte visível e da cor dessa fonte.

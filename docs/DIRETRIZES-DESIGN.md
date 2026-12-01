@@ -108,3 +108,5 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
 - Informação em **blocos de alto contraste** (fita laranja + texto preto pesado), legível de longe.
 - Imagem grande, **na cor da marca**, cortada pela borda (escala e tensão).
 - O contrário disso ("limpo", centralizado, gradiente suave, ícones finos) ele chama de "Canva fraco".
+- **Luz com fonte**: todo brilho precisa de uma fonte visível na arte e ter a cor dela (farol de LED = branco-frio).
+  Vazamento de luz "decorativo" sem fonte quebra a peça; textura de desgaste nunca vai em cima do objeto principal.
