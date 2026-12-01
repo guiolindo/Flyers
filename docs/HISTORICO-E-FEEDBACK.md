@@ -55,3 +55,27 @@ Lição: em peça com muita informação, **separar em zonas** (cada uma com uma
 
 Lições: no centro, **um herói só**; itens secundários entram como miniatura ao lado do preço.
 Técnica: sombra suave precisa de margem (senão o desfoque é cortado na borda da imagem e aparece um retângulo).
+
+## Vídeo "É HOJE" (Expansão Camp, 4/12) — v2, 30/11
+Arquivos: `camp/hoje/` (direção em `PESQUISA-E-DIRECAO.md`; saída em `camp/hoje/saida/e-hoje_v2_*.mp4`).
+
+Feedback do Guilherme (01/12): **"ficou uma porcaria… não vi nada de mais, nada extraordinário, vídeo confuso.
+Você realmente fez um plano pra esse vídeo?"** (antes, sobre a v1: "dá pra fazer no KineMaster").
+
+Diagnóstico honesto (o que deu errado):
+- O "plano" foi uma lista de **efeitos** (3D rastreado, texto atrás das pessoas, queima, 2,5D), não uma **história**:
+  faltou a pergunta "o que a pessoa tem que sentir em cada segundo?".
+- **Cinco linguagens visuais em 34 s** (drone 3D, close CG, louvor com texto, gincana em cortes, foto 2,5D, cartela) → confuso.
+- **Material fraco usado demais**: clipes de celular à noite e vídeos de 464–848 px recortados para vertical
+  (a gincana 2024 vira ~270 px de largura) em ~20 cortes. Efeito em cima de imagem ruim continua imagem ruim.
+- Não houve **storyboard/animatic aprovado** antes de renderizar; a revisão foi por folhas de quadros parados,
+  sem assistir em movimento com som.
+- O close em CG das letras "em brasa" ficou com cara de 3D genérico; o gancho no drone precisou de "dia para noite".
+
+Regras para o próximo vídeo:
+1. **Auditar o material antes do conceito**: listar cada clipe com resolução, nitidez e o que mostra; usar só os
+   6–8 melhores. Se não houver material bom, o vídeo é de tipografia/design, não de "montagem de tudo".
+2. **Uma ideia, uma linguagem visual**, do começo ao fim.
+3. **Roteiro + animatic** (quadros-chave na música, sem render pesado) → aprovação do Guilherme → só então produzir.
+4. **Menos cortes, planos mais longos**; texto só onde diz algo que a imagem não diz.
+5. Revisar **assistindo o vídeo com som**, não só por quadros.
