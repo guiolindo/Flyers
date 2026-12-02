@@ -1,4 +1,7 @@
-"""Capa do Faltam 2 = QUADRO 0 do vídeo (o WhatsApp usa o 1º quadro como miniatura). Só esse quadro muda.
+"""Capa do Faltam 2. USO ATUAL (Guilherme quer capa separada, fora do vídeo): a capa PNG vai EMBUTIDA no MP4 como
+imagem de capa (attached_pic), sem mexer em nenhum quadro:
+  ffmpeg -i video.mp4 -i capa.jpg -map 0 -map 1 -c copy -disposition:v:1 attached_pic saida.mp4
+O modo antigo abaixo (trocar o quadro 0) fica só como alternativa.
 uso: python3 camp/contagem/faltam2/capa.py <video_entrada.mp4> <video_saida.mp4> [capa.png]"""
 import subprocess
 import sys
