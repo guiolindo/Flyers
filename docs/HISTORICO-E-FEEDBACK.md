@@ -87,3 +87,8 @@ em pessoa solo, lembra de todas as regras?"
   microfone/instrumento**. Trocado por grupos orando (a043, a044, a019); y138 → grupo cantando (y077).
 - Regra prática antes de qualquer seleção: passar foto por foto perguntando "tem mais de uma pessoa em destaque, ou a
   pessoa está no microfone/instrumento?". Close de rosto solo, mesmo emocionante, não entra.
+- **Miniatura no quadro 0 funcionou** (print do Guilherme, 02/12: vários contatos postaram no Status e todos aparecem com
+  o "2" laranja). O WhatsApp usa o 1º quadro como miniatura do Status. Lição de layout: na lista de Status a miniatura
+  é cortada em cima e embaixo, com a foto do contato no canto de cima à esquerda e o nome embaixo; **o elemento que
+  identifica a peça tem que ficar no centro** (aqui o "2"). FALTAM/DIAS nas bordas ficam cobertos e tudo bem.
+  Fazer igual nas próximas: `camp/contagem/faltam2/thumb.py` + troca só do quadro 0.
