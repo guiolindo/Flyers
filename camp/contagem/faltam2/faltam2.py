@@ -99,7 +99,7 @@ SEG = [(8, 12, 'foto', 'y226', dict(cx=.3, cy=.45)),          # ORAR (o zoom do 
        (16, 18, 'video', 'L3', dict(t0=1.2)),                                         # CANTAR
        (18, 20, 'foto', 'y057', dict(cx=.42, cy=.45, atras='CANTAR.', ty=300)),
        (20, 22, 'foto', 'y145', dict(cx=.5, cy=.4, sil=True, atras='CANTAR.', ty=300)),
-       (22, 24, 'foto', 'y138', dict(cx=.5, cy=.45)),
+       (22, 24, 'foto', 'y138', dict(cx=.5, cy=.22, zoom=1.3)),
        (32, 36, 'foto', 'y217', dict(cx=.5, cy=.5, sil=True)),   # JUNTOS (drop)
        (36, 38, 'foto', 'y212', dict(cx=.5, cy=.55)),
        (38, 40, 'foto', 'y218', dict(cx=.78, cy=.5, zoom=1.35)),
@@ -285,8 +285,8 @@ def frame(fi):
                     img = img * (1 - m[..., None]) + base * m[..., None]
                 img = f3.pequeno(img, '2 DIAS PRA', 40, 50, (y_ - 60) if lado == 'cima' else y_ - 60, .9)
             elif 8 <= k < 16:
-                img = f3.pequeno(img, '2 DIAS PRA', 40, 50, 110, .9)
-                img = f3.empilha(img, 'ORAR.', 200, bt(8), t, 170, n=3, lado='cima')
+                img = f3.pequeno(img, '2 DIAS PRA', 40, 50, 1250, .9)            # embaixo: os rostos de oração ficam em cima
+                img = f3.empilha(img, 'ORAR.', 200, bt(8), t, 1310, n=3)
             elif 16 <= k < 24:
                 img = f3.pequeno(img, '2 DIAS PRA', 40, 50, 240, .9)
                 img = f3.empilha(img, 'CANTAR.', 178, bt(16), t, 300, n=3, lado='cima')
