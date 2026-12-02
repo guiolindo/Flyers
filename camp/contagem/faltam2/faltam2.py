@@ -90,22 +90,22 @@ def janela(foto_img, s, C, tempo_txt=1.0, blur_s=None, extr=1.0):
 # ---------------- material ----------------
 RAJ = [('y057', .42), ('a044', .5), ('y219', .72), ('a063', .5), ('y074', .4), ('a031', .35), ('y060', .3), ('y172', .45),
        ('a050', .5), ('y097', .6), ('a032', .4)]
-PAR = [('y077', 'a031'), ('y136', 'a043'), ('y074', 'a044'), ('y172', 'a050'), ('y218', 'a032'), ('y060', 'a063'),
-       ('y097', 'a008'), ('y153', 'a010'), ('y167', 'a033'), ('y147', 'a005')]
+PAR = [('y078', 'a031'), ('y136', 'a043'), ('y074', 'a020'), ('y172', 'a050'), ('y218', 'a032'), ('y060', 'a063'),
+       ('y097', 'a008'), ('y230', 'a010'), ('y167', 'a033'), ('y147', 'a005')]
 # (k0, k1, tipo, nome, opções)
-SEG = [(8, 12, 'foto', 'y226', dict(cx=.3, cy=.45)),          # ORAR (o zoom do 2 cai aqui)
-       (12, 14, 'foto', 'y225', dict(cx=.36, cy=.45)),
-       (14, 16, 'foto', 'y224', dict(cx=.62, cy=.4)),
+SEG = [(8, 12, 'foto', 'a043', dict(cx=.42, cy=.45)),          # ORAR (o zoom do 2 cai aqui)
+       (12, 14, 'foto', 'a044', dict(cx=.55, cy=.45)),
+       (14, 16, 'foto', 'a019', dict(cx=.4, cy=.45)),
        (16, 18, 'video', 'L3', dict(t0=1.2)),                                         # CANTAR
        (18, 20, 'foto', 'y057', dict(cx=.42, cy=.45, atras='CANTAR.', ty=300)),
        (20, 22, 'foto', 'y145', dict(cx=.5, cy=.4, sil=True, atras='CANTAR.', ty=300)),
-       (22, 24, 'foto', 'y138', dict(cx=.5, cy=.22, zoom=1.3)),
+       (22, 24, 'foto', 'y077', dict(cx=.4, cy=.45)),
        (32, 36, 'foto', 'y217', dict(cx=.5, cy=.5, sil=True)),   # JUNTOS (drop)
        (36, 38, 'foto', 'y212', dict(cx=.5, cy=.55)),
        (38, 40, 'foto', 'y218', dict(cx=.78, cy=.5, zoom=1.35)),
        (40, 42, 'video', 'L2', dict(t0=6.5)),                                         # refrão
        (42, 43, 'foto', 'y074', dict(cx=.4)),
-       (43, 44, 'foto', 'a044', dict(cx=.5)),
+       (43, 44, 'foto', 'y219', dict(cx=.75)),
        (44, 45, 'video', 'L1', dict(t0=4.0)),
        (45, 46, 'foto', 'y060', dict(cx=.3)),
        (46, 48, 'foto', 'a031', dict(cx=.35, cy=.5))]                                  # a câmera recua até o 2 da cartela
@@ -222,8 +222,8 @@ def ponto(img, t):
 
 # ---------------- quadro ----------------
 def foto_raj(i, u):
-    nome, cx = RAJ[i] if i < len(RAJ) else ('y226', .3)
-    arr, box, size, dp = f3.foto(nome, cx, .45 if nome != 'y226' else .45)
+    nome, cx = RAJ[i] if i < len(RAJ) else ('a043', .42)
+    arr, box, size, dp = f3.foto(nome, cx, .45)
     return f3.enquadra(arr, 1.04 - .03 * u)
 
 
@@ -241,7 +241,7 @@ def frame(fi):
     if k < 8:                                                         # ---- O 2 JANELA ----
         i, u = raj_idx(k)
         if i >= len(RAJ):                                             # última: a foto de ORAR (o zoom cai nela)
-            dentro, _ = img_foto('y226', SEG[0][4], 0)
+            dentro, _ = img_foto('a043', SEG[0][4], 0)
         else:
             dentro = foto_raj(i, u)
             if u * (.5 if k < 4 else 1) * P < 1 / FPS and i > 0:      # flash curtinho no corte, só dentro do 2
