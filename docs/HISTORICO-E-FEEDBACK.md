@@ -79,3 +79,11 @@ Regras para o próximo vídeo:
 3. **Roteiro + animatic** (quadros-chave na música, sem render pesado) → aprovação do Guilherme → só então produzir.
 4. **Menos cortes, planos mais longos**; texto só onde diz algo que a imagem não diz.
 5. Revisar **assistindo o vídeo com som**, não só por quadros.
+
+## Faltam 2 (02/12) — feedback
+Guilherme: "tire essas duas fotos (y138 cantando e y226 o homem orando), sem motivo em específico… e tem bastante foco
+em pessoa solo, lembra de todas as regras?"
+- Erro meu: a seção ORAR inteira era de rostos sozinhos (y226, y225, y224), contra a regra **pessoa sozinha só no
+  microfone/instrumento**. Trocado por grupos orando (a043, a044, a019); y138 → grupo cantando (y077).
+- Regra prática antes de qualquer seleção: passar foto por foto perguntando "tem mais de uma pessoa em destaque, ou a
+  pessoa está no microfone/instrumento?". Close de rosto solo, mesmo emocionante, não entra.
