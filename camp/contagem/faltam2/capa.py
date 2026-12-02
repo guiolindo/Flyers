@@ -1,4 +1,4 @@
-"""Capa do Faltam 2. USO ATUAL (Guilherme quer capa separada, fora do vídeo): a capa PNG vai EMBUTIDA no MP4 como
+"""Capa do Faltam 2 (versão antiga, o 2-janela). A capa ATUAL é thumb.py, aplicada no QUADRO 0 (pedido do Guilherme).
 imagem de capa (attached_pic), sem mexer em nenhum quadro:
   ffmpeg -i video.mp4 -i capa.jpg -map 0 -map 1 -c copy -disposition:v:1 attached_pic saida.mp4
 O modo antigo abaixo (trocar o quadro 0) fica só como alternativa.
