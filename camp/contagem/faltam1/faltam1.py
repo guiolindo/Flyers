@@ -1,5 +1,5 @@
 """FALTAM 1 — Expansão Camp (3/12). Vertical 1080×1920, 30 fps, ~25 s. Mesma série do Faltam 2 (faltam2.py).
-Ideia única: O "1" É UMA PORTA. Quadro 0 em diante: um "1" gigante em placa com as lembranças passando dentro; na batida 7
+Ideia única (v2, "troque a fórmula"): MERGULHO CONTÍNUO — cada foto traz a próxima dentro de um quadro de luz; a câmera para e mergulha, sem corte, até o refrão, que PARA de vez. (v1 era o 1-porta.) Quadro 0 em diante: um "1" gigante em placa com as lembranças passando dentro; na batida 7
 a haste do 1 se ABRE para os lados (a porta abre) e entramos. Fotos: só grupos (regra: pessoa sozinha só no microfone/instrumento).
 24–31: rajada com o contador da série 4 · 3 · 2 · 1 no alto. 31–32: tudo vira uma linha VERTICAL de luz (o 1) e some.
 32: AMANHÃ. No fim a câmera recua até o "1" da cartela FALTAM 1 DIA.
@@ -143,90 +143,141 @@ def linha_v(img, x, forca, y0=0, y1=H):
     return 1 - (1 - img) * (1 - (g * forca)[..., None] * np.array([1, .93, .84]))
 
 
+# ================= MERGULHO (0–32): cada foto traz a próxima dentro; a câmera para e mergulha =================
+R = 3.2                                                           # o quadro de dentro tem 1/R do tamanho
+# (nome, cx, palavra baked, batida_ini, batida_fim, fração parada)
+PLANOS = [('a039', .5, None, 0, 2, .3), ('a007', .45, None, 2, 4, .3), ('y185', .5, None, 4, 6, .3), ('a040', .45, None, 6, 8, .3),
+          ('y043', .55, 'ADORAR.', 8, 12, .55), ('y227', .5, 'ORAR.', 12, 16, .55),
+          ('a009', .45, 'APRENDER.', 16, 20, .55), ('y219', .72, 'ESTAR JUNTO.', 20, 24, .55),
+          ('a012', .5, None, 24, 25, 0), ('y055', .5, None, 25, 26, 0), ('a006', .45, None, 26, 27, 0), ('y197', .5, None, 27, 28, 0),
+          ('a014', .45, None, 28, 28.75, 0), ('y199', .4, None, 28.75, 29.5, 0), ('a008', .5, None, 29.5, 30, 0),
+          ('y229', .5, None, 30, 30.5, 0), ('PRETO', .5, None, 30.5, 31, 0)]
+PCACHE = {}
+
+
+def plano(j):
+    if j >= len(PLANOS):
+        j = len(PLANOS) - 1
+    if j not in PCACHE:
+        nome, cx, palavra = PLANOS[j][:3]
+        if nome == 'PRETO':                                       # o fundo do mergulho: escuro com um ponto de luz
+            img = np.zeros((H, W, 3), np.float32) + PRE * .5
+            r = np.sqrt((xx - W / 2) ** 2 + (yy - H / 2) ** 2)
+            img = 1 - (1 - img) * (1 - np.exp(-(r / 10) ** 2)[..., None] * np.array([1, .9, .8]))
+        else:
+            arr = f3.foto(nome, cx, .45)[0]
+            img = f3.enquadra(arr, 1.0).copy()
+            if palavra:                                            # a palavra mora NA foto: cresce e passa junto com ela
+                grad = np.clip((yy - 1150) / 600, 0, 1)[..., None]
+                img = img * (1 - grad * .55)
+                img = f3.pequeno(img, '1 DIA PRA', 40, 52, 1330, .9)
+                m = f3.tm(palavra, 190 if len(palavra) < 8 else 140, -.02)
+                a = f3.place(m, 46, 1390)
+                img = img * (1 - a[..., None]) + CRE * a[..., None]
+        PCACHE[j] = img
+    return PCACHE[j]
+
+
+def z_de(k):
+    for j, p in enumerate(PLANOS):
+        a, b, hold = p[3], p[4], p[5]
+        if a <= k < b:
+            u = (k - a) / (b - a)
+            if u < hold:
+                return j + .05 * (u / hold)
+            v = (u - hold) / (1 - hold)
+            if hold > 0:
+                v = v * v * (3 - 2 * v) * .35 + v * v * .65          # mergulha acelerando
+            return j + .05 * (hold > 0) + (1 - .05 * (hold > 0)) * v
+    return float(len(PLANOS) - 1)
+
+
+def escala(img, s):
+    """mostra img escalada por s (s ≥ 1: recorta o centro; s < 1: devolve a imagem reduzida e o tamanho)."""
+    if s >= 1:
+        cw, ch = W / s, H / s
+        im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+        im = im.transform((W, H), Image.EXTENT, ((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2), Image.BILINEAR)
+        return np.asarray(im).astype(np.float32) / 255
+    w2, h2 = max(2, int(W * s)), max(2, int(H * s))
+    return np.asarray(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((w2, h2), Image.BILINEAR)).astype(np.float32) / 255
+
+
+def mergulho(z):
+    j = int(math.floor(z)); f = z - j
+    img = escala(plano(j), R ** f)
+    for jn in (j + 1, j + 2):
+        if jn >= len(PLANOS):
+            break
+        sn = R ** (z - jn)
+        aberto = np.clip((z - (jn - 1) - .06) / .1, 0, 1)        # o quadro de dentro só abre quando a câmera começa a mergulhar
+        if sn * W < 8 or aberto <= 0:
+            break
+        peq = escala(plano(jn), sn)
+        h2, w2 = peq.shape[:2]
+        y0, x0 = (H - h2) // 2, (W - w2) // 2
+        reg = img[y0:y0 + h2, x0:x0 + w2]
+        img[y0:y0 + h2, x0:x0 + w2] = reg * (1 - aberto) + peq * aberto
+        # borda de luz fina do quadro (a fonte de luz do mergulho)
+        bw = max(1, int(3 * min(1, sn * 2)))
+        borda = np.zeros((H, W), np.float32)
+        borda[max(y0 - bw, 0):y0 + h2 + bw, max(x0 - bw, 0):x0 + w2 + bw] = 1
+        borda[y0:y0 + h2, x0:x0 + w2] = 0
+        brilho = np.asarray(Image.fromarray((borda * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))).astype(np.float32) / 255
+        luz = np.clip(borda + brilho * .8, 0, 1) * aberto * (1 - np.clip((sn - .8) / .2, 0, 1))
+        img = 1 - (1 - img) * (1 - luz[..., None] * np.array([1, .9, .78]) * .9)
+    return img
+
+
 def frame(fi):
     t = fi / FPS
     k = t / P
     s = None
-    if k < 8:                                                         # ---- O 1 PORTA ----
-        i, u = raj_idx(k)
-        if i >= len(RAJ):
-            dentro, _ = f2.img_foto('y043', SEG[0][4], 0)
-        else:
-            dentro = foto_cheia(RAJ[i][0], RAJ[i][1], u)
-            if u * (.5 if k < 4 else 1) * P < 1 / FPS and i > 0:
-                dentro = np.clip(dentro * 1.3 + .06, 0, 1)
-        s0 = 1.0 + .05 * sstep(k / 7)
-        if k < 7:
-            img = janela(dentro, s0, s0, C0)
-        else:                                                         # a porta abre: a haste alarga até tomar a tela
-            def esc(kk):
-                v = min(1.0, max(0.0, kk - 7)) ** 1.7
-                sx = s0 * math.exp(math.log(16) * v)
-                sy = s0 * math.exp(math.log(1.9) * v)
-                Cc = C0 + (np.array([W / 2, H / 2]) - C0) * sstep(v)
-                return sx, sy, Cc
-            sx, sy, Cc = esc(k)
-            img = janela(dentro, sx, sy, Cc, tempo_txt=1 - expo((k - 7) / .5), extr=0 if k > 7.08 else 1.0,
-                         aresta_on=False, amostras=[esc(k - j * .018) for j in range(6)])
-            # luz que sai pela fresta da porta (fonte: a abertura)
-            frest = np.exp(-((xx - Cc[0]) / (40 + 500 * (k - 7))) ** 2)[..., None] * (1 - (k - 7)) * .35
-            img = 1 - (1 - img) * (1 - frest * np.array([1, .9, .78]))
+    if k < 31:                                                        # ---- MERGULHO contínuo ----
+        z = z_de(k)
+        img = mergulho(z)
+        dz = z_de(k + .1) - z
+        if dz > .02:                                                  # borrão radial proporcional à velocidade
+            img = f3.soco(img, min(.18, dz * .9))
+        if k < 8:                                                     # gancho: FALTAM 1 já no quadro 0
+            img = f3.empilha(img, 'FALTAM 1', 170, -1.0, t, 1300, n=3, cor=CRE)
+        if 24 <= k < 31:
+            img = hud(img, k)
+        if k >= 30.5:                                                 # o ponto de luz é tudo que sobra
+            img = img * (1 - sstep((k - 30.85) / .15) * .0)
+        img = f3.halacao(img)
         img = f3.marca(img)
+    elif k < 32:                                                      # vácuo: o ponto de luz some
+        img = plano(len(PLANOS) - 1).copy()
+        u = sstep((k - 31) / .9)
+        r = np.sqrt((xx - W / 2) ** 2 + (yy - H / 2) ** 2)
+        img = np.zeros((H, W, 3), np.float32) + PRE * .5
+        img = 1 - (1 - img) * (1 - np.exp(-(r / (10 + 20 * u)) ** 2)[..., None] * (1 - u) * np.array([1, .9, .8]))
     elif t < CART:
         s = seg_at(k)
-        if 24 <= k < 31:                                              # rajada + contador 4·3·2·1
-            j = int((k - 24)) if k < 28 else 4 + int((k - 28) / .5)
-            j = min(j, len(RAJ2) - 1)
-            kj = 24 + j if j < 4 else 28 + (j - 4) * .5
-            img = foto_cheia(RAJ2[j][0], RAJ2[j][1], min(1, (k - kj) / 1.0))
-            if t - bt(kj) < 1 / FPS:
-                img = np.clip(img * 1.2 + .06, 0, 1)
-            # 30.5–31: a imagem se fecha numa linha vertical de luz (o 1)
-            fecha = sstep((k - 30.4) / .6)
-            if fecha > 0:
-                meia = int((1 - fecha) * W / 2)
-                m = ((xx >= W / 2 - meia) & (xx <= W / 2 + meia)).astype(np.float32)[..., None]
-                img = img * m + PRE * .5 * (1 - m)
-                img = linha_v(img, W // 2, fecha)
-            img = hud(img, k)
-        elif 31 <= k < 32:                                            # a linha vertical encolhe num ponto e some
-            img = np.zeros((H, W, 3), np.float32) + PRE * .5
-            u = sstep((k - 31) / .75)
-            meia = (1 - u) * H / 2
-            img = linha_v(img, W // 2, 1 - .3 * u, H / 2 - meia, H / 2 + meia)
-            r = np.sqrt((xx - W / 2) ** 2 + (yy - H / 2) ** 2)
-            pt = np.exp(-(r / (6 + 30 * u)) ** 2) * u * (1 - sstep((k - 31.8) / .2))
-            img = 1 - (1 - img) * (1 - pt[..., None] * np.array([1, .9, .8]))
-        else:
-            img, m = f2.img_seg(s, t)
-            o = s[4]
-            tl = t - bt(s[0])
-            if 8 <= k < 16:
-                img = f3.pequeno(img, '1 DIA PRA', 40, 50, 1250, .9)
-                img = f3.empilha(img, 'ADORAR.', 190, bt(8), t, 1310, n=3)
-            elif 16 <= k < 24:
-                img = f3.pequeno(img, '1 DIA PRA', 40, 50, 1250, .9)
-                img = f3.empilha(img, 'APRENDER.', 150, bt(16), t, 1310, n=3)
-            elif 32 <= k < 40:
-                img = f3.empilha(img, 'AMANHÃ.', 200, bt(32), t, 1300, n=3, apaga_meio=True, cor=CRE)
-            elif 40 <= k < 46:
-                img = f3.empilha(img, 'EXPANSÃO CAMP', 112, bt(40), t, 150, n=3, lado='cima', eco=.06)
-            if o.get('sil') and tl < 3 / FPS and m is not None:
-                img = img * (1 - m[..., None]) + m[..., None]
-            if tl < 1 / FPS and not o.get('sil') and s[0] not in (8, 46):
-                img = np.clip(img * 1.2 + .06, 0, 1)
-            if s[0] == 46:                                            # recua até o 1 da cartela
-                v = expo((k - 46) / 2.0)
-                s_ = math.exp(math.log(12) * (1 - v) + math.log(S_CART) * v)
-                C_ = np.array([W / 2, H / 2]) + (C_CART - np.array([W / 2, H / 2])) * v
-                img = janela(img, s_, s_, C_, tempo_txt=0, extr=min(1, v * 1.5) * .6)
+        img, m = f2.img_seg(s, t)
+        o = s[4]
+        tl = t - bt(s[0])
+        if 32 <= k < 40:
+            img = f3.empilha(img, 'AMANHÃ.', 200, bt(32), t, 1300, n=3, apaga_meio=True, cor=CRE)
+        elif 40 <= k < 46:
+            img = f3.empilha(img, 'EXPANSÃO CAMP', 112, bt(40), t, 150, n=3, lado='cima', eco=.06)
+        if o.get('sil') and tl < 3 / FPS and m is not None:
+            img = img * (1 - m[..., None]) + m[..., None]
+        if tl < 1 / FPS and not o.get('sil') and s[0] not in (46,):
+            img = np.clip(img * 1.2 + .06, 0, 1)
+        if s[0] == 46:
+            v = expo((k - 46) / 2.0)
+            s_ = math.exp(math.log(12) * (1 - v) + math.log(S_CART) * v)
+            C_ = np.array([W / 2, H / 2]) + (C_CART - np.array([W / 2, H / 2])) * v
+            img = janela(img, s_, s_, C_, tempo_txt=0, extr=min(1, v * 1.5) * .6)
         dd = t - bt(32) - 3 / FPS
         if 0 <= dd < .35:
             img = f3.soco(img, .14 * (1 - dd / .35))
             img = np.roll(img, int(22 * math.exp(-dd / .07) * math.sin(dd * 80)), 0)
-        if s is None or not (s[4].get('sil') and t - bt(s[0]) < 3 / FPS):
+        if not (o.get('sil') and tl < 3 / FPS):
             img = f3.halacao(img)
-        if s is None or not (s[0] == 46 and k > 46.6):
+        if not (s[0] == 46 and k > 46.6):
             img = f3.marca(img)
     else:
         img = cartela(t - CART)
