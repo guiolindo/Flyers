@@ -105,3 +105,8 @@ em pessoa solo, lembra de todas as regras?"
   "faltou um pouco mais de efeito, mas de resto gostei". → sem flare; gancho troca a cada 2 batidas; prato = flash claro + cor
   separada; zoom de entrada em cada corte do refrão; micro-tranco no bumbo.
   **Regras:** nada de flare de lente cruzando a tela; nenhuma foto parada mais de ~1 s no gancho.
+- v5: "**está parecendo cara de i.a., não sei por quê**". Diagnóstico: (1) só fotos paradas "animadas" com profundidade (2,5D)
+  — a deformação leve é a marca de app de IA; (2) efeito em TODA batida, igual, perfeito demais (o nacional só acerta 20 de 57
+  cortes na batida); (3) filtro digital empilhado (separação de cor, brilho); (4) nenhuma filmagem real; (5) trilha MIDI.
+  → v6: **filmagens reais** (drone do sítio, gincana, louvor L1–L6), cortes secos, sem 2,5D, efeito forte só no refrão.
+  **Regra:** priorizar vídeo de verdade; foto só em rajada; nada de 2,5D em foto como plano principal.
