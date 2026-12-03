@@ -1,14 +1,19 @@
-"""FALTAM 1 — Expansão Camp (3/12). Vertical 1080×1920, 30 fps, ~26,8 s. v3 "VÉSPERA".
-Pedido (03/12): "está muito igual, mesmas frases, transições quase iguais? Vai fazer música própria?" → fórmula nova inteira:
-  - trilha própria "Véspera" (compor_vespera.py): 74 BPM, batimento de coração; NADA da trilha/grade de 153 BPM da série.
-  - linguagem de CINEMA: faixas pretas (letterbox) com a foto no meio e LEGENDA em serifada itálica minúscula embaixo,
-    uma frase por vez (sai o "1 DIA PRA ___" empilhado em grotesca). A legenda mora na faixa preta: nunca cobre rosto.
-  - 3 transições, todas com motivo:
-      1. corte no batimento (8–19,5): cada tum-tum é um corte, com um pulso de luz; acelera junto com o coração
-      2. o silêncio (19,5–20): a foto apaga, só "amanhã." — e no impacto do refrão as faixas ABREM e a tela fica inteira
-      3. o fim (28): a imagem se fecha numa fresta vertical de luz, que é a haste do "1" da porta — a mesma da capa
-  - sem contador 4·3·2·1, sem linha que vira ponto, sem recuo até o número, sem silhueta/tranco.
-Fotos: só grupos, ou gente no microfone/instrumento (regra do cliente).
+"""FALTAM 1 — Expansão Camp (3/12). Vertical 1080×1920, 30 fps, ~25,9 s. v4 "VÉSPERA" com empolgação.
+Histórico: v2 (mergulho) "muito igual" → v3 (balada 74 BPM, cinema) "teve muita frase" → menos frase → "não deu empolgação
+como no 2… e falo de mais efeitos visuais também" (03/12). Trilha aprovada: compor_vespera2.py (132 BPM, 1 batida = 0,4545 s).
+Linguagem que fica: cinema (faixas pretas) + só 2 frases em serifada itálica ("falta um dia." / "amanhã."), porta de luz no fim.
+Cada efeito nasce de um elemento da música (nada solto):
+  0–8   batimento (tum-tum)          → PULSO: soco de zoom + luz + separação de cor em cada batida do coração
+  8–16  bumbo em todo tempo           → CHICOTE (whip pan) com borrão de movimento entre as fotos, alternando o lado
+  16–24 a caixa entra                 → TRÍPTICO: três tiras de foto descem uma por tempo, com clarão
+  24–31 subida (filtro abrindo)       → as faixas pretas ABREM aos poucos; cortes 8 → 16 → 32 avos; zoom em rampa;
+                                         separação de cor crescendo; estrobo nos 32 avos
+  31–32 vácuo                         → preto, só "amanhã."
+  32    impacto                       → clarão + soco radial + tranco + vazamento de luz
+  32–48 refrão                        → 2,5D; soco curto em cada caixa; FLARE anamórfico (o flare do cinema) cruzando
+                                         em cada prato; "amanhã." piscando em eco (técnica do nacional); giro na virada de 40
+  46–48 virada nos tons               → um corte por tom
+  48    acorde final                  → a imagem fecha na fresta de luz = a haste do 1 (porta da capa) e vira a cartela
 uso: python3 camp/contagem/faltam1/faltam1.py saida.mp4 [audio.wav]   |   PREVIA=0.1,3.5 → PNGs
 """
 import importlib.util
@@ -31,20 +36,22 @@ W, H, FPS = f3.W, f3.H, f3.FPS
 CRE, LAR, PRE = f3.CRE, f3.LAR, f3.PRE
 xx, yy, expo, sstep = f3.xx, f3.yy, f3.expo, f3.sstep
 A = 'assets/camp/07_albuns/'
+OV = 'assets/packs/Overlays de luz — usar em TelaScreen/'
 
-P = 60 / 74.0                       # grade da trilha "Véspera"
+P = 60 / 132.0
 
 
 def bt(k):
     return k * P
 
 
-DUR = bt(33)
+DUR = bt(57)
 NF = int(DUR * FPS)
 BY0, BH = 400, 1000                 # faixa da imagem (letterbox): y 400–1400
-SUB_Y = 1500                        # linha da legenda
+SUB_Y = 1500
 SERIF = 'InstrumentSerif-Italic.ttf'
 BARRA = np.array([.03, .035, .045])
+K_FIM = 48.6                        # a fresta vira a porta
 
 
 def blur(a, r):
@@ -52,44 +59,35 @@ def blur(a, r):
 
 
 # ---------------- roteiro ----------------
-# faixa (letterbox): (batida_ini, batida_fim, foto, cx, cy)
-FAIXA = [(0, 4, 'a072', .5, .5), (4, 8, 'a074', .45, .5),
-         (8, 9, 'a045', .5, .5), (9, 10, 'a047', .5, .45),          # cada oração
-         (10, 11, 'y034', .5, .45), (11, 12, 'a067', .55, .5),      # cada canção
-         (12, 13, 'y219', .55, .5), (13, 14, 'y216', .5, .4),       # cada abraço
-         (14, 15, 'a065', .5, .45), (15, 16, 'y021', .5, .5)]       # instrumento: o coração da banda
-RAP = ['a008', 'y041', 'a031', 'y183', 'a019', 'y054', 'a010', 'y196', 'a040', 'y185']
-for i in range(4):
-    FAIXA.append((16 + i * .5, 16.5 + i * .5, RAP[i], .5, .5))
-for i in range(6):
-    FAIXA.append((18 + i * .25, 18.25 + i * .25, RAP[4 + i], .5, .5))
-# tela inteira (refrão): (ini, fim, foto, cx, cy)
-CHEIA = [(20, 22, 'y044', .45, .45), (22, 24, 'a066', .33, .45), (24, 26, 'y042', .5, .4), (26, 28.6, 'y043', .52, .45)]
-# legendas: (ini, fim, texto)
-# Guilherme (03/12): "teve muita frase" — como no nacional (5 frases no vídeo todo, em mantra): aqui só DUAS,
-# "falta um dia." e "amanhã.", e o verso fica sem legenda (as fotos e o batimento falam).
-LEG = [(.35, 7.85, 'falta um dia.')]
-CORTES = sorted({s[0] for s in FAIXA if 8 <= s[0] < 19.5})
+GANCHO = ('a072', .5, .5)
+VERSO = [(8, 'a067', .55), (10, 'y216', .5), (12, 'a008', .5), (14, 'y183', .5)]          # chicote a cada 2 tempos
+TRIP = [(16, [('a045', .45), ('y034', .5), ('a047', .5)]), (20, [('y219', .55), ('a065', .5), ('y021', .5)])]
+RAP = ['a008', 'y041', 'a031', 'y183', 'a019', 'y054', 'a010', 'y196', 'a040', 'y185', 'a009', 'a012',
+       'a014', 'a016', 'a017', 'y197', 'y198', 'a028', 'a039', 'y184', 'a013', 'a015', 'a018', 'a043']
+SUBIDA = [(24 + i * .5, RAP[i]) for i in range(8)] + [(28 + i * .25, RAP[8 + i]) for i in range(8)] + \
+         [(30 + i * .125, RAP[16 + i]) for i in range(8)]
+REFRAO = [(32, 'y044', .45), (34, 'a066', .33), (36, 'y042', .5), (38, 'a067', .55), (40, 'y043', .52), (42, 'a074', .45),
+          (44, 'y041', .5), (46, 'y044', .45), (46.5, 'a066', .33), (47, 'y042', .5), (47.5, 'a067', .55), (47.75, 'y043', .52)]
+CRASH = [32, 36, 40, 44]
 
 
-def achar(lst, k):
+def ultimo(lst, k):
+    r = None
     for s in lst:
-        if s[0] <= k < s[1]:
-            return s
-    return None
+        if s[0] <= k:
+            r = s
+    return r
 
 
 CACHE = {}
 
 
-def foto_faixa(nome, cx, cy):
-    """foto recortada para a faixa (1080×1000) a 1,08× (sobra para o push-in), já com a cor da série."""
+def foto_faixa(nome, cx, cy=.5):
     key = ('fx', nome, cx, cy)
     if key not in CACHE:
         im = Image.open(A + ('a2025/' if nome[0] == 'a' else 'y2024/') + nome + '.jpg').convert('RGB')
         w, h = im.size
-        ch = h
-        cw = ch * W / BH
+        ch = h; cw = ch * W / BH
         if cw > w:
             cw = w; ch = cw * BH / W
         x0 = min(max(cx * w - cw / 2, 0), w - cw); y0 = min(max(cy * h - ch / 2, 0), h - ch)
@@ -98,26 +96,28 @@ def foto_faixa(nome, cx, cy):
     return CACHE[key]
 
 
-def zoom(arr, z, w_, h_):
+def zoom(arr, z, w_, h_, dx=0.0):
     h0, w0 = arr.shape[:2]
     cw, ch = w0 / z, h0 / z
-    x0, y0 = (w0 - cw) / 2, (h0 - ch) / 2
+    x0, y0 = (w0 - cw) / 2 + dx, (h0 - ch) / 2
     im = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
     return np.asarray(im.transform((w_, h_), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BILINEAR)).astype(np.float32) / 255
 
 
-def pulso(k):
-    """luz do batimento: forte no 'tum' (corte), fraca no 'dub'."""
-    p = 0.0
-    for c in CORTES:
-        if c <= k:
-            dt = bt(k - c)
-            p = max(p, math.exp(-dt / .11))
-            if c < 16:
-                d2 = bt(k - c - .32)
-                if d2 >= 0:
-                    p = max(p, .4 * math.exp(-d2 / .09))
-    return p
+def cheia(nome, cx, u, z0=1.0):
+    arr, box, size, dp = f3.foto(nome, cx, .45)
+    if dp is not None:
+        return f3.warp25(arr, dp, u, z0)
+    return f3.enquadra(arr, z0 * (1.0 + .05 * u))
+
+
+def rgb(img, d):
+    d = int(round(d))
+    if d < 1:
+        return img
+    o = img.copy()
+    o[..., 0] = np.roll(img[..., 0], d, 1); o[..., 2] = np.roll(img[..., 2], -d, 1)
+    return o
 
 
 def legenda(img, txt, a, y=SUB_Y, s=86, cor=None):
@@ -132,26 +132,159 @@ def topo(img, op=1.0):
     return img * (1 - al[..., None]) + CRE * al[..., None]
 
 
-def faixa_frame(k):
-    s = achar(FAIXA, k)
-    u = (k - s[0]) / (s[1] - s[0])
-    arr = foto_faixa(s[2], s[3], s[4])
-    pl = pulso(k) if k >= 8 else 0.0
-    z = 1.0 + .06 * (u if s[1] - s[0] >= 2 else .3 * u) + .012 * pl
-    im = zoom(arr, z, W, BH)
-    im = np.clip(im * (1 + .22 * pl) + .05 * pl, 0, 1)
-    return im
+OVC = {}
 
 
-def tela_cheia(k):
-    s = achar(CHEIA, k)
-    u = (k - s[0]) / (s[1] - s[0])
-    arr, box, size, dp = f3.foto(s[2], s[3], s[4])
-    if dp is not None:
-        return f3.warp25(arr, dp, u, 1.0)
-    return f3.enquadra(arr, 1.0 + .05 * u)
+def overlay(nome, w_=W, h_=H):
+    if (nome, w_, h_) not in OVC:
+        OVC[(nome, w_, h_)] = np.asarray(Image.open(OV + nome).convert('RGB').resize((w_, h_), Image.BILINEAR)).astype(np.float32) / 255
+    return OVC[(nome, w_, h_)]
 
 
+def tela(img, luz, k_):
+    return 1 - (1 - img) * (1 - luz * k_)
+
+
+def flare(img, p, y):
+    """flare anamórfico cruzando a tela (o flare de lente de cinema), modo tela."""
+    if not 0 <= p <= 1:
+        return img
+    fl = overlay('Resource-Boy-Lens-Flare-Overlays/02.jpg', 2 * W, 700)
+    x = int(-W * 1.2 + p * W * 1.6)
+    lay = np.zeros((H, W, 3), np.float32)
+    y0 = int(y - 350)
+    xs0, xs1 = max(0, x), min(W, x + 2 * W)
+    if xs1 > xs0:
+        lay[max(0, y0):min(H, y0 + 700), xs0:xs1] = fl[max(0, -y0):min(700, H - y0), xs0 - x:xs1 - x]
+    return tela(img, lay * 1.3, math.sin(math.pi * p) ** .5)
+
+
+def pulso_ate(k, lst, tau=.12):
+    """intensidade de um evento recente (decai em tau segundos)."""
+    p = 0.0
+    for c in lst:
+        if c <= k:
+            p = max(p, math.exp(-bt(k - c) / tau))
+    return p
+
+
+def faixa(img_band, top=BY0, h=BH):
+    img = np.zeros((H, W, 3), np.float32) + BARRA
+    img[top:top + h] = img_band
+    return img
+
+
+# ---------------- seções ----------------
+def gancho(k):
+    arr = foto_faixa(*GANCHO)
+    tum = [b for b in range(1, 8)] + [0]
+    p = max(pulso_ate(k, tum, .11), .45 * pulso_ate(k, [b + .3 for b in range(1, 8)], .09))
+    band = zoom(arr, 1.0 + .05 * k / 8 + .035 * p, W, BH)
+    band = rgb(np.clip(band * (1 + .25 * p) + .04 * p, 0, 1), 6 * p)
+    img = topo(faixa(band))
+    a = min(sstep((k - .3) / .5), sstep((7.9 - k) / .4))
+    return legenda(img, 'falta um dia.', a)
+
+
+def chicote(k):
+    i = max(j for j, s in enumerate(VERSO) if s[0] <= k or j == 0)
+    c = VERSO[i][0]
+    if i + 1 < len(VERSO) and k >= VERSO[i + 1][0] - .3:          # chicote para a próxima
+        a, b = VERSO[i], VERSO[i + 1]; u = (k - (b[0] - .3)) / .6
+    elif i > 0 and k < c + .3:
+        a, b = VERSO[i - 1], VERSO[i]; u = (k - (c - .3)) / .6
+    else:
+        u = None
+    if u is None:
+        s = VERSO[i]
+        band = zoom(foto_faixa(s[1], s[2]), 1.02 + .04 * (k - s[0]) / 2, W, BH)
+    else:
+        lado = 1 if VERSO.index(b) % 2 else -1
+        e = sstep(u)
+        ia = zoom(foto_faixa(a[1], a[2]), 1.06, W, BH); ib = zoom(foto_faixa(b[1], b[2]), 1.02, W, BH)
+        can = np.concatenate([ia, ib], 1) if lado > 0 else np.concatenate([ib, ia], 1)
+        x = int(e * W) if lado > 0 else int((1 - e) * W)
+        band = can[:, x:x + W]
+        band = f3.hblur(band, 90 * math.sin(math.pi * u))
+    bump = pulso_ate(k, [float(b) for b in range(8, 16)], .08)
+    band = np.clip(band * (1 + .1 * bump), 0, 1)
+    return topo(faixa(band))
+
+
+def triptico(k):
+    s = ultimo(TRIP, k)
+    band = np.zeros((BH, W, 3), np.float32) + BARRA
+    gap, sw = 8, (W - 16) // 3
+    for i, (nome, cx) in enumerate(s[1]):
+        t0 = s[0] + i
+        if k < t0:
+            continue
+        u = expo((k - t0) / .35)
+        arr = foto_faixa(nome, cx)
+        z = 1.04 + .03 * (k - t0) / 4
+        full = zoom(arr, z, W, BH)
+        x0 = i * (sw + gap)
+        c0 = (W - sw) // 2
+        tira = full[:, c0:c0 + sw]                                 # o centro da foto (as pessoas)
+        dy = int(-BH * (1 - u))
+        tira = np.roll(tira, dy, 0)
+        if dy < 0:
+            tira[BH + dy:] = BARRA
+        fl = math.exp(-bt(k - t0) / .1)
+        band[:, x0:x0 + sw] = np.clip(tira * (1 + .5 * fl) + .15 * fl, 0, 1)
+    return topo(faixa(band))
+
+
+def subida(k):
+    pr = (k - 24) / 7
+    s = ultimo(SUBIDA, k)
+    o = sstep(pr) ** 1.3
+    img = cheia(s[1], .5, 0, 1.0 + .1 * pr + .04 * (k - s[0]) / .5)
+    top = int(BY0 * (1 - o)); bot = int(BY0 + BH + (H - BY0 - BH) * o)
+    out = np.zeros((H, W, 3), np.float32) + BARRA
+    out[top:bot] = img[top:bot]
+    out = rgb(out, 2 + 12 * pr ** 2)
+    if k >= 30:                                                   # estrobo nos 32 avos
+        out = np.clip(out + .45 * math.exp(-bt(k - s[0]) / .03), 0, 1)
+    else:
+        out = np.clip(out * (1 + .25 * math.exp(-bt(k - s[0]) / .06)), 0, 1)
+    return out
+
+
+def refrao(k):
+    s = ultimo(REFRAO, k)
+    nxt = [r[0] for r in REFRAO if r[0] > s[0]]
+    dur = (nxt[0] if nxt else K_FIM) - s[0]
+    img = cheia(s[1], s[2], min(1, (k - s[0]) / max(dur, 1)), 1.0)
+    caixa = [float(b) for b in range(33, 46, 2)]
+    pz = pulso_ate(k, caixa + [r[0] for r in REFRAO if r[0] >= 46], .12)
+    if pz > .02:
+        img = f3.soco(img, .05 * pz, 3)
+    if 39.75 <= k < 40.3:                                         # giro na virada para a 2ª metade
+        img = f3.giro(img, 14 * math.sin(math.pi * (k - 39.75) / .55), 5)
+    dd = bt(k - 32)                                               # impacto do refrão
+    if dd < .45:
+        img = f3.soco(img, .22 * (1 - dd / .45), 6)
+        img = np.roll(img, int(26 * math.exp(-dd / .08) * math.sin(dd * 70)), 0)
+        img = rgb(img, 14 * math.exp(-dd / .15))
+    for c in CRASH:                                               # flare a cada prato + vazamento leve
+        img = flare(img, (k - c) / 1.6, 1000 if c % 8 == 0 else 700)
+        lk = math.exp(-bt(k - c) / .25) if k >= c else 0
+        if lk > .02:
+            img = tela(img, overlay('Resource Boy - Light Leak Overlays/' + ('031.jpg' if c % 8 == 0 else '001.jpg')), .65 * lk)
+    if 32 <= k < 36 or 40 <= k < 44:                              # "amanhã." piscando em eco
+        g = np.clip((620 - yy) / 460, 0, 1)[..., None]
+        img = img * (1 - g * .7)
+        b0 = 32 if k < 36 else 40
+        img = legenda(img, 'amanhã.', 1.0, y=200, s=140)
+        for j, yy_ in enumerate((380,)):
+            on = ((k - b0) * 2) % 2 < 1 and k - b0 > .5
+            if on:
+                img = legenda(img, 'amanhã.', .35, y=yy_, s=140, cor=LAR)
+    fl = math.exp(-dd / .16)
+    img = img * (1 - fl * .85) + np.array([1, .95, .88]) * fl * .85
+    img = f3.halacao(img)
+    return f3.marca(img)
 # ---------------- a porta de luz (capa e cartela) ----------------
 GS = 1150
 G1 = f3.tm('1', GS, 0)
@@ -219,57 +352,41 @@ def cartela(td):
 
 
 # ---------------- quadro ----------------
-K_FIM = 28.5        # a fresta vira a porta
+# ---------------- quadro ----------------
 
 
 def frame(fi):
     t = fi / FPS
     k = t / P
-    if k < 19.5:                                                   # ---- cinema: faixa + legenda ----
+    if k < 8:
+        img = f3.halacao(gancho(k))
+    elif k < 16:
+        img = f3.halacao(chicote(k))
+    elif k < 24:
+        img = f3.halacao(triptico(k))
+    elif k < 31:
+        img = f3.halacao(subida(k))
+    elif k < 32:                                                  # vácuo
         img = np.zeros((H, W, 3), np.float32) + BARRA
-        img[BY0:BY0 + BH] = faixa_frame(k)
-        img = topo(img)
-        s = achar(LEG, k)
-        if s:
-            a = min(sstep((k - s[0]) / .35), sstep((s[1] - k) / .25))
-            img = legenda(img, s[2], a)
-        img = f3.halacao(img)
-    elif k < 20:                                                   # ---- silêncio: só "amanhã." ----
-        img = np.zeros((H, W, 3), np.float32) + BARRA
-        img = topo(img, 1 - sstep((k - 19.5) / .3))
-        a = sstep((k - 19.52) / .25)
-        img = legenda(img, 'amanhã.', a, y=BY0 + BH // 2 - 80, s=150)
-    elif k < 28:                                                   # ---- refrão: as faixas abrem ----
-        full = tela_cheia(k)
-        o = expo((k - 20) / .45)                                   # abertura das faixas
-        y0 = int(BY0 * (1 - o)); y1 = int(BY0 + BH + (H - BY0 - BH) * o)
-        img = np.zeros((H, W, 3), np.float32) + BARRA
-        img[y0:y1] = full[y0:y1]
-        fl = math.exp(-bt(k - 20) / .18)                           # clarão do impacto
-        img = img * (1 - fl * .85) + np.array([1, .95, .88]) * fl * .85
-        for c in (22, 24, 26):                                     # cortes secos nos tempos fortes, com respiro de luz
-            if c <= k < c + .3:
-                img = np.clip(img * (1 + .12 * (1 - (k - c) / .3)), 0, 1)
-        if k >= 24:
-            g = np.clip((560 - yy) / 420, 0, 1)[..., None]                 # no alto (parede/teto): longe dos rostos
-            img = img * (1 - g * .75)
-            a = min(sstep((k - 24.1) / .35), 1.0)
-            img = legenda(img, 'amanhã.', a, y=230, s=130)
-        img = f3.halacao(img)
-        img = f3.marca(img)
-    elif k < K_FIM:                                                # ---- a imagem fecha numa fresta: a haste do 1 ----
-        u = sstep((k - 28) / (K_FIM - 28))
-        full = tela_cheia(min(k, 28.59))
+        img = legenda(img, 'amanhã.', sstep((k - 31.05) / .4), y=BY0 + BH // 2 - 80, s=150)
+    elif k < 48:
+        img = refrao(k)
+    elif k < K_FIM:                                               # a imagem fecha numa fresta: a haste do 1
+        u = sstep((k - 48) / (K_FIM - 48))
+        full = cheia('y043', .52, 1.0)
         meia = W / 2 * (1 - u) + (HB - HA) / 2 * u
         cx = W / 2 * (1 - u) + MEIO * u
         top = GY * u; bot = H * (1 - u) + BASE * u
         m = ((np.abs(xx - cx) <= meia) & (yy >= top) & (yy <= bot)).astype(np.float32)
-        calor = np.array([1, .9, .75]) * u + full * (1 - u)
+        calor = np.array([1, .9, .75])
         img = np.zeros((H, W, 3), np.float32) + np.array([.02, .035, .05])
         img = img * (1 - m[..., None]) + (full * (1 - u) + calor * u) * m[..., None]
         img = 1 - (1 - img) * (1 - blur(m, 30)[..., None] * np.array([1, .72, .42]) * .5 * u)
+        fl = math.exp(-bt(k - 48) / .12)
+        img = img * (1 - fl * .7) + np.array([1, .95, .88]) * fl * .7
     else:
         img = cartela(t - bt(K_FIM))
+        img = flare(img, (t - bt(K_FIM)) / 1.4, BASE - 40)
     if t > DUR - .6:
         img = img * max(0, (DUR - t) / .6)
     img = img * f3.VIG + f3.GRAIN[fi % 8]
