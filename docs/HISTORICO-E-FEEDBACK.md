@@ -99,3 +99,9 @@ em pessoa solo, lembra de todas as regras?"
 - 1ª versão da v3: "**teve muita frase**, lembra de diminuir — algo que você mesmo disse ao olhar o evento nacional?"
   (o nacional tem só 5 frases no vídeo inteiro, em mantra). Ficaram **duas**: "falta um dia." e "amanhã."; o verso sem legenda.
   **Regra:** no máximo 2–3 frases por vídeo, repetidas; deixar foto e música falarem.
+- v3 → "não deu empolgação como no 2… e falo de mais efeitos visuais também" → trilha Véspera v2 (132 BPM, aprovada) e efeitos
+  amarrados em cada elemento da música (pulso, chicote, tríptico, abertura das faixas, estrobo, soco, eco do texto, fresta → porta).
+- v4: "esse efeito **laranja passando na tela** (flare anamórfico) ficou estranho"; "**uma foto só por muito tempo no início**";
+  "faltou um pouco mais de efeito, mas de resto gostei". → sem flare; gancho troca a cada 2 batidas; prato = flash claro + cor
+  separada; zoom de entrada em cada corte do refrão; micro-tranco no bumbo.
+  **Regras:** nada de flare de lente cruzando a tela; nenhuma foto parada mais de ~1 s no gancho.

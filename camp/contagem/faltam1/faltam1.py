@@ -59,7 +59,8 @@ def blur(a, r):
 
 
 # ---------------- roteiro ----------------
-GANCHO = ('a072', .5, .5)
+# Guilherme (03/12, v4): "uma foto só por muito tempo no início" → troca a cada 2 batidas do coração
+GANCHO = [(0, 'a072', .5), (2, 'y077', .5), (4, 'a069', .5), (6, 'a071', .5)]
 VERSO = [(8, 'a067', .55), (10, 'y216', .5), (12, 'a008', .5), (14, 'y183', .5)]          # chicote a cada 2 tempos
 TRIP = [(16, [('a045', .45), ('y034', .5), ('a047', .5)]), (20, [('y219', .55), ('a065', .5), ('y021', .5)])]
 RAP = ['a008', 'y041', 'a031', 'y183', 'a019', 'y054', 'a010', 'y196', 'a040', 'y185', 'a009', 'a012',
@@ -176,10 +177,11 @@ def faixa(img_band, top=BY0, h=BH):
 
 # ---------------- seções ----------------
 def gancho(k):
-    arr = foto_faixa(*GANCHO)
+    g = ultimo(GANCHO, k)
+    arr = foto_faixa(g[1], g[2])
     tum = [b for b in range(1, 8)] + [0]
     p = max(pulso_ate(k, tum, .11), .45 * pulso_ate(k, [b + .3 for b in range(1, 8)], .09))
-    band = zoom(arr, 1.0 + .05 * k / 8 + .035 * p, W, BH)
+    band = zoom(arr, 1.0 + .05 * (k - g[0]) / 2 + .035 * p + .08 * math.exp(-bt(k - g[0]) / .12), W, BH)
     band = rgb(np.clip(band * (1 + .25 * p) + .04 * p, 0, 1), 6 * p)
     img = topo(faixa(band))
     a = min(sstep((k - .3) / .5), sstep((7.9 - k) / .4))
@@ -256,6 +258,9 @@ def refrao(k):
     nxt = [r[0] for r in REFRAO if r[0] > s[0]]
     dur = (nxt[0] if nxt else K_FIM) - s[0]
     img = cheia(s[1], s[2], min(1, (k - s[0]) / max(dur, 1)), 1.0)
+    ze = math.exp(-bt(k - s[0]) / .1)                             # entrada de cada corte: zoom que assenta
+    if ze > .03 and s[0] > 32:
+        img = zoom(img, 1 + .12 * ze, W, H)
     caixa = [float(b) for b in range(33, 46, 2)]
     pz = pulso_ate(k, caixa + [r[0] for r in REFRAO if r[0] >= 46], .12)
     if pz > .02:
@@ -267,11 +272,14 @@ def refrao(k):
         img = f3.soco(img, .22 * (1 - dd / .45), 6)
         img = np.roll(img, int(26 * math.exp(-dd / .08) * math.sin(dd * 70)), 0)
         img = rgb(img, 14 * math.exp(-dd / .15))
-    for c in CRASH:                                               # flare a cada prato + vazamento leve
-        img = flare(img, (k - c) / 1.6, 1000 if c % 8 == 0 else 700)
-        lk = math.exp(-bt(k - c) / .25) if k >= c else 0
-        if lk > .02:
-            img = tela(img, overlay('Resource Boy - Light Leak Overlays/' + ('031.jpg' if c % 8 == 0 else '001.jpg')), .65 * lk)
+    # (v4 tinha flare laranja cruzando em cada prato: "ficou estranho" → saiu)
+    for c in CRASH[1:]:                                           # prato: flash claro de 2 quadros + separação de cor
+        if c <= k < c + 1:
+            dt = bt(k - c)
+            img = rgb(img, 12 * math.exp(-dt / .1))
+            img = img * (1 - .6 * math.exp(-dt / .04)) + .6 * math.exp(-dt / .04)
+    bumbo = bt(k - math.floor(k))                                 # micro-tranco em cada bumbo
+    img = np.roll(img, int(5 * math.exp(-bumbo / .05) * (1 if int(k) % 2 else -1)), 1)
     if 32 <= k < 36 or 40 <= k < 44:                              # "amanhã." piscando em eco
         g = np.clip((620 - yy) / 460, 0, 1)[..., None]
         img = img * (1 - g * .7)
@@ -386,7 +394,6 @@ def frame(fi):
         img = img * (1 - fl * .7) + np.array([1, .95, .88]) * fl * .7
     else:
         img = cartela(t - bt(K_FIM))
-        img = flare(img, (t - bt(K_FIM)) / 1.4, BASE - 40)
     if t > DUR - .6:
         img = img * max(0, (DUR - t) / .6)
     img = img * f3.VIG + f3.GRAIN[fi % 8]
