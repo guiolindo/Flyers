@@ -110,3 +110,8 @@ em pessoa solo, lembra de todas as regras?"
   cortes na batida); (3) filtro digital empilhado (separação de cor, brilho); (4) nenhuma filmagem real; (5) trilha MIDI.
   → v6: **filmagens reais** (drone do sítio, gincana, louvor L1–L6), cortes secos, sem 2,5D, efeito forte só no refrão.
   **Regra:** priorizar vídeo de verdade; foto só em rajada; nada de 2,5D em foto como plano principal.
+- "**Falo do estilo da edição, isso desde o primeiro vídeo noto algo assim**" (cara de IA em todos). Marcas do meu estilo que
+  causam isso: o mesmo "filtro cinematográfico" em tudo (escuro, dessaturado, sombra azul × luz laranja, vinheta, halação);
+  movimento calculado (todo plano com o mesmo zoom lento e suave); tudo centralizado/simétrico com as mesmas fontes;
+  foto parada demais; trilha MIDI. → v7: **cor natural** (só nivela e dá contraste leve), sem halação, vinheta e grão quase nada.
+  Pedi um vídeo de referência de "edição de gente" para calibrar o resto (velocidade, cortes no gesto, tipografia).

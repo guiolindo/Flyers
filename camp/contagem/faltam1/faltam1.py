@@ -36,6 +36,23 @@ W, H, FPS = f3.W, f3.H, f3.FPS
 CRE, LAR, PRE = f3.CRE, f3.LAR, f3.PRE
 xx, yy, expo, sstep = f3.xx, f3.yy, f3.expo, f3.sstep
 A = 'assets/camp/07_albuns/'
+
+
+# v7 (Guilherme: "falo do estilo da edição, desde o primeiro vídeo noto algo assim" = cara de IA):
+# sai o "filtro cinematográfico" (escuro, dessaturado, sombra azul, luz laranja, vinheta forte, halação).
+# Cor NATURAL: só um contraste leve e um pouco de vida; a cor real do retiro (sol, roupas, luz do salão) volta.
+def natural(a):
+    lo, hi = np.percentile(a[::8, ::8], 1), np.percentile(a[::8, ::8], 99.5)
+    a = np.clip((a - lo) / max(hi - lo, .2), 0, 1)                        # nivela (as filmagens à noite estão subexpostas)
+    a = a + (a - a * a) * .25 * (a - .5) * 2                              # curva S suave
+    L = (a * [.3, .59, .11]).sum(-1, keepdims=True)
+    return np.clip(L + (a - L) * 1.08, 0, 1)
+
+
+f3.look = natural
+f3.halacao = lambda img: img
+f3.VIG = np.clip(1.12 - np.sqrt(((xx / W - .5) * 1.1) ** 2 + (yy / H - .5) ** 2) * .35, .85, 1)[..., None]
+f3.GRAIN = [g * .4 for g in f3.GRAIN]
 OV = 'assets/packs/Overlays de luz — usar em TelaScreen/'
 
 P = 60 / 132.0
@@ -209,8 +226,6 @@ def faixa_video(k):
     fr = clip(s[1], s[2], bt(fim - s[0]), s[3], BW_, BH_)
     raw = fr[min(int(bt(k - s[0]) * FPS), len(fr) - 1)].astype(np.float32) / 255
     a = f3.look(raw)
-    if any(d in s[1] for d in DIA_CLARO):
-        a = a * .55 + raw * .45
     return a
 
 
