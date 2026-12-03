@@ -92,3 +92,10 @@ em pessoa solo, lembra de todas as regras?"
   é cortada em cima e embaixo, com a foto do contato no canto de cima à esquerda e o nome embaixo; **o elemento que
   identifica a peça tem que ficar no centro** (aqui o "2"). FALTAM/DIAS nas bordas ficam cobertos e tudo bem.
   Fazer igual nas próximas: `camp/contagem/faltam2/thumb.py` + troca só do quadro 0.
+
+## Faltam 1 (03/12) — v3 "Véspera"
+- v2 (mergulho) recusada: "está muito igual, mesmas frases, transições quase iguais? Vai fazer música própria?" →
+  trilha própria (`compor_vespera.py`, 74 BPM, batimento), linguagem de cinema (faixas pretas + legenda serifada), cortes no batimento.
+- 1ª versão da v3: "**teve muita frase**, lembra de diminuir — algo que você mesmo disse ao olhar o evento nacional?"
+  (o nacional tem só 5 frases no vídeo inteiro, em mantra). Ficaram **duas**: "falta um dia." e "amanhã."; o verso sem legenda.
+  **Regra:** no máximo 2–3 frases por vídeo, repetidas; deixar foto e música falarem.

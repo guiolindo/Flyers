@@ -66,9 +66,9 @@ for i in range(6):
 # tela inteira (refrão): (ini, fim, foto, cx, cy)
 CHEIA = [(20, 22, 'y044', .45, .45), (22, 24, 'a066', .33, .45), (24, 26, 'y042', .5, .4), (26, 28.6, 'y043', .52, .45)]
 # legendas: (ini, fim, texto)
-LEG = [(.35, 3.85, 'falta um dia.'), (4.1, 7.85, 'e o coração já sabe.'),
-       (8.05, 9.9, 'cada oração,'), (10.05, 11.9, 'cada canção,'), (12.05, 13.9, 'cada abraço.'),
-       (14.05, 15.95, 'vai ser assim de novo.')]
+# Guilherme (03/12): "teve muita frase" — como no nacional (5 frases no vídeo todo, em mantra): aqui só DUAS,
+# "falta um dia." e "amanhã.", e o verso fica sem legenda (as fotos e o batimento falam).
+LEG = [(.35, 7.85, 'falta um dia.')]
 CORTES = sorted({s[0] for s in FAIXA if 8 <= s[0] < 19.5})
 
 
@@ -254,7 +254,7 @@ def frame(fi):
             g = np.clip((560 - yy) / 420, 0, 1)[..., None]                 # no alto (parede/teto): longe dos rostos
             img = img * (1 - g * .75)
             a = min(sstep((k - 24.1) / .35), 1.0)
-            img = legenda(img, 'a gente se vê lá.', a, y=250, s=96)
+            img = legenda(img, 'amanhã.', a, y=230, s=130)
         img = f3.halacao(img)
         img = f3.marca(img)
     elif k < K_FIM:                                                # ---- a imagem fecha numa fresta: a haste do 1 ----
