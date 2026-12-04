@@ -23,16 +23,16 @@ AZUL, LAR = np.array([29, 42, 56]) / 255, L.LAR
 import letreiro as T  # noqa: E402
 
 # (início s, clipe, t0 no clipe, golpes no clipe [s], título, subtítulo)
-SEG = [(0.00, 'v05', .2, [], None, None),
+SEG = [(0.00, 'v05', 1.1, [], None, None),   # a mão passa na câmera logo no início (2,0 s no clipe)
        (2.29, 'v06', .32, [1.7], 'ROUPA DE CAMA', 'travesseiro e cobertor'),
        (4.36, 'v07', .9, [2.0], 'ROUPAS CONFORTÁVEIS', None),
        (5.86, 'v08', .4, [.8, 2.4], 'BÍBLIA', None),
        (8.03, 'v10', 0.0, [.75], 'PRODUTOS DE HIGIENE', None),
        (10.26, 'v12', .9, [1.4, 2.0], 'COLA E TINTA', None),
-       (12.63, 'v11', .15, [1.0, 3.0], None, None)]
+       (12.63, 'v11', 1.6, [3.0], None, None)]   # aperto de mão e JOINHA (3,0 s no clipe) aparecem
 ITENS = [s for s in SEG if s[4]]
 T_MUS = 15.6
-T_LOGO, T_ERR = 14.7, 16.6                    # logo final na tela (a música acaba ecoando), depois o erro de gravação
+T_LOGO, T_ERR = 15.2, 16.8                    # logo final na tela (a música acaba ecoando), depois o erro de gravação
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]   # dois erros curtos (risada; óculos)
 FIM = 0.0
 DUR = T_ERR + sum(b - a for _, a, b in ERROS)

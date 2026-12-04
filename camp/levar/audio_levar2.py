@@ -1,7 +1,7 @@
 """Áudio da v2 do "O que levar no Camp": a MÚSICA ORIGINAL do TikTok de referência (trap cristão) + erros de gravação.
 - 0 a 15,6 s: a faixa como está no vídeo de referência (cortada antes da vinheta do TikTok, que começa em 15,6 s).
-- 15,6 a 16,6 s: eco (reverb) do fim da música, enquanto o logo final está na tela.
-- 16,6 s em diante: um erro de gravação curto com o som original (risada), sem música.
+- 15,6 a 16,8 s: eco (reverb) do fim da música, enquanto o logo final está na tela.
+- 16,8 s em diante: um erro de gravação curto com o som original (risada), sem música.
 uso: python3 camp/levar/audio_levar2.py referencia.mp4 saida.wav
 """
 import subprocess
@@ -12,7 +12,7 @@ import soundfile as sf
 SR = 48000
 REF, OUT = sys.argv[1], sys.argv[2]
 VD = 'assets/camp/10_videos_levar/'
-T_MUS, T_CAUDA = 15.6, 1.0                                          # a música termina com eco enquanto o logo final está na tela
+T_MUS, T_CAUDA = 15.6, 1.2                                          # a música termina com eco enquanto o logo final está na tela
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]      # dois erros curtos (mesmos trechos do levar2.py)
 
 

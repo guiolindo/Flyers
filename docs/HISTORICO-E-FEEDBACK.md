@@ -131,3 +131,7 @@ em pessoa solo, lembra de todas as regras?"
   depois pediu **2 erros** ("se ficar ruim eu corto manualmente").
 - v4: "TE ESPERAMOS!" → fundo desfoca/escurece, letreiro grande do Camp com @ (música termina em eco) → some →
   2 erros em P&B (risada v01, óculos v02) com rótulo pequeno "● erros de gravação". 19,8 s.
+- Guilherme (v4): "no início demorou muito pra elas mexerem a mão" e "o joinha no final não apareceu".
+  v5: v05 começa em 1,1 s (a mão passa na câmera aos 0,9 s do vídeo); v11 começa em 1,6 s (aperto de mão + joinha
+  de 14,0 a 15,2 s); logo final 15,2–16,8 s. Regra: conferir na linha do tempo do clipe se o GESTO principal de cada
+  vídeo cai dentro do trecho usado (abertura e fechamento principalmente).
