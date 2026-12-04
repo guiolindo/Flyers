@@ -18,6 +18,7 @@ O Guilherme acompanha quase sempre **pelo celular**: entregue sempre **PNG pront
 6. `docs/ARQUIVOS.md` — mapa do repositório (o que é cada arquivo/pasta).
 7. `docs/PONTE-GPU.md` — usar o PC dele (RTX 2060) para render pesado via `ponte.py` (chave só em `PONTE_CHAVE`, nunca no repo).
 8. `docs/EVENTO-EXPANSAO-CAMP-2026.md` — regras do Camp (4–6/12): fotos, paleta, fontes, contatos.
+9. `docs/PONTE-CAMERA.md` — fotos da Nikon dele ao vivo no Camp (link/senha temporários, nunca no repo) + `camp/fotos/tratar.py`.
 
 O skill `.claude/skills/flyer-eventos/SKILL.md` é o guia genérico de flyer; os docs acima
 **prevalecem** sobre ele quando houver conflito.
