@@ -1,6 +1,7 @@
 """O QUE LEVAR NO CAMP — v2: na MÚSICA ORIGINAL do TikTok de referência + ERROS DE GRAVAÇÃO no final.
 Cortes nos mesmos tempos da referência (2,29 / 4,36 / 5,86 / 8,03 / 10,26 / 12,63 s), que já caem no ritmo da música.
-Depois do "TE ESPERAMOS NO CAMP": rebobina (0,4 s) e entram os erros de gravação com o som original (risadas).
+Final: "TE ESPERAMOS!" → logo do Camp grande na tela (encerramento, música ecoando) → some → um erro de gravação
+curtinho em P&B com o som original (risada).
 Reaproveita cor, zoom e tipografia do levar.py.
 uso: python3 camp/levar/levar2.py saida.mp4 audio.wav   (áudio: audio_levar2.py)   |   PREVIA=0.5,3 → PNGs
 """
@@ -30,11 +31,11 @@ SEG = [(0.00, 'v05', .2, [], None, None),
        (10.26, 'v12', .9, [1.4, 2.0], 'COLA E TINTA', None),
        (12.63, 'v11', .15, [1.0, 3.0], None, None)]
 ITENS = [s for s in SEG if s[4]]
-T_MUS, T_REW = 15.6, 0.4
-ERROS = [('v01', 2.15, 3.75), ('v03', 1.0, 2.39), ('v02', 2.4, 3.99)]
-T_ERR = T_MUS + T_REW
-FIM = 1.0
-DUR = T_ERR + sum(b - a for _, a, b in ERROS) + FIM
+T_MUS = 15.6
+T_LOGO, T_ERR = 14.7, 16.6                    # logo final na tela (a música acaba ecoando), depois o erro de gravação
+ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]   # dois erros curtos (risada; óculos)
+FIM = 0.0
+DUR = T_ERR + sum(b - a for _, a, b in ERROS)
 NF = int(DUR * FPS)
 
 
@@ -120,20 +121,59 @@ def cartao(img, y0, y1, a, cor=np.array([246, 236, 220]) / 255, mx=70):
     return img
 
 
-def rebobinar(t):
-    """0,4 s: o vídeo volta correndo de trás pra frente, com linhas de fita."""
-    u = (t - T_MUS) / T_REW
-    tv = T_MUS - .05 - u * 9.0                     # volta ~9 s do vídeo em 0,4 s
-    img = principal(max(tv, 0))
-    desl = int(18 * math.sin(u * 40))
-    img = np.roll(img, desl, 1)
-    lin = ((yy_ + int(u * 2400)) % 160 < 10)[..., None]
-    img = np.where(lin, np.clip(img * .6 + .35, 0, 1), img)
-    img[..., 0] = np.roll(img[..., 0], 6, 1)
+
+
+def _logo_final():
+    lg = Image.open('assets/camp/02_logos/expansao_camp_nova_contagem_laranja.png').convert('RGBA')
+    lg = lg.crop(lg.getbbox())
+    lw = 880
+    lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
+    a = np.asarray(lg).astype(np.float32) / 255
+    rgb, al = a[..., :3], a[..., 3]
+    P = 18
+    h, w = al.shape
+    cor = np.zeros((h + P, w + P, 3), np.float32); alf = np.zeros((h + P, w + P), np.float32)
+    for d in range(P, 0, -1):                                   # espessura (mesmo letreiro da parede)
+        sh = .16 + .14 * (1 - d / P)
+        cor[d:d + h, d // 2:d // 2 + w] = cor[d:d + h, d // 2:d // 2 + w] * (1 - al[..., None]) + (rgb * .35 + LAR * .65) * sh * al[..., None]
+        alf[d:d + h, d // 2:d // 2 + w] = np.maximum(alf[d:d + h, d // 2:d // 2 + w], al)
+    luz = np.linspace(1.1, .94, h)[:, None, None]
+    cor[:h, :w] = cor[:h, :w] * (1 - al[..., None]) + np.clip(rgb * luz, 0, 1) * al[..., None]
+    alf[:h, :w] = np.maximum(alf[:h, :w], al)
+    return cor, alf
+
+
+LCOR, LALF = _logo_final()
+
+
+def logo_final(t):
+    """encerramento: o fundo desfoca e escurece, o letreiro do Camp entra grande no centro, com o @; depois some."""
+    u = t - T_LOGO
+    base = principal(min(t, T_MUS - .04))
+    rb = min(1, u / .3)
+    im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6 + 34 * sstep(rb)))
+    bg = np.asarray(im).astype(np.float32) / 255
+    fundo = bg * (1 - .62 * sstep(rb)) + np.array([.07, .05, .1]) * .3 * sstep(rb)
+    img = base * (1 - sstep(rb)) + fundo * sstep(rb)
+    ent = back((u - .12) / .4)
+    sai = sstep((T_ERR - t) / .3)
+    esc = (.72 + .28 * min(ent, 1.08)) * (1 + .06 * (1 - sai)) * (1 + .03 * u)     # entra com 'pop', respira, sai crescendo
+    a = min(1, max(ent, 0) * 2) * sai
+    if a > 0:
+        hh, ww = LALF.shape
+        nw, nh = int(ww * esc), int(hh * esc)
+        c = np.asarray(Image.fromarray((LCOR * 255).astype(np.uint8)).resize((nw, nh), Image.BICUBIC)).astype(np.float32) / 255
+        m = np.asarray(Image.fromarray((LALF * 255).astype(np.uint8)).resize((nw, nh), Image.BICUBIC)).astype(np.float32) / 255
+        x0, y0 = (W - nw) // 2, 760 - nh // 2
+        tela = np.zeros((H, W), np.float32)                         # halo na tela inteira (sem borda de caixa)
+        tela[y0:y0 + nh, x0:x0 + nw] = m
+        halo = np.asarray(Image.fromarray((tela * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(60))).astype(np.float32) / 255
+        img = 1 - (1 - img) * (1 - halo[..., None] * LAR * .55 * a)
+        reg = img[y0:y0 + nh, x0:x0 + nw]
+        img[y0:y0 + nh, x0:x0 + nw] = reg * (1 - m[..., None] * a) + c * m[..., None] * a
+    tag = '@expansao_nova_contagem'
+    img = L.etiqueta(img, tag, centro(L.mask(tag, 38, 'ExtraBold', 2)) - 18, 1120, sstep((u - .45) / .25) * sai)
     return img
-
-
-yy_ = np.mgrid[0:H, 0:1][0].astype(np.int32)
 
 
 RNG = np.random.default_rng(7)
@@ -171,20 +211,13 @@ def erros(t):
             break
         acc += d
     img = pb_velho(img, int(t * FPS))
-    ent = back(tt / .22)
-    img = cartao(img, 1475, 1650, min(1, ent * 2), np.array([.93, .93, .93]), 70)
-    m = L.mask('ERROS DE GRAVAÇÃO', 64, 'Black', 0)
-    img = L.colar(img, m, centro(m), 1560 + int(30 * (1 - min(ent, 1))), np.array([.04, .04, .04]), min(1, ent * 2), sombra=False)
-    if int(tt * 2) % 2 == 0:                                       # REC piscando (o único vermelho)
-        rm = L.mask('REC', 36, 'Bold', 2)
-        cy, cx = 1490 + rm.shape[0] // 2, W // 2 - rm.shape[1] // 2 - 30
-        d = ((xx_ - cx) ** 2 + (yy2_ - cy) ** 2) < 14 ** 2
+    ent = back(tt / .2)
+    img = cartao(img, 1530, 1640, min(1, ent * 2), np.array([.93, .93, .93]), 250)
+    if int(tt * 2.5) % 2 == 0:                                     # REC piscando (o único vermelho)
+        d = ((xx_ - 290) ** 2 + (yy2_ - 1585) ** 2) < 12 ** 2
         img[d] = np.array([.85, .1, .08])
-        img = L.colar(img, rm, cx + 28, 1490, np.array([.04, .04, .04]), 1, sombra=False)
-    t_tag = DUR - FIM - .6
-    if t >= t_tag:
-        tag = '@expansao_nova_contagem'
-        img = L.etiqueta(img, tag, centro(L.mask(tag, 38, 'ExtraBold', 2)) - 18, 1720, sstep((t - t_tag) / .25))
+    m = L.mask('erros de gravação', 46, 'ExtraBold', 0)
+    img = L.colar(img, m, centro(m) + 30, 1563, np.array([.04, .04, .04]), min(1, ent * 2), sombra=False)
     return img
 
 
@@ -193,14 +226,14 @@ yy2_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
 
 def frame(fi):
     t = fi / FPS
-    if t < T_MUS:
+    if t < T_LOGO:
         img = principal(t)
     elif t < T_ERR:
-        img = rebobinar(t)
+        img = logo_final(t)
     else:
         img = erros(t)
-    if t > DUR - .4:
-        img = img * max(0, (DUR - t) / .4)
+    if t > DUR - .3:
+        img = img * max(0, (DUR - t) / .3)
     return (np.clip(img, 0, 1) * 255).astype(np.uint8)
 
 

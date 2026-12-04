@@ -127,3 +127,7 @@ em pessoa solo, lembra de todas as regras?"
   e sombra; pessoas/objetos passam na frente). Tipografia foi para a mesa branca (texto azul-marinho, sem sombra),
   cartão creme quando a bolsa cobre a mesa. Erros em P&B: grão grosso, riscos verticais, poeira, tremida, faixa de
   tracking, vinheta; "REC" vermelho é a única cor. Áudio: erros −3 dB, rebobinar −2 dB.
+- Guilherme: no final, **logo de encerramento na tela** (aparece e some) e só **depois** o erro de gravação, curto;
+  depois pediu **2 erros** ("se ficar ruim eu corto manualmente").
+- v4: "TE ESPERAMOS!" → fundo desfoca/escurece, letreiro grande do Camp com @ (música termina em eco) → some →
+  2 erros em P&B (risada v01, óculos v02) com rótulo pequeno "● erros de gravação". 19,8 s.
