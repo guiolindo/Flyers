@@ -46,7 +46,7 @@ partes = [mus, cauda.astype(np.float32)]
 for nome, a, b in ERROS:
     # o vídeo do clipe começa alguns ms depois do áudio (start_time); o quadro 0 é esse instante → desloca o áudio junto
     st = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=start_time', '-of',
-                               'csv=p=0', VD + nome + '.mp4'], capture_output=True, text=True).stdout.strip() or 0)
+                               'csv=p=0', VD + nome + '.mp4'], capture_output=True, text=True).stdout.strip().strip(',') or 0)
     x = ler(VD + nome + '.mp4', a + st, b + st)
     n = int(round((b - a) * SR))
     x = np.concatenate([x, np.zeros((max(0, n - len(x)), 2), np.float32)])[:n]   # áudio do clipe às vezes é mais curto
