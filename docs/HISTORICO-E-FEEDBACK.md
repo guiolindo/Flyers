@@ -153,3 +153,10 @@ em pessoa solo, lembra de todas as regras?"
   1,6; Bíblia .55; higiene .45; fantasia 1,9; joinha .65), itens com 3–4 batidas. Música entra 2 compassos depois
   (28,41 s da faixa) para o logo seguir no drop. 21,0 s.
   Regra: objeto segurado no alto parado = cortar; entrar no gesto de jogar/baixar.
+
+### 04/12 — Edição artística das fotos (arte.py v3)
+- Guilherme: "a edição tem que fazer sentido… não faz sentido uma edit onde a pessoa parece descolada da imagem…
+  todos elementos, até os colocados, parecem algo realista… não um monte de camada empilhada"; "uma hora pode não caber
+  usar tal coisa, tem que ver a imagem e aplicar o contexto".
+- v2 (clarear pessoa + escurecer fundo + raios + bokeh) foi descartada por isso. v3 = receitas por contexto
+  (palco/sol/cor), uma luz para a cena toda, light wrap, sem enfeites. Ver docs/PONTE-CAMERA.md.
