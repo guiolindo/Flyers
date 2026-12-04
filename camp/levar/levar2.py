@@ -22,17 +22,28 @@ BRANCO, sstep, back, centro = L.BRANCO, L.sstep, L.back, L.centro
 AZUL, LAR = np.array([29, 42, 56]) / 255, L.LAR
 import letreiro as T  # noqa: E402
 
-# (início s, clipe, t0 no clipe, golpes no clipe [s], título, subtítulo)
-SEG = [(0.00, 'v05', 1.1, [], None, None),   # a mão passa na câmera logo no início (2,0 s no clipe)
-       (2.29, 'v06', .32, [1.7], 'ROUPA DE CAMA', 'travesseiro e cobertor'),
-       (4.36, 'v07', .9, [2.0], 'ROUPAS CONFORTÁVEIS', None),
-       (5.86, 'v08', .4, [.8, 2.4], 'BÍBLIA', None),
-       (8.03, 'v10', 0.0, [.75], 'PRODUTOS DE HIGIENE', None),
-       (10.26, 'v12', .9, [1.4, 2.0], 'COLA E TINTA', None),
-       (12.63, 'v11', 1.6, [3.0], None, None)]   # aperto de mão e JOINHA (3,0 s no clipe) aparecem
+# MÚSICA ORIGINAL (Victin – "Me Cuida", 110 BPM): começa em 24,043 s da faixa, o mesmo ponto do TikTok.
+# Batida = 0,5455 s; a 1ª batida de compasso cai em 0,379 s do vídeo; o DROP da música (44,06 s da faixa) cai em 20,02 s.
+# Cada vídeo ganha as batidas que a AÇÃO precisa (ex.: o cobertor cobre as duas por inteiro), cortes sempre na batida.
+BP = 60 / 110
+B0 = 0.379                                      # 1ª batida forte (início de compasso) no tempo do vídeo
+
+
+def bt_(n):
+    return B0 + n * BP
+
+
+# (início s, clipe, t0 no clipe, golpes no clipe [s], título, subtítulo)      batidas
+SEG = [(0.00, 'v05', 1.1, [], None, None),                                      # 0 → 4  : a mão passa na câmera
+       (bt_(4), 'v06', .75, [1.75, 2.45], 'ROUPA DE CAMA', 'travesseiro e cobertor'),   # 6 : travesseiro, cobertor cobre
+       (bt_(10), 'v07', .8, [2.1], 'ROUPAS CONFORTÁVEIS', None),                # 4 : roupa na cabeça → na mesa
+       (bt_(14), 'v08', .35, [.9, 2.3], 'BÍBLIA', None),                        # 4 : coloca e abre a Bíblia
+       (bt_(18), 'v10', 0.0, [.75], 'PRODUTOS DE HIGIENE', None),               # 6 : guarda tudo na nécessaire
+       (bt_(24), 'v12', 1.0, [1.3, 2.5], 'COLA E TINTA', None),                 # 4 : mostra e põe na mesa
+       (bt_(28), 'v11', .2, [.9, 3.0], None, None)]                             # 8 : bolsa, aperto de mão, JOINHA
 ITENS = [s for s in SEG if s[4]]
-T_MUS = 15.6
-T_LOGO, T_ERR = 15.2, 16.8                    # logo final na tela (a música acaba ecoando), depois o erro de gravação
+T_LOGO = bt_(36)                              # logo final entra NO DROP da música
+T_ERR = bt_(40)                               # depois de 1 compasso o logo some → erros de gravação
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]   # dois erros curtos (risada; óculos)
 FIM = 0.0
 DUR = T_ERR + sum(b - a for _, a, b in ERROS)
@@ -56,7 +67,7 @@ def seg_at(t):
 
 def fim_seg(s):
     i = SEG.index(s)
-    return SEG[i + 1][0] if i + 1 < len(SEG) else T_MUS
+    return SEG[i + 1][0] if i + 1 < len(SEG) else T_LOGO
 
 
 def principal(t):
@@ -84,9 +95,11 @@ def principal(t):
         i = ITENS.index(s) + 1
         f = fim_seg(s)
         ent = back((t - s[0] - .03) / .22); sai = sstep((f - t) / .1)
-        m = L.mask(s[4], 96 if len(s[4]) < 14 else 78, 'Black', -2)
+        m = L.mask(s[4], 96 if len(s[4]) < 14 else 68, 'Black', -2)
         y = 1530
         tag = f'{i}/{len(ITENS)}'
+        alt = y + m.shape[0] + (80 if s[5] else 30)
+        img = cartao(img, y - 115, alt, min(1, ent * 2) * sai, mx=45)          # cartão: o cobertor/roupa que cai na mesa não cobre o nome
         img = L.etiqueta(img, tag, centro(L.mask(tag, 38, 'ExtraBold', 2)) - 18, y - 95, min(1, ent * 2) * sai)
         img = L.colar(img, m, centro(m), y + int(40 * (1 - min(ent, 1))), AZUL, min(1, ent * 2) * sai, sombra=False)
         if s[5]:
@@ -149,13 +162,13 @@ LCOR, LALF = _logo_final()
 def logo_final(t):
     """encerramento: o fundo desfoca e escurece, o letreiro do Camp entra grande no centro, com o @; depois some."""
     u = t - T_LOGO
-    base = principal(min(t, T_MUS - .04))
+    base = principal(min(t, T_LOGO + .3))
     rb = min(1, u / .3)
     im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6 + 34 * sstep(rb)))
     bg = np.asarray(im).astype(np.float32) / 255
     fundo = bg * (1 - .62 * sstep(rb)) + np.array([.07, .05, .1]) * .3 * sstep(rb)
     img = base * (1 - sstep(rb)) + fundo * sstep(rb)
-    ent = back((u - .12) / .4)
+    ent = back((u + .02) / .3)                   # 'pop' cravado no drop
     sai = sstep((T_ERR - t) / .3)
     esc = (.72 + .28 * min(ent, 1.08)) * (1 + .06 * (1 - sai)) * (1 + .03 * u)     # entra com 'pop', respira, sai crescendo
     a = min(1, max(ent, 0) * 2) * sai

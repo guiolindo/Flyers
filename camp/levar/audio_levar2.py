@@ -1,8 +1,8 @@
-"""Áudio da v2 do "O que levar no Camp": a MÚSICA ORIGINAL do TikTok de referência (trap cristão) + erros de gravação.
-- 0 a 15,6 s: a faixa como está no vídeo de referência (cortada antes da vinheta do TikTok, que começa em 15,6 s).
-- 15,6 a 16,8 s: eco (reverb) do fim da música, enquanto o logo final está na tela.
-- 16,8 s em diante: um erro de gravação curto com o som original (risada), sem música.
-uso: python3 camp/levar/audio_levar2.py referencia.mp4 saida.wav
+"""Áudio do "O que levar no Camp": MÚSICA ORIGINAL (Victin – "Me Cuida", assets/camp/musica/victin_me_cuida.mp3) + erros.
+- Começa em 24,043 s da faixa (o mesmo ponto em que o TikTok de referência começa), 110 BPM.
+- Segue até o DROP (44,06 s da faixa = 20,02 s do vídeo), onde entra o logo final; 1 compasso depois termina com eco curto.
+- Depois: os erros de gravação com o som original (risadas), sem música.
+uso: python3 camp/levar/audio_levar2.py assets/camp/musica/victin_me_cuida.mp3 saida.wav
 """
 import subprocess
 import sys
@@ -12,7 +12,10 @@ import soundfile as sf
 SR = 48000
 REF, OUT = sys.argv[1], sys.argv[2]
 VD = 'assets/camp/10_videos_levar/'
-T_MUS, T_CAUDA = 15.6, 1.2                                          # a música termina com eco enquanto o logo final está na tela
+INICIO = 24.043                      # ponto da música original onde o TikTok de referência começa (achado por correlação)
+BP = 60 / 110
+T_LOGO, T_ERR = .379 + 36 * BP, .379 + 40 * BP       # mesmos tempos do levar2.py (drop e fim do logo)
+T_MUS, T_CAUDA = T_ERR - .35, .35                  # a música segue no drop sob o logo e termina com eco curto
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]      # dois erros curtos (mesmos trechos do levar2.py)
 
 
@@ -32,7 +35,8 @@ def bordas(x, ms=12):
     return x
 
 
-mus = ler(REF)[:int(T_MUS * SR)]
+mus = ler(REF, INICIO, INICIO + T_MUS + .1)[:int(T_MUS * SR)]
+mus[-int(.25 * SR):] *= np.linspace(1, .35, int(.25 * SR))[:, None]
 # cauda: o fim da música ecoando (só o reverb), para o logo final não terminar num corte seco
 from pedalboard import Pedalboard, Reverb  # noqa: E402
 ult = np.concatenate([mus[-int(.5 * SR):] * np.linspace(0, 1, int(.5 * SR))[:, None] ** .5,

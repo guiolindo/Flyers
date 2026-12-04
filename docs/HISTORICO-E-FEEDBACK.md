@@ -135,3 +135,10 @@ em pessoa solo, lembra de todas as regras?"
   v5: v05 começa em 1,1 s (a mão passa na câmera aos 0,9 s do vídeo); v11 começa em 1,6 s (aperto de mão + joinha
   de 14,0 a 15,2 s); logo final 15,2–16,8 s. Regra: conferir na linha do tempo do clipe se o GESTO principal de cada
   vídeo cai dentro do trecho usado (abertura e fechamento principalmente).
+- Guilherme (v5): "no cobertor não dá tempo nem delas se cobrirem"; cada vídeo tem início/fim parados, mas a AÇÃO
+  tem que aparecer inteira. Mandou a música original (Victin – "Me Cuida", `assets/camp/musica/victin_me_cuida.mp3`).
+- v6: o TikTok começa em 24,043 s da faixa (correlação 0,62; mesma velocidade). 110 BPM, compasso começa em 0,379 s
+  do vídeo; drop da música em 44,06 s da faixa = 20,02 s do vídeo. Cada vídeo ganhou as batidas que a ação pede
+  (cama 6, roupas 4, Bíblia 4, higiene 6, cola/tinta 4, joinha 8); logo final entra no drop. Títulos dos itens
+  ganharam cartão claro (o cobertor/roupa caindo na mesa cobria o nome). 25,4 s.
+  Regra: antes de cortar, fazer a linha do tempo 4 fps de cada clipe e garantir a ação inteira no trecho.
