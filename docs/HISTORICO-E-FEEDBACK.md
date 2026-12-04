@@ -120,3 +120,10 @@ em pessoa solo, lembra de todas as regras?"
 - Guilherme: usar o **áudio original do TikTok de referência** (trap cristão), não trilha própria; e pôr **erros de gravação** no final (aquele estilo comum nesses vídeos).
 - v2 (`camp/levar/levar2.py` + `audio_levar2.py`): cortes nos mesmos tempos da referência (no ritmo da música), música cortada em 15,6 s (antes da vinheta do TikTok), "rebobinar" de 0,4 s, erros de gravação com som original (risadas v01, v03, óculos v02) + REC + rótulo, @ no fim. Data saiu da abertura (caía sobre o rosto).
 - Atenção: música de terceiros pode ser silenciada no Instagram/TikTok; lá, o ideal é escolher a mesma música pela biblioteca do app.
+- Feedback da v2: som do rebobinar um pouco alto (baixar, mas acima da música); erros de gravação altos (baixar um pouco);
+  pediu **logo do Expansão Camp atrás das pessoas, como letreiro 3D iluminado na parede**; erros de gravação em
+  **preto e branco estilizado, com riscos de gravação ruim**.
+- v3: `letreiro.py` (recorte da parede lilás por cor + regiões grandes; logo laranja com espessura, halo de backlight
+  e sombra; pessoas/objetos passam na frente). Tipografia foi para a mesa branca (texto azul-marinho, sem sombra),
+  cartão creme quando a bolsa cobre a mesa. Erros em P&B: grão grosso, riscos verticais, poeira, tremida, faixa de
+  tracking, vinheta; "REC" vermelho é a única cor. Áudio: erros −3 dB, rebobinar −2 dB.

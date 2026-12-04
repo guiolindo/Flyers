@@ -39,7 +39,7 @@ mus = bordas(mus, 6)
 tr = mus[-int(3.0 * SR):][::-1]
 idx = np.linspace(0, len(tr) - 1, int(T_REW * SR))
 rew = np.stack([np.interp(idx, np.arange(len(tr)), tr[:, c]) for c in (0, 1)], 1)
-rew *= np.linspace(.55, .1, len(rew))[:, None]
+rew *= np.linspace(.42, .1, len(rew))[:, None]
 rew = bordas(rew, 8)
 
 partes = [mus, rew]
@@ -48,7 +48,7 @@ for nome, a, b in ERROS:
     n = int(round((b - a) * SR))
     x = np.concatenate([x, np.zeros((max(0, n - len(x)), 2), np.float32)])[:n]   # áudio do clipe às vezes é mais curto
     pk = np.percentile(np.abs(x), 99.9) + 1e-6
-    x = bordas(np.clip(x * (.55 / pk), -.95, .95), 15)
+    x = bordas(np.clip(x * (.4 / pk), -.95, .95), 15)
     partes.append(x)
 partes.append(np.zeros((int(FIM * SR), 2), np.float32))
 y = np.concatenate(partes)
