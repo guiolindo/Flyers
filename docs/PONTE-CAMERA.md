@@ -23,3 +23,23 @@ Testado em fotos de 2024 (a24 preletor, a29 culto, a04 contraluz): rosto mais ab
 ## Entregas do fim de semana
 Carrossel do Instagram (4:5, até 10 fotos, capa forte), stories, e o que o Guilherme pedir. Sempre PNG/JPG pronto,
 mandado pelo chat; tudo commitado no branch.
+
+## Edição em dois níveis (04/12)
+
+- `camp/fotos/tratar.py` (v2) é o **tratamento natural** para todas as fotos: ruído (NL-means), fusão de exposição de uma
+  foto só (Mertens), dodge & burn nas pessoas, rosto no alvo sem embranquecer, clareza com filtro guiado fora da pele,
+  vibração com pele protegida (máscara de pele SUAVE: limiar binário fazia manchas laranja no braço).
+- `camp/fotos/arte.py` é o **nível "antes e depois de fotógrafo"** (pedido do Guilherme com 5 exemplos: névoa laranja,
+  sol com brilho, céu dramático, fundo turquesa, céu de pôr do sol). Só para as melhores fotos.
+  `python3 camp/fotos/arte.py foto.jpg --estilo culto|dourado|drama --saida pasta`
+  - culto: fundo escurecido e dessaturado, desfoque de lente, feixe de luz quente vindo de cima, cor de cinema.
+  - dourado: ao ar livre, sol de fim de tarde com névoa; céu lavado vira pôr do sol.
+  - drama: fundo/céu escuro e frio, pessoa quente.
+- Erros já corrigidos (não voltar): halo claro em volta da pessoa (o desfoque misturava a cor da pessoa no fundo →
+  desfoque só do fundo; o burn agora entra um pouco na borda e pega a franja branca do cabelo); "estrela" de raios de
+  clipart; bokeh de bolinhas (parecia falso, desligado); contorno de rim light; sombras azuis demais em roupa preta.
+- Modelos (não estão no repo, baixar na sessão): rembg `u2net_human_seg`; YuNet em `~/.cache/modelos/yunet.onnx`
+  (baixar de media.githubusercontent.com — o link github.com/raw entrega só o ponteiro LFS).
+- Fontes das técnicas: fstoppers (fluxo de edição de eventos, tom de pele natural), adorama (dodge & burn),
+  Adobe (denoise de ISO alto, enhance details), PMC3934388 (fusão de exposição com filtro guiado),
+  Hessel WACV 2020 (extended exposure fusion).
