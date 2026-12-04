@@ -60,5 +60,14 @@ for nome, a, b in ERROS:
         x[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]
     partes.append(x)
 y = np.concatenate(partes)
+y[:len(mus)] *= .8                                              # espaço para os efeitos ficarem um pouco acima da música
+# efeitos sonoros nos tempos do vídeo (levar2.py é a fonte dos tempos)
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import levar2 as V  # noqa: E402
+import sfx_levar  # noqa: E402
+fx = sfx_levar.faixa(V, len(y) / SR)
+y = y + fx[:len(y), None]
+y = np.tanh(y * 1.1) / np.tanh(1.1) * .62                       # limitador suave (sem estalo)
 sf.write(OUT, y, SR, subtype='PCM_16')
 print('áudio', round(len(y) / SR, 2), 's')

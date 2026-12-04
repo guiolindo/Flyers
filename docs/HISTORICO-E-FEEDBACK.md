@@ -142,3 +142,8 @@ em pessoa solo, lembra de todas as regras?"
   (cama 6, roupas 4, Bíblia 4, higiene 6, cola/tinta 4, joinha 8); logo final entra no drop. Títulos dos itens
   ganharam cartão claro (o cobertor/roupa caindo na mesa cobria o nome). 25,4 s.
   Regra: antes de cortar, fazer a linha do tempo 4 fps de cada clipe e garantir a ação inteira no trecho.
+- Guilherme (v6): "não tem efeitos sonoros" (a versão anterior tinha) e "a frase ficou em cima da Bíblia".
+  v7: `sfx_levar.py` — efeitos sintetizados nos tempos do levar2 (whoosh nos cortes, pop no nome do item, baque quando
+  o objeto bate na mesa, subida + impacto no logo/drop, rebobinar + bipe REC nos erros); efeitos ~3–5 dB acima da
+  música na faixa de frequência deles; master −12,6 LUFS, pico < 0 dBFS. Cartão dos itens desceu para y≈1540–1760
+  (não tampa a Bíblia nem o que cai na mesa).

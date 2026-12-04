@@ -96,7 +96,7 @@ def principal(t):
         f = fim_seg(s)
         ent = back((t - s[0] - .03) / .22); sai = sstep((f - t) / .1)
         m = L.mask(s[4], 96 if len(s[4]) < 14 else 68, 'Black', -2)
-        y = 1530
+        y = 1655                                                     # baixo o bastante para não tampar o que cai na mesa (Bíblia)
         tag = f'{i}/{len(ITENS)}'
         alt = y + m.shape[0] + (80 if s[5] else 30)
         img = cartao(img, y - 115, alt, min(1, ent * 2) * sai, mx=45)          # cartão: o cobertor/roupa que cai na mesa não cobre o nome
