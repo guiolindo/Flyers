@@ -39,7 +39,7 @@ SEG = [(0.00, 'v05', 1.1, [], None, None),                                      
        (bt_(8), 'v07', 1.6, [2.05], 'ROUPAS CONFORTÁVEIS', None),               # 3 : roupa desce da cabeça direto pra mesa
        (bt_(11), 'v08', .55, [.9, 2.3], 'BÍBLIA', None),                        # 4 : coloca e abre a Bíblia
        (bt_(15), 'v10', .45, [.75], 'PRODUTOS DE HIGIENE', None),               # 4 : solta na mesa e guarda na nécessaire
-       (bt_(19), 'v12', 1.9, [2.5], 'PARA A FANTASIA', 'cola e tinta'),         # 3 : já baixando os frascos pra mesa
+       (bt_(19), 'v12', 1.9, [2.5], 'ITENS PARA FANTASIA', 'ex.: cola e tinta'),         # 3 : já baixando os frascos pra mesa
        (bt_(22), 'v11', .65, [.9, 3.0], None, None)]                            # 6 : bolsa, aperto de mão, JOINHA
 # (Rafaella: "elas ficam paradas um tempão segurando em cima" → cada vídeo entra já no movimento de jogar pra baixo)
 ITENS = [s for s in SEG if s[4]]

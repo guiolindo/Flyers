@@ -149,7 +149,7 @@ em pessoa solo, lembra de todas as regras?"
   (não tampa a Bíblia nem o que cai na mesa).
 - Rafaella (cliente, via Guilherme): "cola e tinta" são **coisas para a fantasia**; e "as meninas ficam paradas um
   tempão segurando em cima — tinha que ser de uma vez jogando pra baixo".
-  v8: item 5 = "PARA A FANTASIA" / "cola e tinta"; cada vídeo entra já no movimento de descer (cama 1,35 s; roupas
+  v8: item 5 = "ITENS PARA FANTASIA" / "ex.: cola e tinta" (cola e tinta são só exemplo); cada vídeo entra já no movimento de descer (cama 1,35 s; roupas
   1,6; Bíblia .55; higiene .45; fantasia 1,9; joinha .65), itens com 3–4 batidas. Música entra 2 compassos depois
   (28,41 s da faixa) para o logo seguir no drop. 21,0 s.
   Regra: objeto segurado no alto parado = cortar; entrar no gesto de jogar/baixar.
