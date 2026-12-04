@@ -12,9 +12,10 @@ import soundfile as sf
 SR = 48000
 REF, OUT = sys.argv[1], sys.argv[2]
 VD = 'assets/camp/10_videos_levar/'
-INICIO = 24.043                      # ponto da música original onde o TikTok de referência começa (achado por correlação)
+INICIO = 24.043 + 8 * 60 / 110       # TikTok começa em 24,043 s da faixa; com os vídeos mais curtos, entra 2 compassos depois
+                                     # (mesma fase de compasso) para o logo continuar cravado no drop (44,06 s da faixa)
 BP = 60 / 110
-T_LOGO, T_ERR = .379 + 36 * BP, .379 + 40 * BP       # mesmos tempos do levar2.py (drop e fim do logo)
+T_LOGO, T_ERR = .379 + 28 * BP, .379 + 32 * BP       # mesmos tempos do levar2.py (drop e fim do logo)
 T_MUS, T_CAUDA = T_ERR - .35, .35                  # a música segue no drop sob o logo e termina com eco curto
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]      # dois erros curtos (mesmos trechos do levar2.py)
 

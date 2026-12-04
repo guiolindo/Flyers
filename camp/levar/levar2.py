@@ -35,15 +35,16 @@ def bt_(n):
 
 # (início s, clipe, t0 no clipe, golpes no clipe [s], título, subtítulo)      batidas
 SEG = [(0.00, 'v05', 1.1, [], None, None),                                      # 0 → 4  : a mão passa na câmera
-       (bt_(4), 'v06', .75, [1.75, 2.45], 'ROUPA DE CAMA', 'travesseiro e cobertor'),   # 6 : travesseiro, cobertor cobre
-       (bt_(10), 'v07', .8, [2.1], 'ROUPAS CONFORTÁVEIS', None),                # 4 : roupa na cabeça → na mesa
-       (bt_(14), 'v08', .35, [.9, 2.3], 'BÍBLIA', None),                        # 4 : coloca e abre a Bíblia
-       (bt_(18), 'v10', 0.0, [.75], 'PRODUTOS DE HIGIENE', None),               # 6 : guarda tudo na nécessaire
-       (bt_(24), 'v12', 1.0, [1.3, 2.5], 'COLA E TINTA', None),                 # 4 : mostra e põe na mesa
-       (bt_(28), 'v11', .2, [.9, 3.0], None, None)]                             # 8 : bolsa, aperto de mão, JOINHA
+       (bt_(4), 'v06', 1.35, [1.75, 2.45], 'ROUPA DE CAMA', 'travesseiro e cobertor'),  # 4 : já soltando o travesseiro, cobertor cobre
+       (bt_(8), 'v07', 1.6, [2.05], 'ROUPAS CONFORTÁVEIS', None),               # 3 : roupa desce da cabeça direto pra mesa
+       (bt_(11), 'v08', .55, [.9, 2.3], 'BÍBLIA', None),                        # 4 : coloca e abre a Bíblia
+       (bt_(15), 'v10', .45, [.75], 'PRODUTOS DE HIGIENE', None),               # 4 : solta na mesa e guarda na nécessaire
+       (bt_(19), 'v12', 1.9, [2.5], 'PARA A FANTASIA', 'cola e tinta'),         # 3 : já baixando os frascos pra mesa
+       (bt_(22), 'v11', .65, [.9, 3.0], None, None)]                            # 6 : bolsa, aperto de mão, JOINHA
+# (Rafaella: "elas ficam paradas um tempão segurando em cima" → cada vídeo entra já no movimento de jogar pra baixo)
 ITENS = [s for s in SEG if s[4]]
-T_LOGO = bt_(36)                              # logo final entra NO DROP da música
-T_ERR = bt_(40)                               # depois de 1 compasso o logo some → erros de gravação
+T_LOGO = bt_(28)                              # logo final entra NO DROP da música
+T_ERR = bt_(32)                               # depois de 1 compasso o logo some → erros de gravação
 ERROS = [('v01', 2.15, 3.75), ('v02', 2.4, 3.99)]   # dois erros curtos (risada; óculos)
 FIM = 0.0
 DUR = T_ERR + sum(b - a for _, a, b in ERROS)
