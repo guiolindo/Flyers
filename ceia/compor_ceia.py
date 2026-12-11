@@ -271,74 +271,29 @@ cb = np.clip(blur(ca[..., 3], 5) - cv2.erode(ca[..., 3], np.ones((7, 7), np.uint
 crgb = tela(crgb, np.array([.50, .24, .14]) * cb[..., None], .45)
 img = colar(img, np.dstack([np.clip(crgb, 0, 1), ca[..., 3]]), CX, CY)
 
-# ---------------------------------------------------------------- 5. LETTERING: SANTA CEIA + "da União"
+# ---------------------------------------------------------------- 5. TÍTULO: SANTA CEIA / da União
+# v3 (feedback 11/12): NADA de letra por cima de letra. "SANTA CEIA" numa linha (ouro), "da União" embaixo em script
+# CREME (cor de contraste), sem encostar. Cada palavra precisa ser lida sozinha a 300 px.
 X0 = 150
-f_santa = fonte('CormorantGaramond[wght].ttf', 470, [600])
-f_ceia = fonte('CormorantGaramond[wght].ttf', 760, [600])
-santa = texto('SANTA', f_santa, track=40)
-ceia = texto('CEIA', f_ceia, track=30)
-alvo = W - 2 * X0 + 20
-# CEIA ocupa a largura; SANTA alinha à esquerda e fica menor (hierarquia dentro do título)
-s = alvo / ceia.shape[1]
-ceia = cv2.resize(ceia, (int(ceia.shape[1] * s), int(ceia.shape[0] * s)), interpolation=cv2.INTER_AREA)
-s2 = (alvo * .60) / santa.shape[1]
-santa = cv2.resize(santa, (int(santa.shape[1] * s2), int(santa.shape[0] * s2)), interpolation=cv2.INTER_AREA)
-YS = 290 + DY
-YC = YS + santa.shape[0] + 40
-santa = degrade_ouro(santa)
-ceia = degrade_ouro(ceia)
-for cam, (x, y) in ((santa, (X0, YS)), (ceia, (X0 - 6, YC))):
-    img = colar(img, sombra(pad(cam, 40), 0, 18, 14, .55), x - 40, y - 40)
-    img = colar(img, cam, x, y)
-# "da União": script dourado cruzando o CEIA em diagonal, passando POR TRÁS do "I" (entrelaçado = união)
+f_tit = fonte('CormorantGaramond[wght].ttf', 600, [600])
+tit = texto('SANTA CEIA', f_tit, track=24)
+st_ = (W - 2 * X0) / tit.shape[1]
+tit = cv2.resize(tit, (int(tit.shape[1] * st_), int(tit.shape[0] * st_)), interpolation=cv2.INTER_AREA)
+tit = degrade_ouro(tit)
+YT = 330 + DY
+img = colar(img, sombra(pad(tit, 40), 0, 18, 14, .55), X0 - 40, YT - 40)
+img = colar(img, tit, X0, YT)
 f_sc = fonte('Renatta Signature.ttf', 400)
-uni = texto('da União', f_sc)
+uni = texto('da União', f_sc, CREME)
 su = (W * .54) / uni.shape[1]
 uni = cv2.resize(uni, (int(uni.shape[1] * su), int(uni.shape[0] * su)), interpolation=cv2.INTER_CUBIC)
-uni = degrade_ouro(uni, topo=(255, 236, 190), base=(222, 160, 70), brilho=.02)
-uni = pad(uni, 60)
-ang = 7
-M = cv2.getRotationMatrix2D((uni.shape[1] / 2, uni.shape[0] / 2), ang, 1)
-uni = cv2.warpAffine(uni, M, (uni.shape[1], uni.shape[0]), flags=cv2.INTER_CUBIC)
-ub = Image.fromarray((uni[..., 3] * 255).astype(np.uint8)).getbbox()
-UX = W - X0 + 40 - ub[2]
-UY = YC + int(ceia.shape[0] * .80) - (ub[1] + ub[3]) // 2
-U_FUNDO = UY + ub[3]
-# a camada do "I" por cima, só onde o script passa (cria o entrelaçado), com fresta escura entre os dois
-cand = ceia[..., 3]
-colunas = np.nonzero(cand.max(0) > .5)[0]
-# acha as 4 letras pelas colunas vazias
-grupos, ini = [], colunas[0]
-for a_, b_ in zip(colunas[:-1], colunas[1:]):
-    if b_ - a_ > 8:
-        grupos.append((ini, a_)); ini = b_
-grupos.append((ini, colunas[-1]))
-img = colar(img, sombra(uni, 8, 20, 10, .65), UX, UY)
+uni[..., :3] = np.clip(uni[..., :3] * np.linspace(1.04, .92, uni.shape[0])[:, None, None], 0, 1)
+UX = W - X0 - uni.shape[1]
+UY = YT + tit.shape[0] + 30                                            # começa abaixo do título: não encosta
+img = colar(img, sombra(pad(uni, 40), 0, 14, 10, .6), UX - 40, UY - 40)
 img = colar(img, uni, UX, UY)
-if len(grupos) >= 3:
-    i0, i1 = grupos[2]                                               # o "I"
-    letra = np.zeros_like(ceia)
-    letra[:, i0:i1 + 1] = ceia[:, i0:i1 + 1]
-    # só a parte do I que cruza o script
-    full_uni = np.zeros((H, W), np.float32)
-    hh, ww = uni.shape[:2]
-    y0_, x0_ = max(0, UY), max(0, UX)
-    full_uni[y0_:UY + hh, x0_:UX + ww] = uni[y0_ - UY:min(hh, H - UY), x0_ - UX:min(ww, W - UX), 3][:H - y0_, :W - x0_]
-    reg = full_uni[YC:YC + ceia.shape[0], X0 - 6:X0 - 6 + ceia.shape[1]]
-    # faixa horizontal onde o script cruza o I: ali o I inteiro (opaco) fica por cima
-    linhas = np.nonzero(reg[:, i0:i1 + 1].max(1) > .2)[0]
-    faixa_i = np.zeros(letra.shape[:2], np.float32)
-    if len(linhas):
-        faixa_i[max(0, linhas[0] - 20):linhas[-1] + 20] = 1
-    letra[..., 3] *= faixa_i
-    # fresta: anel fino escuro em volta do I, só onde o script encosta (separa os dois)
-    anel = np.clip(cv2.dilate(letra[..., 3], np.ones((11, 11), np.uint8)) - letra[..., 3], 0, 1)
-    anel *= cv2.dilate((reg > .2).astype(np.float32), np.ones((9, 9), np.uint8))[:anel.shape[0], :anel.shape[1]]
-    fresta = letra.copy()
-    fresta[..., :3] = np.array([.10, .02, .03])
-    fresta[..., 3] = blur(anel, 1.2) * .85
-    img = colar(img, fresta, X0 - 6, YC)
-    img = colar(img, letra, X0 - 6, YC)
+TIT_FIM = UY + uni.shape[0]
+U_FUNDO = TIT_FIM
 
 # ---------------------------------------------------------------- 6. INFORMAÇÕES
 f_sm = fonte('Montserrat[wght].ttf', 44, [600])
@@ -355,7 +310,7 @@ img = colar(img, ul, W - X0 - ul.shape[1], 95 + DY + (lh - ul.shape[0]) // 2)
 ln = np.zeros((4, 260, 4), np.float32); ln[..., :3] = np.array(OURO) / 255; ln[..., 3] = .8
 img = colar(img, ln, W - X0 - ul.shape[1] - 300, 95 + DY + lh // 2)
 # sob o título (à esquerda; o script ocupa a direita): com todas as igrejas
-YI = YC + ceia.shape[0] + 80
+YI = TIT_FIM + 50
 ct = texto('COM TODAS AS IGREJAS', f_sm, CREME, track=14)
 img = colar(img, ct, X0 + 4, YI)
 # data: 12.12 | SÁBADO / 19 HORAS

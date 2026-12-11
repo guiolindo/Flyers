@@ -110,3 +110,11 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
 - O contrário disso ("limpo", centralizado, gradiente suave, ícones finos) ele chama de "Canva fraco".
 - **Luz com fonte**: todo brilho precisa de uma fonte visível na arte e ter a cor dela (farol de LED = branco-frio).
   Vazamento de luz "decorativo" sem fonte quebra a peça; textura de desgaste nunca vai em cima do objeto principal.
+
+## 9. Lettering nunca à custa da leitura (Santa Ceia, 11/12/2026)
+"Letras sobrepostas, sem dar para ver o que está escrito… por que você está piorando a qualidade do nada?"
+- Script cruzando bloco só funciona se as duas palavras continuarem legíveis **sozinhas**: cor, peso e tamanho bem
+  diferentes (creme × ouro, fino × pesado). Ouro sobre ouro, mesmo peso = borrão. Na dúvida, **não sobrepor**.
+- A checagem do Camp vale para TODA arte: nada de texto sobre texto; ver a arte em 300 px e ler em 3 s ANTES de entregar.
+- Avaliar o resultado pela **leitura**, não pela técnica ("o entrelaçado ficou limpo" não importa se não se lê).
+- Não pintar tudo da mesma cor: título, data e destaques precisam de contraste entre si (no Camp: creme + laranja).

@@ -22,7 +22,7 @@ na frente — e o título "da União" amarrado (entrelaçado) às letras de SANT
 ## Elemento → por quê
 | Elemento | Por quê |
 |---|---|
-| Script "da União" passando por trás do "I" | união = coisas entrelaçadas; vira lettering, não fonte digitada |
+| "da União" em script creme, ABAIXO de SANTA CEIA (v3) | contraste de cor e estilo sem sobrepor letras; a v1 entrelaçava e ficou ilegível |
 | Mesa de madeira | é a ceia; a borda da mesa esconde o corte da foto do pastor (a caixa do flyer original comia o corpo dele) |
 | Pastor atrás da mesa, pequeno | quem ministra fica atrás da mesa; foto ruim → pequena e integrada pela luz |
 | Cálice de cerâmica + pão partido (foto real do acervo) | "tomando o pão… partiu-o" (Lc 22:19) |
