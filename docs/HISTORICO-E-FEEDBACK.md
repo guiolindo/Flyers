@@ -160,3 +160,12 @@ em pessoa solo, lembra de todas as regras?"
   usar tal coisa, tem que ver a imagem e aplicar o contexto".
 - v2 (clarear pessoa + escurecer fundo + raios + bokeh) foi descartada por isso. v3 = receitas por contexto
   (palco/sol/cor), uma luz para a cena toda, light wrap, sem enfeites. Ver docs/PONTE-CAMERA.md.
+
+### 11/12 — Santa Ceia da União (sáb 12/12, 19h) — refação do flyer do cliente
+- Guilherme mostrou o flyer feito pelo cliente ("por que é ruim?"): 5 caixas com moldura, endereço mais forte que a data,
+  título quebrado ("SANTA DA / CEIA UNIÃO"), 5 fontes, pastor/taça/Bíblia/trigo colados e cortados, versículo longo no meio.
+- Só havia a foto do pastor recortada do próprio flyer (≈500 px, sem original): ampliada 4× com EDSR (OpenCV dnn_superres,
+  modelo `EDSR_x4.pb` de raw.githubusercontent.com/Saafke/EDSR_Tensorflow) + rembg; usada PEQUENA e atrás da mesa
+  (a borda da mesa esconde o corte que a caixa do flyer original fez no corpo dele).
+- Entrega v1: `ceia/saida/santa-ceia-uniao-feed.png` e `-story.png` (script `ceia/compor_ceia.py`,
+  direção em `docs/direcao-arte/2026-12-12-santa-ceia-uniao.md`).
