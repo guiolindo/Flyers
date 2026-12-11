@@ -14,7 +14,7 @@ A mesa da ceia posta no escuro, com uma luz quente de cima: o pastor ministra **
 na frente — e o título "da União" amarrado (entrelaçado) às letras de SANTA CEIA.
 
 ## Hierarquia
-1. SANTA CEIA (lettering serifado enorme) + "da União" em script dourado cruzando e entrelaçando o "CEIA".
+1. SANTA CEIA (serifa, ouro, largura toda) e, abaixo, "da União" em script creme — sem letra sobre letra (v3).
 2. 12.12 · SÁBADO · 19 HORAS.
 3. Mesa com cálice e pão (assunto) + pastor pequeno atrás da mesa · "Preletor: Pr. José Marcos".
 4. Com todas as igrejas / última ceia do ano / Lucas 22:19 / rodapé com endereço.
