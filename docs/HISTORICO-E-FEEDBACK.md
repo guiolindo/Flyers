@@ -167,5 +167,6 @@ em pessoa solo, lembra de todas as regras?"
 - Só havia a foto do pastor recortada do próprio flyer (≈500 px, sem original): ampliada 4× com EDSR (OpenCV dnn_superres,
   modelo `EDSR_x4.pb` de raw.githubusercontent.com/Saafke/EDSR_Tensorflow) + rembg; usada PEQUENA e atrás da mesa
   (a borda da mesa esconde o corte que a caixa do flyer original fez no corpo dele).
+- v2: fumaça baixa (Fog 115/131/104, cor quente acinzentada, base em degradê) cobrindo o corpo do pastor — pedido do Guilherme ("não parecer recorte feio do nada").
 - Entrega v1: `ceia/saida/santa-ceia-uniao-feed.png` e `-story.png` (script `ceia/compor_ceia.py`,
   direção em `docs/direcao-arte/2026-12-12-santa-ceia-uniao.md`).

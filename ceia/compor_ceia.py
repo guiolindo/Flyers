@@ -208,6 +208,43 @@ img = colar(img, np.dstack([np.clip(rgb, 0, 1), al]), PX, PY)
 # sombra/oclusão onde ele encontra a mesa (a borda de trás da mesa passa na frente dele)
 img[MESA_LONGE:MESA_LONGE + 8] *= .7
 
+# ---------------------------------------------------------------- 3b. FUMAÇA baixa sobre a mesa, cobrindo o corpo do pastor
+# (pedido do Guilherme: o corpo dele não pode terminar num corte seco). Fumaça densa embaixo, fios em cima,
+# iluminada pela mesma luz quente da cena (mais clara do lado esquerdo, de onde vem a luz).
+FOG = os.path.join(RAIZ, 'assets/packs/Fumaça, névoa e poeira/Resource Boy - Fog Textures/')
+
+
+def fumaca(arq, x0, x1, y_base, alt, opac, espelha=False):
+    global img
+    f = Image.open(FOG + arq).convert('L')
+    if espelha:
+        f = f.transpose(Image.FLIP_LEFT_RIGHT)
+    larg = x1 - x0
+    f = np.asarray(f.resize((larg, alt), Image.LANCZOS)).astype(np.float32) / 255
+    f = np.clip((f - .06) / .8, 0, 1)
+    # bordas laterais somem
+    lat = np.clip(np.minimum(np.arange(larg), larg - 1 - np.arange(larg)) / (larg * .18), 0, 1)
+    f = f * lat[None, :] ** 1.5
+    base_fade = np.clip((alt - 1 - np.arange(alt)) / (alt * .22), 0, 1) ** 1.2      # some embaixo, sem linha reta
+    f = f * base_fade[:, None]
+    camada = np.zeros((H, W), np.float32)
+    y0 = y_base - alt
+    ya, yb_ = max(0, y0), min(H, y_base)
+    xa, xb = max(0, x0), min(W, x1)
+    camada[ya:yb_, xa:xb] = f[ya - y0:yb_ - y0, xa - x0:xb - x0]
+    luz_x = np.clip(1.15 - (xx - LUZ[0]) / W * .7, .55, 1.15)
+    cor = np.array([.56, .45, .40]) * luz_x[..., None]                   # fumaça quente acinzentada, ganha luz à esquerda
+    k = np.clip(camada * opac, 0, .92)[..., None]
+    img = img * (1 - k) + cor * k                                        # cobre de verdade (não só clareia)
+    img = tela(img, camada[..., None] * cor * .12)                       # e brilha um pouco onde é densa
+
+
+pt_x0 = PX - int(pw * .05)
+alt_vis = int(CORTE * ESC_P)                                             # altura visível do pastor acima da mesa
+fumaca('115.jpg', pt_x0 - 260, W + 220, MESA_LONGE + 110, int(alt_vis * 1.0), 1.0)
+fumaca('131.jpg', pt_x0 - 500, W + 120, MESA_LONGE + 40, int(alt_vis * .75), .45, espelha=True)
+fumaca('104.jpg', int(W * .05), int(W * .62), MESA_LONGE + 40, int(alt_vis * .35), .35)   # um véu fino na mesa toda
+
 # ---------------------------------------------------------------- 4. CÁLICE E PÃO (sobre a mesa)
 c = Image.open(os.path.join(AQUI, 'calice_pao.png')).convert('RGBA')
 CH = 540 if FMT == 'feed' else 720
