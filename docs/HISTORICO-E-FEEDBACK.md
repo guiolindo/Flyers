@@ -189,3 +189,15 @@ em pessoa solo, lembra de todas as regras?"
   caminha até a câmera (corredor vazio, gente passando e cumprimentos ficam de fora).
 - Pedi vertical primeiro; ele avisou: **vai passar em projetor paisagem** → perguntar o destino antes de editar vídeo.
   Vídeo em pé no quadro deitado: ao centro na altura toda + laterais com a mesma cena desfocada e escura.
+
+### 19/12 — Fotos de airsoft do Guilherme (ele é o de vermelho) — `fotos-airsoft/`
+- Pedido: "a melhor edit de foto possível… pode mudar o cenário, use toda criatividade… ultra realista… não esqueça
+  da perspectiva".
+- Cenário 3D próprio no Blender (PC, RTX 2060, `cenario_galpao.py`): galpão com janelas altas à direita (fachos na
+  névoa, grade projetando listras), contêineres, barris amarelo/preto, luminárias; texturas REAIS Poly Haven (CC0, 2K).
+- Perspectiva calculada por foto: cabeça/pés no recorte + lente 26 mm + câmera a 1,55 m → inclinação e distância
+  (foto1 22°/1,0 m · foto2 21°/1,1 m · foto5 19°/1,6 m · foto7 20°/1,5 m); o 3D renderiza com essa câmera e foco.
+- Composição (`compor.py`): cenário escurecido (fachos preservados), pessoa −1,2 EV + luz principal quente da
+  frente-esquerda + contraluz frio da janela, franja removida, sombras de contato por pessoa, névoa no chão, grão.
+- Erros da ponte a lembrar: o PC APAGA as entradas ao terminar cada tarefa → mandar tarefas que usam os mesmos arquivos
+  uma de cada vez; volume de névoa não pode coincidir com o plano do chão (faixa preta).
