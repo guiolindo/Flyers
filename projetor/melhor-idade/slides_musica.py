@@ -141,16 +141,66 @@ def slide(palavra):
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
 
 
+def cabecalho(img):
+    y = 64
+    over(img, LOGO, (W - LOGO.shape[1]) // 2, y)
+    over(img, TOPO, (W - TOPO.shape[1]) // 2, y + LH + 26)
+
+
+def palavra_ouro(txt, f, track):
+    a = np.pad(texto_linha(txt, f, track), 30)
+    return ouro(a)
+
+
+def slide_todas():
+    """abertura: as 12 palavras numa grade 3×4 com folga (nenhuma encosta na outra nem no fio)."""
+    img = FUNDO.copy()
+    cabecalho(img)
+    over(img, FRASE, (W - FRASE.shape[1]) // 2, 320)
+    f = fonte('CormorantGaramond[wght].ttf', 72, [600])
+    cols, larg_col = 3, 600
+    x_ini = (W - cols * larg_col) // 2
+    camadas = [palavra_ouro(p.upper(), f, 8) for p in PALAVRAS]
+    passo = 128
+    y0 = 445
+    for k, a in enumerate(camadas):
+        lin, col = divmod(k, cols)
+        assert a.shape[1] < larg_col - 40, PALAVRAS[k]
+        x = x_ini + col * larg_col + (larg_col - a.shape[1]) // 2
+        y = y0 + lin * passo
+        sh = np.zeros_like(a)
+        sh[..., 3] = blur(a[..., 3], 8) * .7
+        over(img, sh, x, y + 6)
+        over(img, a, x, y)
+    F = fio(700)
+    over(img, F, (W - F.shape[1]) // 2, 990)
+    return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+
+
+def slide_vazio():
+    """sem palavra: só cabeçalho, frase e fio (para pausas ou para escrever uma palavra nova na hora)."""
+    img = FUNDO.copy()
+    cabecalho(img)
+    over(img, FRASE, (W - FRASE.shape[1]) // 2, 430)
+    F = fio(700)
+    over(img, F, (W - F.shape[1]) // 2, 915)
+    return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+
+
 if __name__ == '__main__':
     lista = PALAVRAS[:1] if (len(sys.argv) > 1 and sys.argv[1] == 'primeira') else PALAVRAS
     prs = Presentation()
     prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)          # 16:9
-    for i, p in enumerate(lista, 1):
-        arq = os.path.join(OUT, f'{i:02d}-{p}.png')
-        slide(p).save(arq)
+    itens = [('00-todas', slide_todas, 'Abertura: todas as palavras')] if len(lista) > 1 else []
+    itens += [(f'{i:02d}-{p}', (lambda p=p: slide(p)), f'Cante uma música com a palavra: {p}') for i, p in enumerate(lista, 1)]
+    if len(lista) > 1:
+        itens.append(('13-sem-palavra', slide_vazio, 'Sem palavra'))
+    for nome_, fn, nota in itens:
+        arq = os.path.join(OUT, nome_ + '.png')
+        fn().save(arq)
         s = prs.slides.add_slide(prs.slide_layouts[6])
         s.shapes.add_picture(arq, 0, 0, prs.slide_width, prs.slide_height)
-        s.notes_slide.notes_text_frame.text = f'Cante uma música com a palavra: {p}'
+        s.notes_slide.notes_text_frame.text = nota
         print(arq)
     nome = 'melhor-idade_cante-uma-musica' + ('_previa' if len(lista) == 1 else '') + '.pptx'
     prs.save(os.path.join(AQUI, 'saida', nome))
