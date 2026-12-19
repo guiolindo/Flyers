@@ -171,3 +171,11 @@ em pessoa solo, lembra de todas as regras?"
 - v2: fumaça baixa (Fog 115/131/104, cor quente acinzentada, base em degradê) cobrindo o corpo do pastor — pedido do Guilherme ("não parecer recorte feio do nada").
 - Entrega v1: `ceia/saida/santa-ceia-uniao-feed.png` e `-story.png` (script `ceia/compor_ceia.py`,
   direção em `docs/direcao-arte/2026-12-12-santa-ceia-uniao.md`).
+
+### 19/12 — Projetor "Culto da Melhor Idade" (sáb 19/12, 9h)
+- v1 (estrutura do Mulheres de Fé: tudo centralizado, flare, partículas) → Guilherme: **"muito igual ao último, quero algo melhor"**.
+  Lição: projetor também é redesign — não reaproveitar o layout do anterior trocando só o texto.
+- v2 (`projetor/melhor-idade/banner.py`): o senhor do flyer do cliente grande à direita com a Bíblia, luz de janela à direita
+  (facho com poeira), ombro dissolvendo no escuro, título à esquerda ("Culto da" creme / MELHOR IDADE ouro), sem sobreposição.
+  Foto só existia dentro do flyer: texto e arabesco apagados por inpainting (`fonte/senhor_limpo.png`) + rembg.
+  Saídas: PNG 1920×1080, intro 5 s, loop 60 s sem emenda.
