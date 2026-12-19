@@ -180,3 +180,12 @@ em pessoa solo, lembra de todas as regras?"
   (facho com poeira), ombro dissolvendo no escuro, título à esquerda ("Culto da" creme / MELHOR IDADE ouro), sem sobreposição.
   Foto só existia dentro do flyer: texto e arabesco apagados por inpainting (`fonte/senhor_limpo.png`) + rembg.
   Saídas: PNG 1920×1080, intro 5 s, loop 60 s sem emenda.
+
+### 19/12 — Vídeo homenagem da Melhor Idade (projetor, paisagem 1920×1080, ~95 s) — `videos/melhor-idade/montar.py`
+- Material: entradas das irmãs pelo tapete vermelho (celular, vertical, via Ponte Câmera), coral (WhatsApp 848×478),
+  3 fotos antigas (WhatsApp, ampliadas com EDSR). Música: Mara Lima — "In memorian", editada na batida (107,7 BPM):
+  intro 0–17,2 s + pré-refrão/refrão 103,2–181,5 s; o refrão (37,85 s no vídeo) abre com a irmã da flor.
+- Regras do Guilherme: vídeo de ~5 s ou menos = gravação errada (descartar); das entradas, só o trecho em que a pessoa
+  caminha até a câmera (corredor vazio, gente passando e cumprimentos ficam de fora).
+- Pedi vertical primeiro; ele avisou: **vai passar em projetor paisagem** → perguntar o destino antes de editar vídeo.
+  Vídeo em pé no quadro deitado: ao centro na altura toda + laterais com a mesma cena desfocada e escura.
