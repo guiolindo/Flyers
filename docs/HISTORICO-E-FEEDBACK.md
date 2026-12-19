@@ -175,6 +175,7 @@ em pessoa solo, lembra de todas as regras?"
 ### 19/12 — Projetor "Culto da Melhor Idade" (sáb 19/12, 9h)
 - v1 (estrutura do Mulheres de Fé: tudo centralizado, flare, partículas) → Guilherme: **"muito igual ao último, quero algo melhor"**.
   Lição: projetor também é redesign — não reaproveitar o layout do anterior trocando só o texto.
+- v3: Guilherme pediu SEM a foto do senhor e sem nenhuma pessoa → Bíblia aberta (acervo) numa mesa escura, no facho da janela com poeira; fotos do senhor removidas do repo.
 - v2 (`projetor/melhor-idade/banner.py`): o senhor do flyer do cliente grande à direita com a Bíblia, luz de janela à direita
   (facho com poeira), ombro dissolvendo no escuro, título à esquerda ("Culto da" creme / MELHOR IDADE ouro), sem sobreposição.
   Foto só existia dentro do flyer: texto e arabesco apagados por inpainting (`fonte/senhor_limpo.png`) + rembg.

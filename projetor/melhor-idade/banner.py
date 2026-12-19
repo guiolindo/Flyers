@@ -1,11 +1,10 @@
 """Projetor "Culto da Melhor Idade" (sáb 19/12/2026, 9h) — v2, conceito novo (a v1 repetia o Mulheres de Fé).
 
-Ideia: o senhor do flyer, grande à direita, segurando a Bíblia, iluminado por uma luz de janela vinda de cima à direita
+Ideia (v3, sem pessoas a pedido do Guilherme): uma Bíblia aberta sobre a mesa, no facho de uma janela em cima à direita
 (a única fonte de luz da cena; a poeira só aparece dentro do facho). Título alinhado à esquerda, no escuro.
 Fundo preto, só cores claras (projetor). Nada de letra encostando em letra (DIRETRIZES §9).
 
-Foto: recortada do próprio flyer do cliente (sem original). O texto do flyer que passava na cabeça/mãos foi
-apagado por inpainting (fonte/senhor_limpo.png) e o recorte está em fonte/senhor_recorte.png.
+Bíblia: acervo pessoal (Elementos/pngwing.com (24).png), mesa: Background/brown-wooden-flooring.jpg.
 
 uso: python3 projetor/melhor-idade/banner.py <modo> <saida>
      modo: quadro:<s> (PNG do loop) | intro (5 s) | loop (60 s, sem emenda)
@@ -26,7 +25,7 @@ T_LOOP, T_INTRO = 60.0, 5.0
 CREME = np.array([248, 238, 220]) / 255
 OURO_A, OURO_B = np.array([255, 228, 168]) / 255, np.array([212, 158, 74]) / 255
 LUZ = np.array([1.0, .80, .52])                                      # cor da luz da janela (quente)
-FONTE_LUZ = (W * 1.02, H * .05)                                     # janela fora do quadro, à direita, um pouco acima do rosto
+FONTE_LUZ = (W * .92, -H * .35)                                     # janela fora do quadro, em cima à direita
 
 
 def blur(a, s):
@@ -64,35 +63,47 @@ def cor(a, c):
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 
-# ------------------------------------------------------------------ o senhor (tratado uma vez)
-p = np.asarray(Image.open(os.path.join(AQUI, 'fonte/senhor_recorte.png')).convert('RGBA')).astype(np.float32) / 255
-ph, pw = p.shape[:2]
-ESC = 1.02
-p = cv2.resize(p, (int(pw * ESC), int(ph * ESC)), interpolation=cv2.INTER_CUBIC)
-ph, pw = p.shape[:2]
-PX, PY = W - pw - 30, H - ph + 40                                    # mãos saem pela borda de baixo
-rgb, al = p[..., :3], np.clip(p[..., 3], 0, 1)
-py_, px_ = np.mgrid[0:ph, 0:pw].astype(np.float32)
-gx, gy = (px_ + PX), (py_ + PY)
-# luz da janela: forte em cima à direita, cai para a esquerda/baixo (o ombro esquerdo some no escuro)
-d = np.hypot((gx - FONTE_LUZ[0]) / W, (gy - FONTE_LUZ[1]) / H)
-key = np.clip(1.35 - d * 1.05, .12, 1.15)
-esq = np.clip((px_ - pw * .02) / (pw * .45), 0, 1) ** 1.3            # lado esquerdo do corpo cai para o preto
-lin = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
-lin = lin * (key * (.18 + .82 * esq))[..., None]
-rgb = np.clip(1.055 * np.clip(lin, 0, 1) ** (1 / 2.4) - .055, 0, 1)
-rgb = np.clip((rgb - .5) * 1.10 + .5, 0, 1) * np.array([1.03, .99, .93])
-# contraluz: borda do lado da janela pega a luz
-bx = cv2.Sobel(al, cv2.CV_32F, 1, 0, ksize=7)
-by = cv2.Sobel(al, cv2.CV_32F, 0, 1, ksize=7)
-lado = np.clip(-(bx * (FONTE_LUZ[0] - gx) + by * (FONTE_LUZ[1] - gy)) / (np.hypot(FONTE_LUZ[0] - gx, FONTE_LUZ[1] - gy) + 1), 0, None)
-lado = blur(lado / (np.percentile(lado[lado > 0], 97) + 1e-6), 2.5)
-borda = np.clip(al - cv2.erode(al, np.ones((13, 13), np.uint8)), 0, 1)
-rim = np.clip(lado, 0, 1) * blur(borda, 3) * .55
-rgb = 1 - (1 - rgb) * (1 - rim[..., None] * LUZ)
-al = al * np.clip(px_ / (pw * .34), 0, 1) ** 1.6                  # ombro esquerdo se dissolve no escuro (esconde o limite do recorte)
-rgb = rgb * (1 - .70 * np.clip(1 - py_ / 220, 0, 1) ** 1.4)[..., None]   # alto da cabeça na sombra (marca do texto apagado)
-SENHOR = np.dstack([rgb, al]).astype(np.float32)
+# ------------------------------------------------------------------ a cena: mesa escura + Bíblia aberta (sem pessoas)
+AC = os.path.join(RAIZ, 'assets/packs/Acervo pessoal')
+CENA = np.zeros((H, W, 4), np.float32)
+MESA_Y = 800                                                          # borda de trás da mesa
+mad = Image.open(os.path.join(AC, 'Background/brown-wooden-flooring.jpg')).convert('RGB').rotate(90, expand=True)
+mad = np.asarray(mad.resize((W, int(mad.height * W / mad.width)))).astype(np.float32)[:900] / 255
+th = H - MESA_Y
+src = np.float32([[0, 0], [W, 0], [W, 900], [0, 900]])
+dst = np.float32([[W * .2, 0], [W * .8, 0], [W * 1.35, th], [-W * .35, th]])
+tampo = cv2.warpPerspective(mad, cv2.getPerspectiveTransform(src, dst), (W, th), borderMode=cv2.BORDER_REFLECT)
+ty = np.linspace(.25, 1, th)[:, None, None]
+tx = np.exp(-((np.arange(W) - W * .70) / (W * .38)) ** 2)[None, :, None]       # a luz cai na mesa onde está a Bíblia
+tampo = tampo ** 1.6 * ty * (.10 + .55 * tx) * np.array([1.0, .82, .66])
+fade = np.clip(np.arange(th) / 60, 0, 1)[:, None]                              # borda de trás some no escuro
+CENA[MESA_Y:, :, :3] = tampo
+CENA[MESA_Y:, :, 3] = fade
+b = Image.open(os.path.join(AC, 'Elementos/pngwing.com (24).png')).convert('RGBA')
+BW = 860
+b = np.asarray(b.resize((BW, int(b.height * BW / b.width)), Image.LANCZOS)).astype(np.float32) / 255
+bh, bw = b.shape[:2]
+BX, BY = W - bw - 60, MESA_Y + 190 - bh
+brgb, bal = b[..., :3], b[..., 3]
+bal = np.clip(bal * 1.0, 0, 1)
+# folhas brancas viram creme envelhecido; luz da janela vindo de cima-direita, lado esquerdo na sombra
+gxb = np.linspace(.45, 1.08, bw)[None, :, None]
+gyb = np.linspace(1.05, .80, bh)[:, None, None]
+poca = np.exp(-(np.hypot((np.arange(bw)[None, :] - bw * .72) / (bw * .45), (np.arange(bh)[:, None] - bh * .30) / (bh * .55))) ** 2)
+brgb = np.clip(brgb * gxb * gyb * (.55 + .55 * poca)[..., None], 0, 1)          # poça de luz da janela nas páginas
+brgb = brgb * np.array([1.0, .86, .66]) * .92
+brgb = cv2.GaussianBlur(brgb, (0, 0), 1.1)                                      # leve profundidade de campo (texto não "salta")
+# sombra de contato na mesa
+som = np.zeros((H, W), np.float32)
+cv2.ellipse(som, (BX + bw // 2 + 40, BY + bh - 30), (int(bw * .50), 46), 0, 0, 360, 1, -1)
+som = blur(som, 26) * .85
+CENA[..., :3] *= (1 - som)[..., None]
+reg = CENA[BY:BY + bh, BX:BX + bw]
+reg[..., :3] = reg[..., :3] * (1 - bal[..., None]) + brgb * bal[..., None]
+reg[..., 3] = np.maximum(reg[..., 3], bal)
+CENTRO = (BX + bw // 2, BY + bh // 2)
+# brilho quente que as páginas devolvem (luz rebatida), só perto da Bíblia
+REBATE = (np.exp(-(np.hypot((xx - CENTRO[0]) / 700, (yy - (BY + bh * .35)) / 320)) ** 2) * .10)[..., None] * LUZ
 
 # ------------------------------------------------------------------ fundo e luz (fixos)
 r = np.hypot((xx - FONTE_LUZ[0]) / W, (yy - FONTE_LUZ[1]) / H)
@@ -110,7 +121,7 @@ VIG = np.clip(1.2 - np.hypot((xx / W - .55) * 1.1, (yy / H - .45)) * 1.1, .35, 1
 # ------------------------------------------------------------------ título (esquerda)
 X0 = 150
 f_sc = fonte('Renatta Signature.ttf', 150)
-f_ti = fonte('CormorantGaramond[wght].ttf', 200, [600])
+f_ti = fonte('CormorantGaramond[wght].ttf', 180, [600])
 f_dt = fonte('Montserrat[wght].ttf', 34, [600])
 CULTO = cor(texto('Culto da', f_sc), CREME)
 MEL = ouro(texto('MELHOR', f_ti, 10))
@@ -181,11 +192,13 @@ def quadro(t, intro=None):
     z = 1.0 + .03 * (.5 - .5 * math.cos(2 * math.pi * t / T_LOOP))
     if intro is not None:
         z += .04 * (1 - ease(intro / 4.5))
-    sw, sh = int(SENHOR.shape[1] * z), int(SENHOR.shape[0] * z)
-    s = cv2.resize(SENHOR, (sw, sh), interpolation=cv2.INTER_LINEAR)
-    over(img, s, PX - (sw - SENHOR.shape[1]) // 2 - int(SENHOR.shape[1] * .02 * (z - 1) * 10), PY - (sh - SENHOR.shape[0]) // 3, vis)
+    sw, sh = int(W * z), int(H * z)
+    cz = cv2.resize(CENA, (sw, sh), interpolation=cv2.INTER_LINEAR)
+    ox, oy = int(CENTRO[0] * (z - 1)), int(CENTRO[1] * (z - 1))               # aproxima em direção à Bíblia
+    over(img, cz[oy:oy + H, ox:ox + W], 0, 0, vis)
+    tela(img, REBATE * np.float32(vis))
     # facho de luz da janela por cima de tudo (passa na frente dele, como luz no ar)
-    tela(img, FACHO[..., None] * LUZ * np.float32((.10 + .04 * resp) * vis))
+    tela(img, FACHO[..., None] * LUZ * np.float32((.15 + .05 * resp) * vis))
     # poeira só dentro do facho
     per = H + 100
     for i in range(N):
