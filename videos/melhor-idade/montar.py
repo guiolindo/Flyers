@@ -48,20 +48,20 @@ ROT += [
     ('vert', 'v_1000404581.mp4', 0.6, b(13)),          # irmã com a sacola: da porta até a câmera
     ('vert', 'v_1000404580.mp4', 14.6, b(14)),         # vestido claro
     ('vert', 'v_1000404582.mp4', 16.6, pre - b(27)),   # vestido florido e óculos, sorrindo
-    ('vert', 'v_1000404575.mp4', 3.0, b(14)),          # REFRÃO: cabelo branco, flor na mão, chega sorrindo
-    ('coral', CORAL, 3.0, b(6)),                       # o irmão cantando
+    ('vert', 'v_1000404575.mp4', 3.0, b(12)),          # REFRÃO: cabelo branco, flor na mão, chega sorrindo
+    ('coral', CORAL, 3.0, b(5)),                       # o irmão cantando
     ('vert', 'v_1000404576.mp4', 1.0, b(14)),          # irmã de bengala
-    ('vert', 'v_1000404575.mp4', 15.2, b(10)),         # blusa rosa
+    ('vert', 'v_1000404575.mp4', 15.2, b(9)),          # blusa rosa (antes de a do florido entrar)
     ('coral', CORAL, 18.0, b(6)),                      # as irmãs cantando
     ('vert', 'v_1000404575.mp4', 25.6, b(11)),         # verde-água acenando
     ('vert', 'v_1000404576.mp4', 27.6, b(10)),         # vestido estampado
-    ('vert', 'v_1000404575.mp4', 10.8, b(4)),          # blusa vermelha acenando
-    ('vert', 'v_1000404575.mp4', 20.6, b(4)),          # vestido florido
+    ('vert', 'v_1000404575.mp4', 10.8, b(3)),          # blusa vermelha acenando
+    ('vert', 'v_1000404575.mp4', 20.95, b(3)),         # vestido florido
     ('vert', 'v_1000404575.mp4', 43.0, b(10)),         # blusa vinho
 ]
 usado = sum(r[3] for r in ROT)
 ROT += [('coral', CORAL, 36.5, T_TOTAL - usado)]       # plano geral do coral → cartão final por cima
-XF = 0.40                                              # dissolve (s), centrado no corte
+XF = 0.40                                              # dissolve (s): cada trecho precisa durar dur+XF sem outra pessoa entrar
 
 
 def blur(a, s):
