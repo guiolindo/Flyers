@@ -48,6 +48,20 @@ def texto(txt, f, track=0):
     return np.asarray(im.crop(im.getbbox())).astype(np.float32) / 255
 
 
+def texto_linha(txt, f, track=0):
+    """como texto(), mas corta só nas laterais: a altura é fixa (acentos, cedilha e J não mudam a posição da palavra)."""
+    d = ImageDraw.Draw(Image.new('L', (1, 1)))
+    larg = int(sum(d.textlength(c, font=f) for c in txt) + track * max(0, len(txt) - 1) + f.size)
+    im = Image.new('L', (larg, int(f.size * 1.45)))
+    dr = ImageDraw.Draw(im)
+    x = f.size // 4
+    for c in txt:
+        dr.text((x, int(f.size * .12)), c, font=f, fill=255)
+        x += d.textlength(c, font=f) + track
+    bb = im.getbbox()
+    return np.asarray(im.crop((bb[0], 0, bb[2], im.height))).astype(np.float32) / 255
+
+
 def ouro(a):
     t = np.linspace(0, 1, a.shape[0])[:, None, None]
     return np.dstack([OURO_A * (1 - t) + OURO_B * t * np.ones_like(a)[..., None], a])
@@ -103,15 +117,18 @@ def slide(palavra):
     y += LH + 26
     over(img, TOPO, (W - TOPO.shape[1]) // 2, y)
     # palavra: enorme, ouro, com sombra; encolhe se for longa (Comunhão, Coração)
-    pal = texto(palavra.upper(), F_PAL, 18)
-    if pal.shape[1] > W - 300:
+    pal = texto_linha(palavra.upper(), F_PAL, 18)                             # mesma linha de base em todos os slides
+    base = int(F_PAL.size * .12) + F_PAL.getmetrics()[0]                    # linha de base dentro da camada
+    s = 1.0
+    if pal.shape[1] > W - 300:                                              # palavra longa encolhe…
         s = (W - 300) / pal.shape[1]
         pal = cv2.resize(pal, (int(pal.shape[1] * s), int(pal.shape[0] * s)), interpolation=cv2.INTER_AREA)
     pal = np.pad(pal, 70)                                                   # margem: sombra e brilho não viram retângulo
     PAL = ouro(pal)
     yf = 430
     over(img, FRASE, (W - FRASE.shape[1]) // 2, yf)
-    yp = yf + FRASE.shape[0] + 70 - 70
+    BASE_Y = 830                                                            # …mas a base fica no mesmo lugar em todos
+    yp = BASE_Y - 70 - int(base * s)
     sh = np.zeros_like(PAL)
     sh[..., 3] = blur(PAL[..., 3], 16) * .8
     over(img, sh, (W - PAL.shape[1]) // 2, yp + 14)
@@ -120,7 +137,7 @@ def slide(palavra):
     img[gy:gy + PAL.shape[0], gx:gx + PAL.shape[1]] = 1 - (1 - img[gy:gy + PAL.shape[0], gx:gx + PAL.shape[1]]) * (1 - glow[..., None] * LUZ * .25)
     over(img, PAL, gx, gy)
     F = fio(700)
-    over(img, F, (W - F.shape[1]) // 2, min(H - 110, yp + PAL.shape[0] - 10))
+    over(img, F, (W - F.shape[1]) // 2, 915)                               # abaixo da cedilha e do J
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
 
 
