@@ -21,12 +21,16 @@ ap.add_argument('cenario')
 ap.add_argument('saida')
 ap.add_argument('--escala', type=float, default=1.0, help='tamanho da pessoa no cenário')
 ap.add_argument('--dy', type=float, default=0.0, help='desloca a pessoa (fração da altura)')
+ap.add_argument('--excluir', action='append', default=[], help='x0,y0,x1,y1 (px): tira do recorte (ex.: pano do cenário colado no corpo)')
 o = ap.parse_args()
 
 im = Image.open(o.foto).convert('RGB')
 a = np.asarray(im).astype(np.float32) / 255
 h, w = a.shape[:2]
 m = E.mascara(im)
+for r in o.excluir:
+    x0, y0, x1, y1 = [int(v) for v in r.split(',')]
+    m[y0:y1, x0:x1] = 0
 gm = E.guiada(m, a, 6)
 gm = np.clip((gm - .04) / .92, 0, 1)
 gm = np.minimum(gm, E.blur(cv2.erode(gm, np.ones((5, 5), np.uint8)), 1.2) * 1.02)          # tira 2 px de franja
@@ -34,7 +38,7 @@ dentro = (m > .9).astype(np.float32)
 num = np.dstack([E.blur(a[..., c] * dentro, 6) for c in range(3)])
 den = E.blur(dentro, 6)[..., None]
 cor_dentro = np.where(den > 1e-3, num / np.maximum(den, 1e-3), a)
-franja = np.clip(1 - gm, 0, 1) * (gm > .02)
+franja = np.clip((.97 - E.guiada(m, a, 3)) / .35, 0, 1) * (cv2.dilate((m > .3).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)   # faixa da borda: troca a cor da parede antiga pela cor de dentro
 a = a * (1 - franja[..., None]) + cor_dentro * franja[..., None]
 bg = np.asarray(Image.open(o.cenario).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
 # galpão bem mais escuro (meios-tons afundam; os fachos e as manchas de sol continuam claros)
@@ -72,31 +76,59 @@ pessoa = pessoa + det * (.45 * (1 - .85 * sk))[..., None]
 # ---- sombras no chão (antes de pôr a pessoa)
 som = np.zeros((h, w), np.float32)
 proj = np.zeros((h, w), np.float32)
-n_, lab = cv2.connectedComponents((gm > .5).astype(np.uint8))
+poca = np.zeros((h, w), np.float32)
+nucleo = np.zeros((h, w), np.float32)
+# pé por pé: componentes da máscara só na metade de baixo (as pernas se separam mesmo quando os corpos se encostam)
+pernas = ((gm > .5) & (yy > h * .55)).astype(np.uint8)
+n_, lab = cv2.connectedComponents(pernas)
+solas = []
 for k in range(1, n_):
     comp = (lab == k)
-    if comp.sum() < gm.size * .02:
+    if comp.sum() < gm.size * .004:
         continue
     yk, xk = np.nonzero(comp)
-    pe = int(np.percentile(yk, 99.7))
-    if pe >= h - 6:                                                   # pés fora do quadro: sem sombra de contato
+    y_fundo = np.percentile(yk, 99.5)
+    if y_fundo < h * .72:                                           # não é pé (ex.: ponta do cano)
         continue
-    perto = yk > pe - h * .03
-    cxk = int(np.median(xk[perto]))
-    larg = int((np.percentile(xk[perto], 98) - np.percentile(xk[perto], 2)) * .7) + 20
-    cv2.ellipse(som, (cxk, pe - 3), (larg, int(h * .010)), 0, 0, 360, 1, -1)
-    ck = comp.astype(np.float32)
-    pr = cv2.warpAffine(ck, np.float32([[1, -.9, .9 * pe], [0, .18, pe * .82]]), (w, h))   # luz da direita → sombra deitada p/ esquerda
-    proj = np.maximum(proj, pr * (yy > pe - h * .04))
-som = E.blur(som, w * .010) * .85
-proj = E.blur(proj, w * .01) * .40
+    baixo = comp & (yy > y_fundo - h * .10)                         # só a parte dos pés
+    cols = np.nonzero(baixo.any(0))[0]
+    if not len(cols):
+        continue
+    grupos, ini = [], cols[0]                                       # separa os tênis por colunas vazias
+    for c0, c1 in zip(cols[:-1], cols[1:]):
+        if c1 - c0 > 6:
+            grupos.append((ini, c0)); ini = c1
+    grupos.append((ini, cols[-1]))
+    for g0, g1 in grupos:
+        if g1 - g0 < w * .02:
+            continue
+        sub = baixo[:, g0:g1 + 1]
+        ys_ = np.nonzero(sub.any(1))[0]
+        solas.append(((g0 + g1) // 2, int(ys_.max()), (g1 - g0) // 2, comp))
+for cxk, pe, meia, comp in solas:
+    if pe >= h - 6:                                                   # pé fora do quadro
+        continue
+    cv2.ellipse(som, (cxk, pe - int(h * .004)), (int(meia * 1.0) + 6, int(h * .005)), 0, 0, 360, 1, -1)
+    cv2.ellipse(nucleo, (cxk, pe - int(h * .002)), (int(meia * .85), max(3, int(h * .0022))), 0, 0, 360, 1, -1)   # onde a sola toca
+    poca = np.maximum(poca, np.exp(-(((xx - cxk + w * .04) / (w * .30)) ** 2 + ((yy - pe) / (h * .07)) ** 2)))
+for k in range(1, n_):
+    comp = (lab == k)
+    if comp.sum() < gm.size * .004:
+        continue
+    pe = int(np.percentile(np.nonzero(comp)[0], 99.5))
+    if h * .72 < pe < h - 6:
+        pr = cv2.warpAffine(comp.astype(np.float32), np.float32([[1, -.9, .9 * pe], [0, .18, pe * .82]]), (w, h))
+        proj = np.maximum(proj, pr)
+bg = E.tela(bg, poca[..., None] * np.array([1.0, .82, .62]) * .30)
+som = np.maximum(E.blur(som, w * .006) * .75, E.blur(nucleo, 2.5) * .92)
+proj = E.blur(proj, w * .01) * .35
 fundo = bg * (1 - np.clip(som + proj, 0, .9)[..., None])
 
 # ---- composição + light wrap + contraluz
 img = fundo * (1 - gm[..., None]) + pessoa * gm[..., None]
-borda_int = np.clip(gm - cv2.erode(gm, np.ones((15, 15), np.uint8)), 0, 1)
+borda_int = np.clip(gm - cv2.erode(gm, np.ones((9, 9), np.uint8)), 0, 1)
 bg_borr = np.dstack([E.blur(bg[..., c], w * .02) for c in range(3)])
-img = E.tela(img, (E.blur(borda_int, 3) * .22)[..., None] * bg_borr * np.clip((E.luma(bg_borr)[..., None] - .25) * 2, 0, 1))
+img = E.tela(img, (borda_int * gm * .18)[..., None] * bg_borr * np.clip((E.luma(bg_borr)[..., None] - .25) * 2, 0, 1))
 LX, LY = w * 1.1, h * .15
 gx = cv2.Sobel(gm, cv2.CV_32F, 1, 0, ksize=7)
 gy = cv2.Sobel(gm, cv2.CV_32F, 0, 1, ksize=7)
@@ -104,9 +136,9 @@ dx, dy = LX - xx, LY - yy
 lado = np.clip(-(gx * dx + gy * dy) / (np.hypot(dx, dy) + 1e-3), 0, None)
 if (lado > 0).any():
     lado = lado / (np.percentile(lado[lado > 0], 96) + 1e-6)
-rim = E.blur(np.clip(lado, 0, 1) * borda_int, 2.0)
+rim = E.blur(np.clip((lado - .25) / .75, 0, 1) * borda_int * gm, 1.5)                        # só o lado da janela, dentro da pessoa
 img = E.tela(img, rim[..., None] * FRIO * 1.1)
-img = E.tela(img, E.blur(rim, 16)[..., None] * FRIO * .35)
+img = E.tela(img, E.blur(rim, 10)[..., None] * FRIO * .12)
 
 # ---- névoa do chão na frente dos pés (mesma névoa do cenário)
 FOG = E.FOG
@@ -119,7 +151,7 @@ y0 = min(h, pe_y + int(h * .04)) - fh
 cam[max(0, y0):y0 + fh] = np.clip((f[max(0, -y0):] - .06) / .8, 0, 1)[:min(fh, h - max(0, y0))]
 luz_x = np.clip(xx / w, 0, 1) ** 1.5
 cor_n = FRIO * (.12 + .45 * luz_x)[..., None]
-k = (cam * .55)[..., None]
+k = (E.blur(cam, 6) * .32)[..., None]
 img = img * (1 - k * .5) + cor_n * k * .5
 img = E.tela(img, k * cor_n * .6)
 

@@ -45,14 +45,32 @@ def tela(a, c):
 
 
 _SESSAO = None
+_SESSAO_P = None
 
 
 def mascara(im):
-    global _SESSAO
+    import gc
     from rembg import remove, new_session
-    if _SESSAO is None:
-        _SESSAO = new_session('birefnet-general-lite')          # pega a pessoa E a arma na mão
-    m = np.asarray(remove(im, session=_SESSAO, only_mask=True)).astype(np.float32) / 255
+    sess = new_session('birefnet-general-lite')                 # pega a pessoa E a arma na mão
+    m = np.asarray(remove(im, session=sess, only_mask=True)).astype(np.float32) / 255
+    del sess
+    gc.collect()                                                # um modelo por vez (memória)
+    # o modelo geral às vezes leva junto pedaço do cenário (pano de camuflagem). Cruza com a máscara de PESSOAS:
+    # fora delas só fica o que parece arma (escuro ou com cor); o que é claro e cinza (pano/parede) sai.
+    sess = new_session('birefnet-portrait')
+    mp = np.asarray(remove(im, session=sess, only_mask=True)).astype(np.float32) / 255
+    del sess
+    gc.collect()
+    a = np.asarray(im).astype(np.float32) / 255
+    perto = cv2.dilate((mp > .5).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    resto = ((m > .5) & ~perto).astype(np.uint8)
+    n, lab = cv2.connectedComponents(resto)
+    hsv = cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGB2HSV_FULL).astype(np.float32) / 255
+    cinza_claro = (hsv[..., 1] < .16) & (luma(a) > .28)
+    for k in range(1, n):
+        bl = lab == k
+        if bl.sum() > 400 and cinza_claro[bl].mean() > .30:          # pano/parede: some inteiro
+            m[cv2.dilate(bl.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0] = 0
     return m
 
 

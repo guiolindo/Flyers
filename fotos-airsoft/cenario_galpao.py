@@ -265,7 +265,7 @@ cam.data.sensor_height = 36
 cam.data.lens = 26 * 1.0                                               # 26 mm equivalente (celular)
 cam.data.dof.use_dof = True
 cam.data.dof.focus_distance = FOCO
-cam.data.dof.aperture_fstop = 4.0                                   # celular: fundo só levemente desfocado
+cam.data.dof.aperture_fstop = 8.0                                   # equivalente de celular: fundo quase nítido
 
 # quinas chanfradas em tudo (caixa perfeita denuncia 3D)
 for ob in list(cena.objects):
