@@ -39,6 +39,35 @@ def tela(a, c):
 foto, masc, saida = sys.argv[1:4]
 u8 = np.asarray(Image.open(foto).convert('RGB'))
 u8 = cv2.fastNlMeansDenoisingColored(u8, None, 3, 5, 7, 21)            # ruído de foto noturna, leve
+
+# placas removidas ANTES de tudo (assim o reflexo no chão também sai sem placa). Preenchimento continua o
+# para-choque linha por linha (vincos e frisos horizontais seguem), com o grão do entorno e borda suavizada.
+PLACAS = [(940, 1220, 1380, 1386), (2770, 1158, 3150, 1306)] if (len(sys.argv) > 5 and sys.argv[5] == 'sem_placa') else []
+
+
+def tirar_placa(img, x0, y0, x1, y1, faixa=10):
+    """preenche a placa continuando o para-choque linha a linha e emenda por gradiente (Poisson / seamlessClone),
+    que ajusta o tom nas 4 bordas sem costura; depois devolve o grão do entorno."""
+    f = img.astype(np.float32)
+    esq = f[y0:y1, x0 - faixa:x0].mean(1)
+    dir_ = f[y0:y1, x1:x1 + faixa].mean(1)
+    t = np.linspace(0, 1, x1 - x0)[None, :, None]
+    fill = esq[:, None, :] * (1 - t) + dir_[:, None, :] * t
+    src = f.copy()
+    src[y0:y1, x0:x1] = cv2.GaussianBlur(fill, (0, 0), 1.0)
+    mk = np.zeros(img.shape[:2], np.uint8)
+    mk[y0 - 6:y1 + 6, x0 - 6:x1 + 6] = 255
+    centro = ((x0 + x1) // 2, (y0 + y1) // 2)
+    out = cv2.seamlessClone(np.clip(src, 0, 255).astype(np.uint8), img, mk, centro, cv2.NORMAL_CLONE).astype(np.float32)
+    ref = f[y0:y1, x0 - 40:x0]
+    sd = (ref - cv2.GaussianBlur(ref, (0, 0), 2)).std(axis=(0, 1))
+    g = cv2.GaussianBlur(np.random.default_rng(x0).standard_normal((y1 - y0, x1 - x0, 3)).astype(np.float32), (0, 0), .7)
+    out[y0:y1, x0:x1] += g * sd * .6
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+for x0, y0, x1, y1 in PLACAS:
+    u8 = tirar_placa(u8, x0, y0, x1, y1)
 a = u8.astype(np.float32) / 255
 h, w = a.shape[:2]
 m = np.load(masc).astype(np.float32)
@@ -175,7 +204,7 @@ a = a + (a - np.dstack([blur(a[..., c], 1.2) for c in range(3)])) * .12
 g = np.random.default_rng(9).standard_normal((h, w)).astype(np.float32)
 a = a + blur(g, .8)[..., None] * .014 * (1 - np.abs(L - .5))
 out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
-saida = saida.replace('.jpg', f'_{MODO}.jpg')
+saida = saida.replace('.jpg', f'_{MODO}' + ('_sem_placa' if PLACAS else '') + '.jpg')
 out.save(saida, quality=95)
 out.resize((1920, 1080), Image.LANCZOS).save(saida.replace('.jpg', '_1920.jpg'), quality=95)
 # corte cinema 1,91:1 (paisagem do Instagram): tira parte do chão da frente, carros maiores
