@@ -57,7 +57,30 @@ cb = np.full(w, -1, np.int32)
 cols = carro.any(0)
 cb[cols] = h - 1 - np.argmax(carro[::-1, cols], axis=0)
 xs = np.nonzero(cols)[0]
-contato = np.interp(np.arange(w), xs, cv2.blur(cb[cols].astype(np.float32)[None], (61, 1))[0]).astype(np.float32)
+# linha do chão de cada carro = RETA pelos dois pneus da frente (o fundo do para-choque sobe e desce e entortava o
+# reflexo). Carros separados pelas colunas onde a máscara "afina" entre eles.
+contato = np.interp(np.arange(w), xs, cb[cols].astype(np.float32)).astype(np.float32)
+CARROS = [(.045, .462), (.455, .870)]                                   # BMW, Corolla (fração da largura)
+linhas = []
+for f0, f1 in CARROS:
+    x0, x1 = int(f0 * w), int(f1 * w)
+    seg = cb[x0:x1].astype(np.float32)
+    n = x1 - x0
+    e = np.argmax(np.where(np.arange(n) < n * .35, seg, -1)) + x0          # pneu esquerdo (ponto mais baixo)
+    d = np.argmax(np.where(np.arange(n) > n * .65, seg, -1)) + x0          # pneu direito
+    ye, yd = float(cb[e]), float(cb[d])
+    linhas.append((x0, x1, e, ye, d, yd))
+    print('carro', f0, 'pneus', (e, ye), (d, yd))
+reta = np.zeros(w, np.float32)
+peso = np.zeros(w, np.float32)
+for x0, x1, e, ye, d, yd in linhas:
+    xsr = np.arange(w)
+    r = ye + (yd - ye) * (xsr - e) / max(1, d - e)
+    pw = np.clip(np.minimum(xsr - x0, x1 - xsr) / (w * .02), 0, 1)      # junção suave entre os carros
+    reta += r * pw
+    peso += pw
+contato = np.where(peso > 1e-3, reta / np.maximum(peso, 1e-3), contato).astype(np.float32)
+contato = cv2.blur(contato[None], (41, 1))[0]
 chao_y = float(np.median(cb[cols]))
 
 # 1) arredores: picape vermelha e carro cortado sem cor; céu/prédios mais escuros e frios, luzes preservadas
@@ -98,16 +121,16 @@ mrefl = cv2.remap(gm, map_x, map_y, cv2.INTER_LINEAR)
 if MODO == 'espelho':
     refl = cv2.blur(refl, (3, 31))
     mrefl = cv2.blur(mrefl, (3, 31))
-    queda = np.clip(1 - dist / (h * .26), 0, 1) ** 1.6 * (dist > 0)
-    alfa = (mrefl * queda * .50 * env)[..., None]
+    queda = np.clip(1 - dist / (h * .48), 0, 1) ** 1.3 * (dist > 0)
+    alfa = (mrefl * queda * .58 * env)[..., None]
     a = a * (1 - alfa) + srgb(lin(refl) * .75) * alfa
     claros = np.clip((luma(refl) - .55) / .35, 0, 1) * mrefl * queda * env
     a = tela(a, (claros * .45)[..., None] * refl)
 else:
     refl = cv2.blur(refl, (5, int(h * .07)))
     mrefl = cv2.blur(mrefl, (5, int(h * .07)))
-    queda = np.clip(1 - dist / (h * .30), 0, 1) ** 1.3 * (dist > 0)
-    alfa = (mrefl * queda * .38 * env)[..., None]
+    queda = np.clip(1 - dist / (h * .48), 0, 1) ** 1.2 * (dist > 0)
+    alfa = (mrefl * queda * .42 * env)[..., None]
     a = a * (1 - alfa) + srgb(lin(refl) * .7) * alfa
     claros = np.clip((luma(fonte) - .62) / .3, 0, 1)
     riscos = cv2.blur(cv2.remap(claros, map_x, map_y, cv2.INTER_LINEAR), (9, int(h * .16)))
