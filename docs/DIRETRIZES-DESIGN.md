@@ -118,3 +118,14 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
 - A checagem do Camp vale para TODA arte: nada de texto sobre texto; ver a arte em 300 px e ler em 3 s ANTES de entregar.
 - Avaliar o resultado pela **leitura**, não pela técnica ("o entrelaçado ficou limpo" não importa se não se lê).
 - Não pintar tudo da mesma cor: título, data e destaques precisam de contraste entre si (no Camp: creme + laranja).
+
+## 10. Edição de foto: julgar contra o padrão profissional, não contra a versão anterior (airsoft, 19–20/12/2026)
+"Cenário extremamente irreal, recorte ruim, não tem qualquer integração… Você olhou o que fez?"
+- Cenário 3D procedural (caixas, contêineres) + pessoa recortada = maquete colada, mesmo com textura real e perspectiva
+  calculada. Escuro e desfoque não escondem isso.
+- A luz da foto original (frente, chapada, sala pequena) não vira contraluz de galpão com "rim" pintado: integração
+  exige luz/cor do ambiente na pessoa, sombras coerentes, reflexo, pés pisando de verdade.
+- Caminho que funciona: **trabalhar sobre o ambiente REAL** (limpar distrações, escurecer, fumaça real, cor de cinema)
+  ou, se trocar o fundo, usar **foto real** com luz parecida. Inventar cenário inteiro sem modelo de IA = não fazer.
+- Antes de entregar: comparar lado a lado com uma foto profissional de referência. "Melhorou em relação à anterior"
+  não é critério de entrega.
