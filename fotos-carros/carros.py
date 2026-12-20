@@ -79,10 +79,40 @@ a = a * (1 - .65 * queima[..., None])
 chao = np.clip((yy - chao_y) / (h - chao_y), 0, 1) * env
 a = srgb(lin(a) * (1 - .55 * chao ** .8)[..., None])
 
-# 3) asfalto REAL (seco, como na foto): só mais escuro e com o granulado suavizado (sem efeito "molhado" inventado)
+# 3) reflexo no asfalto — duas versões de teste que o Guilherme gostou (escolher por argumento):
+#    espelho: reflexo dos carros definido (até a placa aparece), escurecido, sumindo para a frente;
+#    faixas:  reflexo esticado na vertical (riscos de luz), sem forma definida.
+MODO = sys.argv[4] if len(sys.argv) > 4 else 'espelho'
 chao2 = np.clip((yy - contato[None, :] + h * .005) / (h * .02), 0, 1) * env
 liso = cv2.bilateralFilter((np.clip(a, 0, 1) * 255).astype(np.uint8), 15, 60, 15).astype(np.float32) / 255
 a = a * (1 - chao2[..., None] * .8) + liso * chao2[..., None] * .8
+ys_src = 2 * contato[None, :] - yy
+dist = (yy - contato[None, :])
+rng = np.random.default_rng(4)
+ruido = cv2.resize(blur(rng.standard_normal((h // 8, w // 8)).astype(np.float32), 2), (w, h)) * w * .0025
+map_x = (xx + ruido).astype(np.float32)
+map_y = np.clip(ys_src + ruido * .5, 0, h - 1).astype(np.float32)
+fonte = a.copy()
+refl = cv2.remap(fonte, map_x, map_y, cv2.INTER_LINEAR)
+mrefl = cv2.remap(gm, map_x, map_y, cv2.INTER_LINEAR)
+if MODO == 'espelho':
+    refl = cv2.blur(refl, (3, 31))
+    mrefl = cv2.blur(mrefl, (3, 31))
+    queda = np.clip(1 - dist / (h * .26), 0, 1) ** 1.6 * (dist > 0)
+    alfa = (mrefl * queda * .50 * env)[..., None]
+    a = a * (1 - alfa) + srgb(lin(refl) * .75) * alfa
+    claros = np.clip((luma(refl) - .55) / .35, 0, 1) * mrefl * queda * env
+    a = tela(a, (claros * .45)[..., None] * refl)
+else:
+    refl = cv2.blur(refl, (5, int(h * .07)))
+    mrefl = cv2.blur(mrefl, (5, int(h * .07)))
+    queda = np.clip(1 - dist / (h * .30), 0, 1) ** 1.3 * (dist > 0)
+    alfa = (mrefl * queda * .38 * env)[..., None]
+    a = a * (1 - alfa) + srgb(lin(refl) * .7) * alfa
+    claros = np.clip((luma(fonte) - .62) / .3, 0, 1)
+    riscos = cv2.blur(cv2.remap(claros, map_x, map_y, cv2.INTER_LINEAR), (9, int(h * .16)))
+    cor_r = cv2.blur(cv2.remap(fonte, map_x, map_y, cv2.INTER_LINEAR), (9, int(h * .16)))
+    a = tela(a, (riscos * queda * env * 1.6)[..., None] * cor_r)
 
 # céu: preto chapado → azul-marinho profundo, com o brilho da cidade perto do horizonte (luzes ficam como estão)
 hsv2 = cv2.cvtColor((np.clip(a, 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2HSV_FULL).astype(np.float32) / 255
@@ -122,6 +152,7 @@ a = a + (a - np.dstack([blur(a[..., c], 1.2) for c in range(3)])) * .12
 g = np.random.default_rng(9).standard_normal((h, w)).astype(np.float32)
 a = a + blur(g, .8)[..., None] * .014 * (1 - np.abs(L - .5))
 out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+saida = saida.replace('.jpg', f'_{MODO}.jpg')
 out.save(saida, quality=95)
 out.resize((1920, 1080), Image.LANCZOS).save(saida.replace('.jpg', '_1920.jpg'), quality=95)
 # corte cinema 1,91:1 (paisagem do Instagram): tira parte do chão da frente, carros maiores
