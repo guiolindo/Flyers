@@ -1,0 +1,132 @@
+"""Retoque automotivo noturno sobre a foto REAL (BMW e Corolla) — nada colado (lição das fotos de airsoft).
+O que um retocador de carro faria nesta foto:
+  * asfalto molhado: o capô do Corolla tem gotas de chuva → choveu. Reflexo de cada carro espelhado na própria linha dos
+    pneus (coluna por coluna), desfocado na vertical, com leve ondulação, sumindo para a frente. Sutil.
+  * arredores: picape vermelha e carro cortado à esquerda sem cor e no escuro (tiram a atenção); céu/prédios frios e
+    escuros, mas as luzes (janelas, postes, a estrela do poste) continuam acesas.
+  * asfalto da frente mais escuro (o olho vai para os carros).
+  * carros: clareza na lataria, brilhos especulares realçados, grade e faróis definidos; cor natural.
+  * acabamento: split-tone frio/quente, curva S, vinheta, grão fino.
+uso: python3 fotos-carros/carros.py foto.jpg mascara.npy saida.jpg
+"""
+import sys
+import numpy as np
+import cv2
+from PIL import Image
+
+
+def blur(a, s):
+    return cv2.GaussianBlur(a, (0, 0), max(.5, s))
+
+
+def lin(a):
+    return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+
+
+def srgb(a):
+    a = np.clip(a, 0, 1)
+    return np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055)
+
+
+def luma(a):
+    return a[..., 0] * .2126 + a[..., 1] * .7152 + a[..., 2] * .0722
+
+
+def tela(a, c):
+    return 1 - (1 - a) * (1 - np.clip(c, 0, 1))
+
+
+foto, masc, saida = sys.argv[1:4]
+u8 = np.asarray(Image.open(foto).convert('RGB'))
+u8 = cv2.fastNlMeansDenoisingColored(u8, None, 3, 5, 7, 21)            # ruído de foto noturna, leve
+a = u8.astype(np.float32) / 255
+h, w = a.shape[:2]
+m = np.load(masc).astype(np.float32)
+m = cv2.resize(m, (w, h)) if m.shape != (h, w) else m
+try:
+    gm = np.clip(cv2.ximgproc.guidedFilter(a, m, 6, 1e-4), 0, 1)
+except AttributeError:
+    gm = blur(m, 1.5)
+carro = (m > .5)
+gq = blur(cv2.erode(carro.astype(np.float32), np.ones((7, 7), np.uint8)), 2.5)   # o escurecimento entra 3 px: sem contorno claro
+yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+env = 1 - gm
+
+# linha de contato (pneus) por coluna: a última linha do carro em cada coluna, suavizada
+cb = np.full(w, -1, np.int32)
+cols = carro.any(0)
+cb[cols] = h - 1 - np.argmax(carro[::-1, cols], axis=0)
+xs = np.nonzero(cols)[0]
+contato = np.interp(np.arange(w), xs, cv2.blur(cb[cols].astype(np.float32)[None], (61, 1))[0]).astype(np.float32)
+chao_y = float(np.median(cb[cols]))
+
+# 1) arredores: picape vermelha e carro cortado sem cor; céu/prédios mais escuros e frios, luzes preservadas
+hsv = cv2.cvtColor(u8, cv2.COLOR_RGB2HSV_FULL).astype(np.float32) / 255
+vermelho = np.clip(1 - np.minimum(hsv[..., 0], 1 - hsv[..., 0]) / .06, 0, 1) * np.clip((hsv[..., 1] - .30) / .2, 0, 1)
+L = luma(a)[..., None]
+dess = np.clip(.55 + .40 * vermelho[..., None], 0, .95) * env[..., None]
+a = a * (1 - dess) + L * dess
+luzes = np.clip((luma(a) - .72) / .2, 0, 1)                                # janelas, postes: continuam acesas
+escurece = (.45 + .55 * luzes) * (1 - gq) + gq
+a = srgb(lin(a) * escurece[..., None])
+a = a * (1 - env[..., None] * .5) + np.clip(a * np.array([.92, .98, 1.06]), 0, 1) * env[..., None] * .5
+borda_esq = np.clip(1 - xx / (w * .07), 0, 1)                              # carro cortado na esquerda
+borda_dir = np.clip((xx / w - .86) / .10, 0, 1) * np.clip(1 - (yy / h - .90) / .1, 0, 1)   # picape
+queima = np.clip(blur(np.maximum(borda_esq, borda_dir * (1 - gm)), w * .01), 0, 1) * env
+a = a * (1 - .65 * queima[..., None])
+
+# 2) asfalto: frente mais escura (gradiente a partir da linha dos pneus)
+chao = np.clip((yy - chao_y) / (h - chao_y), 0, 1) * env
+a = srgb(lin(a) * (1 - .55 * chao ** .8)[..., None])
+
+# 3) asfalto REAL (seco, como na foto): só mais escuro e com o granulado suavizado (sem efeito "molhado" inventado)
+chao2 = np.clip((yy - contato[None, :] + h * .005) / (h * .02), 0, 1) * env
+liso = cv2.bilateralFilter((np.clip(a, 0, 1) * 255).astype(np.uint8), 15, 60, 15).astype(np.float32) / 255
+a = a * (1 - chao2[..., None] * .8) + liso * chao2[..., None] * .8
+
+# céu: preto chapado → azul-marinho profundo, com o brilho da cidade perto do horizonte (luzes ficam como estão)
+hsv2 = cv2.cvtColor((np.clip(a, 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2HSV_FULL).astype(np.float32) / 255
+textura = blur(np.abs(luma(a) - blur(luma(a), 3)), 6)
+ceu = (luma(a) < .10) & (textura < .02) & (yy < h * .42)
+ceu = blur(ceu.astype(np.float32), w * .006) * env * (1 - np.clip((luma(a) - .1) / .1, 0, 1))
+t = np.clip(yy / (h * .40), 0, 1)[..., None]
+cor_ceu = np.array([.012, .022, .055]) * (1 - t) + np.array([.055, .060, .085]) * t
+a = a * (1 - ceu[..., None] * .85) + cor_ceu * ceu[..., None] * .85
+# distrações do fundo: placa "A" e estrutura metálica do canto superior direito
+for x0, y0, x1, y1, f in ((.605, .06, .675, .22, .7), (.90, .0, 1.0, .20, .6)):
+    q = np.zeros((h, w), np.float32)
+    q[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = 1
+    q = blur(q, w * .012) * env
+    a = a * (1 - f * q[..., None])
+
+# 4) carros: clareza, brilhos especulares, cor natural
+det = a - np.dstack([blur(a[..., c], w * .005) for c in range(3)])
+a = a + det * (.28 * gm)[..., None]
+espec = np.clip((luma(a) - .65) / .3, 0, 1) * gm
+a = tela(a, (espec * .24)[..., None])
+linhas = np.clip(blur(espec, 3) - blur(espec, 18), 0, 1)                    # vincos e contornos da carroceria
+a = tela(a, (linhas * .12)[..., None])
+L = luma(a)[..., None]
+a = a * (1 - gm[..., None] * .3) + (L + (a - L) * 1.12) * gm[..., None] * .3   # um pouco mais de cor na lataria
+
+# 5) acabamento
+L = luma(a)[..., None]
+ws, wh = (1 - L) ** 2 * .45, L ** 2 * .30
+a = a * (1 - ws) + np.clip(a * np.array([.86, .97, 1.08]), 0, 1) * ws
+a = a * (1 - wh) + np.clip(a * np.array([1.05, 1.0, .94]), 0, 1) * wh
+a = a + (a - a * a) * (a - .5) * .85
+a = a * .975 + .012
+v = np.hypot((xx - w * .48) / (w * .62), (yy - h * .52) / (h * .62))
+a = a * (1 - .45 * np.clip(v - .42, 0, 1) ** 1.2)[..., None]
+a = a + (a - np.dstack([blur(a[..., c], 1.2) for c in range(3)])) * .12
+g = np.random.default_rng(9).standard_normal((h, w)).astype(np.float32)
+a = a + blur(g, .8)[..., None] * .014 * (1 - np.abs(L - .5))
+out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+out.save(saida, quality=95)
+out.resize((1920, 1080), Image.LANCZOS).save(saida.replace('.jpg', '_1920.jpg'), quality=95)
+# corte cinema 1,91:1 (paisagem do Instagram): tira parte do chão da frente, carros maiores
+ch = int(w / 1.91)
+y0 = int(np.clip(chao_y + (h - chao_y) * .55 - ch, 0, h - ch))
+out.crop((0, y0, w, y0 + ch)).resize((1080, 566), Image.LANCZOS).save(saida.replace('.jpg', '_insta.jpg'), quality=95)
+out.crop((0, y0, w, y0 + ch)).save(saida.replace('.jpg', '_cinema.jpg'), quality=95)
+print(saida, 'linha do chão', chao_y)
