@@ -228,3 +228,6 @@ em pessoa solo, lembra de todas as regras?"
 - **"Vc está preso num loop de só obedecer, mas não ter criatividade… mais fotos, mais tipos de coisas"** → propor conceitos por conta própria, não repetir o último exemplo.
   Nasceu a série "Especiais" (`criativas.json`, extras: não substituem a normal): balões na frente (7271), sinuca de cinema (7382), jardim com luz de trás (7378),
   dança com parede escura (7036), abraço e beijo do pai em preto e branco (6991, 6902). Reprovado por mim: raios finos e poeira (cara de aplicativo).
+- **"Pode criar mais, use toda a criatividade… quando for preto e branco, deixar duplicado, um com cor e outra tratada pra preto e branco"** → regra: P&B SEMPRE em dupla com a colorida, mesmo corte (`nome.JPG` + `nome_PB.JPG`).
+  Série com 18 cenas / 29 arquivos em `criativas.json` (campo `foto` = arquivo de origem). `seletiva` = só o buquê em cor. Descartadas: entrada (6987, tremida), salão (7029), saia e tênis.
+  Manchas de luz do DJ tiradas em 7139 e 7154 (`retoques.json`), também na versão normal.

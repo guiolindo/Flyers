@@ -6,7 +6,7 @@ import io, json, os, sys
 import cv2, numpy as np, piexif
 from PIL import Image, ImageOps
 from editar import rampa, pessoas
-PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None, chao=[.55, 1.0], feixes=None, poeira=None, foco=None, pb=0, inteira=0, todos=0, teto_fundo=None, alvo=.30, leve=0)
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None, chao=[.55, 1.0], feixes=None, poeira=None, foco=None, pb=0, seletiva=None, foto=None, inteira=0, todos=0, teto_fundo=None, alvo=.30, leve=0)
 B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
 
 
@@ -166,9 +166,15 @@ def visual(im, m, **o):
     yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - W / 2) / (W * .62), (yy - H * .48) / (H * .68))
     x *= (1 - .16 * cv2.resize(rampa(d, .65, 1.35).astype(np.float32), (W, H)))[..., None]
     x += (x - B(x, .9 * k)) * ((0 if o['leve'] else .45) * m)[..., None]
+    cor = x
     if o['pb']:                                     # preto e branco de filme: pele clara, sombra cheia, grao fino
         g = np.clip(x, 0, 1) @ np.float32([.46, .42, .12]); g = g + .06 * np.sin((g - .5) * 2 * np.pi); gr = B(np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32), .55 * k)
         g = g + gr / gr.std() * .016 * (1 - np.abs(g - .45)); x = g[..., None] * np.float32([1.012, 1., .982])
+        if o['seletiva']:                           # so o buque em cor: [x, y, rx, ry] onde o vermelho/verde/amarelo fica
+            a, b, c, d = o['seletiva']; yy, xx = np.mgrid[0:H:4, 0:W:4].astype(np.float32) / k; w = 1 - rampa(np.hypot((xx - a) / c, (yy - b) / d), .88, 1.08); w = cv2.resize(w.astype(np.float32), (W, H))
+            q = cv2.cvtColor(np.clip(cor, 0, 1).astype(np.float32), cv2.COLOR_RGB2YCrCb); flor = np.maximum.reduce([rampa(q[..., 1], .625, .675), rampa(cor[..., 1] - cor[..., 0], 0, .05), rampa(.33 - q[..., 2], 0, .05)])   # pele fica em P&B
+            w = w * np.clip(B(cv2.morphologyEx(flor.astype(np.float32), cv2.MORPH_CLOSE, np.ones((7, 7))), 1.2 * k), 0, 1)
+            x = x * (1 - w[..., None]) + np.clip(cor, 0, 1) * w[..., None]
     x = np.clip(x, 0, 1)
     if o['corte']: a, b, c, d = [int(v * k) for v in o['corte']]; x = x[b:d, a:c]
     return (x * 255 + .5).astype(np.uint8)
@@ -186,5 +192,6 @@ def grava(x, ent, sai):
 if __name__ == '__main__':
     e, mm, sd, j, *so = sys.argv[1:]; A = json.load(open(j)); os.makedirs(sd, exist_ok=True)
     for n in so or A:
-        im = np.asarray(ImageOps.exif_transpose(Image.open(f'{e}/{n}')).convert('RGB'))
-        grava(visual(im, np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), **{'pasta': e, **A.get(n, {})}), f'{e}/{n}', f'{sd}/{n}'); print(n, flush=True)
+        o = A.get(n, {}); f = o.get('foto') or n                    # 'foto': arquivo de origem quando a saida tem outro nome
+        im = np.asarray(ImageOps.exif_transpose(Image.open(f'{e}/{f}')).convert('RGB'))
+        grava(visual(im, np.asarray(Image.open(f'{mm}/{f[:-4]}.png').convert('L')), **{'pasta': e, **o}), f'{e}/{f}', f'{sd}/{n}'); print(n, flush=True)
