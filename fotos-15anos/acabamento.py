@@ -61,6 +61,8 @@ def acaba(im, m, **o):
     c1, c0 = np.hypot(a, b), np.hypot(wa, wb) + 1e-3; dh = np.degrees(np.arccos(np.clip((a * wa + b * wb) / (c1 * c0 + 1e-3), -1, 1)))
     wl = (1 - r_(dh, 14, 26)) * r_(c1 / c0, .42, .68) * (1 - r_(c1 / c0, 1.4, 1.75)) * r_(n, .03, .12)     # mais amarelo que a parede = balao/fita dourada: fica * r_(q2[..., 0], 8, 20)
     dentro = cv2.erode((m2 > .95).astype(np.uint8), np.ones((7, 7))).astype(np.float32); wl = wl * (1 - B(dentro, 1.5))
+    if o.get('mesa'):                               # [[x,y],...] em 1800, contorno de cima da mesa: abaixo dele nao e parede
+        ll = np.interp(np.arange(W2) * 1800 / max(W2, H2), *zip(*o['mesa'])).astype(np.float32)[None] * max(W2, H2) / 1800; wl = wl * (1 - r_(np.mgrid[0:H2, 0:W2][0], ll - 4, ll + 4))
     wl = np.clip(up(B(wl.astype(np.float32), .8)), 0, 1); an = np.degrees(np.arctan2(B(lab[..., 2], 1.2 * k), B(lab[..., 1], 1.2 * k))); cr = np.hypot(lab[..., 1], lab[..., 2])
     bb = lab[..., 2]; lab[..., 2] = bb - np.maximum(bb - 9, 0) * (.35 + .8 * o['parede']) * wl; lab[..., 1] += np.maximum(1.5 - lab[..., 1], 0) * .6 * wl
     # volume: contraste medio na luz (sem mexer em ruido fino); no rosto quase nada
