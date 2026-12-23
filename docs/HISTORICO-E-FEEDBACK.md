@@ -295,3 +295,7 @@ em pessoa solo, lembra de todas as regras?"
 - **Rosto (23/12/2026, conferência final):** as médias gerais estavam boas, mas os rostos tinham ficado chapados e sem calor perto da versão do Drive.
   Só apareceu comparando rosto a rosto, em recorte. `contraste.py` agora devolve luz (`luz_rosto`) e volume/cor (`vida_rosto`) da pele. Nas fotos dela sozinha, editadas à mão, o reforço não roda.
   7137, 6728 e 6738 ficaram com a versão antiga porque ela ganhava ("se ficar melhor, troca; se não, não troque").
+
+- **Sinuca, contorno do cabelo:** a parede trocada deixou um borrão escuro em volta do cabelo em 7381, 7382 e 7390. `halo.py` refaz a faixa com o fio nítido da foto original.
+  Ao trocar fundo, olhar sempre a borda do cabelo ampliada antes de entregar.
+- **Google Drive:** ao enviar foto, usar `disableConversionToGoogleType: true`; sem isso ela pode virar documento de texto. Conferir tipo e tamanho na resposta.
