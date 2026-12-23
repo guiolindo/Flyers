@@ -216,3 +216,6 @@ em pessoa solo, lembra de todas as regras?"
 - Sobre o retoque fino: **"Faz, mas a olho ainda não vi aquela coisa profissional"**. Corrigir defeito não muda a impressão geral; faltavam
   luz macia, parede discreta e profundidade. Nasceu o `visual.py` (parte do ORIGINAL, recorte birefnet-portrait, um processo por foto por causa da memória).
   Fundo só levemente desfocado: nome "Marianna" e convidados têm que continuar reconhecíveis.
+- Guilherme mandou a edição dele da IMG_7400 ("ainda ficou ruim… não me leve 100% como parâmetro"): rosa magenta profundo, fundo quase preto, contraste.
+  E definiu edição: **enquadramento, blur, luz, foco e até acrescentar elementos reais e fiéis, sem parecer falso**.
+  → `visual.py` ganhou corte, luzes da cidade em bokeh, luzes desfocadas acrescentadas, contraluz e controle do rosa. Nunca mexer em corpo/rosto/roupa.

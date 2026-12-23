@@ -1,12 +1,12 @@
 """Visual 'editorial' (2a versao), a partir do ORIGINAL: luz macia, parede limpa, profundidade. Nao muda forma de ninguem.
 uso: visual.py <originais> <mascaras> <saida> <ajustes.json> [nome.JPG ...]
-ajustes por foto: ev, fundo_ev, fundo_sat, desfoque (px em 1800), pele, calor, corte[x0,y0,x1,y1] (em 1800), retoques (ops do retocar.py)
+ajustes por foto: ev, fundo_ev, fundo_sat, desfoque (px em 1800), pele, calor, rosa (cor do vestido), denso (vestido mais fundo), contraste, macio, corte[x0,y0,x1,y1] (em 1800), retoques (ops do retocar.py)
 """
 import io, json, os, sys
 import cv2, numpy as np, piexif
 from PIL import Image, ImageOps
 from editar import rampa
-PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None)
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None)
 B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
 
 
@@ -20,6 +20,30 @@ def rostos(im, k):
     d = cv2.FaceDetectorYN.create(os.path.expanduser('~/.cache/modelos/yunet.onnx'), '', (p.shape[1], p.shape[0]), .7)
     f = d.detect(p[..., ::-1].copy())[1]
     return [] if f is None else [x[:4] * k for x in f if x[2] > 45]
+
+
+def disco(r, borda=.25):
+    n = int(r) + 2; yy, xx = np.mgrid[-n:n + 1, -n:n + 1].astype(np.float32); d = np.hypot(xx, yy)
+    return (np.clip(r - d + .5, 0, 1) * (1 + borda * np.clip((d - r * .7) / (r * .3), 0, 1))).astype(np.float32)
+
+
+def lente(bg, s, m, k, o):
+    """tudo atras da pessoa: bokeh = [raio, ganho, limiar, y0, y1] abre os pontos de luz REAIS em disco;
+    luzes = [[x, y, raio, forca, r, g, b], ...] luzes desfocadas acrescentadas; contraluz = [x, y, raio, forca, r, g, b] claridade suave."""
+    H, W = m.shape; h, w = int(H / k), int(W / k); z = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+    f = z(1 - m)[..., None]; add = np.zeros((h, w, 3), np.float32)
+    if o['bokeh']:
+        r, g, lim, y0, y1 = o['bokeh']; p = z(s) * cv2.erode((f[..., 0] > .97).astype(np.float32), np.ones((9, 9)))[..., None]; p[:y0] = 0; p[y1:] = 0; pt = np.maximum(p - np.maximum(B(p, 12), lim), 0)
+        q = disco(r); add += cv2.filter2D(pt, -1, q / q.sum()) * g
+    if o['apagar']: bg = bg * (1 - o['apagar'][1] * cv2.resize(rampa(np.repeat(np.arange(h, dtype=np.float32)[:, None], w, 1), o['apagar'][0] - 30, o['apagar'][0] + 30).astype(np.float32), (W, H)))[..., None]   # [y, quanto]: escurece o fundo abaixo de y
+    for x, y, r, fo, *c in o['luzes'] or []:
+        q = disco(r, .35); n = q.shape[0] // 2; x, y = int(x), int(y); y0, y1, x0, x1 = max(0, y - n), min(h, y + n + 1), max(0, x - n), min(w, x + n + 1)
+        if y1 > y0 and x1 > x0: add[y0:y1, x0:x1] += q[y0 - y + n:y1 - y + n, x0 - x + n:x1 - x + n, None] * np.float32(c) * fo
+    add = B(add, .9)
+    if o['contraluz']:
+        x, y, r, fo, *c = o['contraluz']; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        add += np.exp(-(((xx - x) / r) ** 2 + ((yy - y) / r) ** 2) * 1.2)[..., None] * np.float32(c) * fo
+    return bg + cv2.resize(add.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC).clip(0) + np.random.default_rng(3).normal(0, .0012, (H, W, 1)).astype(np.float32)
 
 
 def visual(im, m, **o):
@@ -44,9 +68,10 @@ def visual(im, m, **o):
         bb = bl(bg * pe, r) / (bl(pe[..., 0], r)[..., None] + 1e-3)
         bb += np.random.default_rng(2).normal(0, .012, (H, W)).astype(np.float32)[..., None] * np.sqrt(np.clip(bb, 0, 1)) 
         bg = np.maximum(bb, 0)
+    if o['bokeh'] or o['luzes'] or o['contraluz']: bg = lente(bg, s, m, k, o)
     # 4. luz macia nas pessoas: baixa o estouro do flash, abre sombra, relevo suave
     L = np.maximum(lum(s), 1e-4); lg = np.log2(L); base = cv2.ximgproc.guidedFilter(lg, lg, int(28 * k), .25)
-    det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * .80
+    det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * o['macio']
     s = s * (2 ** (nb + det * 1.0 - lg))[..., None]
     # 5. pele: iguala manchas de tamanho medio, guarda o poro
     s = s.astype(np.float32); sr = np.clip(s, 0, 4) ** (1 / 2.2); yc = cv2.cvtColor(sr, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
@@ -63,14 +88,16 @@ def visual(im, m, **o):
         yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - x - w / 2) / (w * 1.1), (yy - y - h / 2) / (h * 1.1))
         Y = Y * (1 + .07 * cv2.resize(np.exp(-d ** 2 * 1.4), (W, H)) * m)
     rosa = B((rampa(cro, .02, .05) * (1 - rampa(np.abs(ang + 25), 45, 65))).clip(0, 1).astype(np.float32), 1.5 * k)   # tecido rosa/magenta, fora da pele
+    Y = Y * (1 - o['denso'] * rosa * m * (1 - rampa(Y, .62, .9)))        # tecido mais profundo, pedraria continua acesa
     yc[..., 0] = Y
-    for c in (1, 2): yc[..., c] = .5 + (yc[..., c] - .5) * (1 + .10 * (1 - pele)) * (1 + .42 * rosa)
+    for c in (1, 2): yc[..., c] = .5 + (yc[..., c] - .5) * (1 + .10 * (1 - pele)) * (1 + o['rosa'] * rosa)
+    yc[..., 2] += o['magenta'] * rosa * m
     fr = np.maximum(cv2.cvtColor(yc.astype(np.float32), cv2.COLOR_YCrCb2RGB), 0) ** 2.2
     s = fr * m[..., None] + bg * (1 - m[..., None])
     # 6. brilho de lente (bem leve) + curva de filme + moldura de luz
     hi = np.maximum(s - .62, 0); s = s + bl(hi, 14 * k) * .35
-    x = np.clip(s, 0, None) ** (1 / 2.2); x = np.where(x > .72, .72 + .28 * (1 - np.exp(-(x - .72) / .28)), x)
-    x = x + .055 * np.sin((np.clip(x, 0, 1) - .5) * 2 * np.pi) * .8; x = np.maximum(x - .022, 0) / .978
+    x = np.clip(s, 0, None).astype(np.float32) ** (1 / 2.2); x = np.where(x > .72, .72 + .28 * (1 - np.exp(-(x - .72) / .28)), x)
+    x = x + .055 * np.sin((np.clip(x, 0, 1) - .5) * 2 * np.pi) * o['contraste']; x = np.maximum(x - .022, 0) / .978
     x *= np.float32([1 + .02 * o['calor'], 1, 1 - .02 * o['calor']])
     yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - W / 2) / (W * .62), (yy - H * .48) / (H * .68))
     x *= (1 - .16 * cv2.resize(rampa(d, .65, 1.35).astype(np.float32), (W, H)))[..., None]
