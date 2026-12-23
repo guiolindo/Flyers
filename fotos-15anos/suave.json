@@ -274,9 +274,10 @@
 "cor": 1.05
 },
 "IMG_7270.JPG": {
-"brilho": 9,
-"fundo": -0.2,
-"rosto": 72
+"brilho": 16,
+"fundo": 0,
+"rosto": 74,
+"abre": 15
 },
 "IMG_7335.JPG": {
 "brilho": -3,
@@ -319,7 +320,8 @@
 "djretoque": 1
 },
 "IMG_7375.JPG": {
-"djretoque": 1
+"djretoque": 1,
+"corfundo": 1
 },
 "IMG_7329.JPG": {
 "djretoque": 1

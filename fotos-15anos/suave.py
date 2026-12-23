@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from visual import grava
 from acabamento import rostos, r_
 cv2.setNumThreads(1)
-PAD = dict(rosto=67, brilho=0, cor=1.17, fundo=-.50, propria=0, contraste=1.35, teto=90, djretoque=0)
+PAD = dict(rosto=67, brilho=0, cor=1.17, fundo=-.50, propria=0, contraste=1.35, teto=90, djretoque=0, corfundo=0, abre=0)
 B = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 
 
@@ -31,6 +31,8 @@ def suave(o, v, m, **k):
     z = lambda a: cv2.resize(a.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     lab = lambda a: cv2.cvtColor(a.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
     A, V = lab(v if k['propria'] else o), lab(v); L = A[..., 0]
+    if k['corfundo']:                                                                     # fundo que saiu cinza na versao anterior: cor da original
+        t = k['corfundo'] * (1 - cv2.GaussianBlur(cv2.resize(m, (W, H)).astype(np.float32) / 255, (0, 0), 2 * e)); V[..., 1:] += (A[..., 1:] - V[..., 1:]) * t[..., None]
     if not k['propria']:                                                                  # ruido fino da camera, de leve
         q = L / 100; L = 100 * (q + .55 * (cv2.ximgproc.guidedFilter(q, q, max(2, int(e * .7)), 2.5e-4) - q))
     l = z(L); m = z(m) / 255; fs = rostos(cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA)); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -57,6 +59,8 @@ def suave(o, v, m, **k):
         q = (slice(max(0, int(y + .25 * t)), int(y + .8 * t)), slice(max(0, int(x + .22 * u)), int(x + .78 * u)))
         if l[q].size: f0 = float(np.percentile(l[q], 60)); a = float(np.clip((f0 + .72 * (k['rosto'] - 2 - f0) + k['brilho'] - np.percentile(nb[q], 60)) * .7, -7, 11)); e2 = np.exp(-(((xx - x - u / 2) / (u * 1.2)) ** 2 + ((yy - y - t * .6) / (t * 1.4)) ** 2)); pf += a * e2; so += e2
     nb = nb + B(pf / np.maximum(so, 1), 4) * r_(nb, 8, 30)
+    if k['abre'] and fs:                                                                   # pessoa na sombra atras de algo aceso: luz larga a partir do rosto, sem mexer no neon
+        x, y, u, t = max(fs, key=lambda i: i[2] * i[3]); nb = nb + k['abre'] * np.exp(-(((xx - x - u / 2) / (u * 2.6)) ** 2 + ((yy - y - t * 1.6) / (t * 3)) ** 2)) * r_(nb, 5, 25) * (1 - r_(nb, 65, 85))
     L2 = up(nb) + (L - up(base)) * up(gan)
     perto = np.clip(B(np.maximum(m, reg), 110) * 1.5, 0, 1); esc = float(r_(np.median(nb[perto < .4]), 14, 42)) if (perto < .4).sum() > 500 else 0
     d = np.hypot((xx - w / 2) / (w * .62), (yy - h / 2) / (h * .64)); L2 = L2 * 2 ** (up(k['fundo'] * esc * (1 - perto) - .13 * r_(d, .78, 1.4)) / 2.4)
