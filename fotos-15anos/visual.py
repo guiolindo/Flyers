@@ -6,7 +6,7 @@ import io, json, os, sys
 import cv2, numpy as np, piexif
 from PIL import Image, ImageOps
 from editar import rampa, pessoas
-PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None, chao=[.55, 1.0], inteira=0, todos=0, teto_fundo=None, alvo=.30, leve=0)
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None, chao=[.55, 1.0], feixes=None, poeira=None, foco=None, pb=0, inteira=0, todos=0, teto_fundo=None, alvo=.30, leve=0)
 B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
 
 
@@ -40,22 +40,39 @@ def lente(bg, s, m, k, o):
         q = disco(r, .35); n = q.shape[0] // 2; x, y = int(x), int(y); y0, y1, x0, x1 = max(0, y - n), min(h, y + n + 1), max(0, x - n), min(w, x + n + 1)
         if y1 > y0 and x1 > x0: add[y0:y1, x0:x1] += q[y0 - y + n:y1 - y + n, x0 - x + n:x1 - x + n, None] * np.float32(c) * fo
     add = B(add, .9)
+    for x, y, ang, n, larg, fo, *c in o['feixes'] or []:      # raios de luz atras da pessoa: origem, direcao, quantidade, abertura (graus), forca, cor
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); t = np.degrees(np.arctan2(yy - y, xx - x)) - ang; t = (t + 180) % 360 - 180; r = np.hypot(xx - x, yy - y)
+        g = np.random.default_rng(int(x) + 7); v = np.zeros((h, w), np.float32)
+        for a in np.linspace(-larg / 2, larg / 2, n) + g.uniform(-2, 2, n): v += np.exp(-((t - a) / g.uniform(4, 9)) ** 2) * g.uniform(.45, 1)
+        nev = B(g.normal(0, 1, (h // 8 + 1, w // 8 + 1)).astype(np.float32), 14); nev = cv2.resize(nev / nev.std(), (w, h), interpolation=cv2.INTER_CUBIC)
+        add += (v * np.exp(-r / (1.0 * max(h, w))) * rampa(r, 60, 420) * np.clip(1 + .35 * nev, .25, 1.8) * fo)[..., None] * np.float32(c)
     if o['contraluz']:
         x, y, r, fo, *c = o['contraluz']; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         add += np.exp(-(((xx - x) / r) ** 2 + ((yy - y) / r) ** 2) * 1.2)[..., None] * np.float32(c) * fo
     return bg + cv2.resize(add.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC).clip(0) + np.random.default_rng(3).normal(0, .0012, (H, W, 1)).astype(np.float32)
 
 
+def poeira(s, m, k, o):
+    """brilho dourado desfocado perto da lente: [quantos, raio_max, forca, r, g, b, semente]; desvia do rosto"""
+    q, R, fo, *c, sem = o['poeira']; H, W = m.shape; h, w = int(H / k), int(W / k); g = np.random.default_rng(sem); a = np.zeros((h, w, 3), np.float32); fs = o['_fs']
+    for _ in range(q):
+        x, y = g.uniform(0, w), g.uniform(0, h); r = R * g.uniform(.12, 1) ** 1.8 + 1.5
+        if any(abs(x - (f[0] + f[2] / 2) / k) < f[2] / k * .95 and abs(y - (f[1] + f[3] / 2) / k) < f[3] / k * .95 for f in fs): continue
+        borda = np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)); d = disco(r, .4); n = d.shape[0] // 2; xi, yi = int(x), int(y)
+        y0, y1, x0, x1 = max(0, yi - n), min(h, yi + n + 1), max(0, xi - n), min(w, xi + n + 1); a[y0:y1, x0:x1] += (d[y0 - yi + n:y1 - yi + n, x0 - xi + n:x1 - xi + n] * fo * g.uniform(.3, 1) * min(1, .25 + borda) * (4 / (r + 3)) ** .6)[..., None] * np.float32(c)
+    return s + np.maximum(cv2.resize(B(a, .8), (W, H), interpolation=cv2.INTER_CUBIC), 0)
+
+
 def frente(s, k, pasta, itens):
     """primeiro plano desfocado, com flores/folhas REAIS da propria festa.
     item: [foto, [x0,y0,x1,y1], escala, giro, x, y, desfoque, luz] (coordenadas em 1800, x/y = centro do cacho na foto final)"""
     H, W = s.shape[:2]; h, w = int(H / k), int(W / k); al = np.zeros((h, w), np.float32); cor = np.zeros((h, w, 3), np.float32)
-    for foto, (x0, y0, x1, y1), esc, giro, x, y, r, luz in itens:
+    for foto, (x0, y0, x1, y1), esc, giro, x, y, r, luz, *forma in itens:
         im = ImageOps.exif_transpose(Image.open(f'{pasta}/{foto}')).convert('RGB'); im.thumbnail((1800, 1800)); p = np.asarray(im)[y0:y1, x0:x1].astype(np.float32) / 255
         yc = cv2.cvtColor(p, cv2.COLOR_RGB2YCrCb); a = rampa(yc[..., 1], .54, .60)
         verde = rampa(p[..., 1] - np.maximum(p[..., 0], p[..., 2]), .02, .07); a = np.maximum(a, verde)
         a = cv2.morphologyEx(B(a.astype(np.float32), 1.2), cv2.MORPH_CLOSE, np.ones((9, 9)))
-        hh, ww = a.shape; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot((xx - ww / 2) / (ww / 2), (yy - hh / 2) / (hh / 2)); a = a * (1 - rampa(d, .78, 1.0))
+        hh, ww = a.shape; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot((xx - ww / 2) / (ww / 2), (yy - hh / 2) / (hh / 2)); a = a * (1 - rampa(d, .78, 1.0)) if not forma else (1 - rampa(d, .9, .98)).astype(np.float32)   # 'oval': balao, bola
         M = cv2.getRotationMatrix2D((ww / 2, hh / 2), giro, esc); M[:, 2] += (x - ww / 2, y - hh / 2)
         pr = cv2.warpAffine(p ** 2.2 * a[..., None] * luz, M, (w, h)); aa = cv2.warpAffine(a.astype(np.float32), M, (w, h))
         q = disco(r, .15); q /= q.sum(); pr, aa = B(cv2.filter2D(pr, -1, q), r * .22), B(cv2.filter2D(aa, -1, q), r * .22)
@@ -110,7 +127,7 @@ def visual(im, m, **o):
         bb = a2 * (1 - pes) + a1 * pes; bb = cv2.resize(bb.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
         bb = np.maximum(bb, 0); bb += np.random.default_rng(2).normal(0, .012, (H, W)).astype(np.float32)[..., None] * np.sqrt(np.clip(bb, 0, 1))
         bg = np.maximum(bb, 0)
-    if o['bokeh'] or o['luzes'] or o['contraluz']: bg = lente(bg, s, m, k, o)
+    if o['bokeh'] or o['luzes'] or o['contraluz'] or o['feixes']: bg = lente(bg, s, m, k, o)
     # 4. luz macia nas pessoas: baixa o estouro do flash, abre sombra, relevo suave
     L = np.maximum(lum(s), 1e-4); lg = np.log2(L); base = cv2.ximgproc.guidedFilter(lg, lg, int(28 * k), .25)
     det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * np.where(base > alvo, o['macio'] * .72, o['macio'])
@@ -137,6 +154,10 @@ def visual(im, m, **o):
     fr = np.maximum(cv2.cvtColor(yc.astype(np.float32), cv2.COLOR_YCrCb2RGB), 0) ** 2.2
     s = fr * m[..., None] + bg * (1 - m[..., None])
     if o['frente']: s = frente(s.astype(np.float32), k, o['pasta'], o['frente'])
+    if o['foco']:                                   # luminaria: [x, y, rx, ry, quanto_fica_fora, r, g, b]
+        x, y, rx, ry, fora, *c = o['foco']; yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32) / k; d = np.hypot((xx - x) / rx, (yy - y) / ry)
+        w = cv2.resize(np.exp(-d ** 2 * .9).astype(np.float32), (W, H))[..., None]; s = s * (fora + (1 - fora) * w) * (1 + (np.float32(c) - 1) * w)
+    if o['poeira']: o['_fs'] = fs; s = poeira(s.astype(np.float32), m, k, o)
     # 6. brilho de lente (bem leve) + curva de filme + moldura de luz
     hi = np.maximum(s - .62, 0); s = s + bl(hi, 14 * k) * .35
     x = np.clip(s, 0, None).astype(np.float32) ** (1 / 2.2); x = np.where(x > .72, .72 + .28 * (1 - np.exp(-(x - .72) / .28)), x)
@@ -145,6 +166,9 @@ def visual(im, m, **o):
     yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - W / 2) / (W * .62), (yy - H * .48) / (H * .68))
     x *= (1 - .16 * cv2.resize(rampa(d, .65, 1.35).astype(np.float32), (W, H)))[..., None]
     x += (x - B(x, .9 * k)) * ((0 if o['leve'] else .45) * m)[..., None]
+    if o['pb']:                                     # preto e branco de filme: pele clara, sombra cheia, grao fino
+        g = np.clip(x, 0, 1) @ np.float32([.46, .42, .12]); g = g + .06 * np.sin((g - .5) * 2 * np.pi); gr = B(np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32), .55 * k)
+        g = g + gr / gr.std() * .016 * (1 - np.abs(g - .45)); x = g[..., None] * np.float32([1.012, 1., .982])
     x = np.clip(x, 0, 1)
     if o['corte']: a, b, c, d = [int(v * k) for v in o['corte']]; x = x[b:d, a:c]
     return (x * 255 + .5).astype(np.uint8)

@@ -225,3 +225,6 @@ em pessoa solo, lembra de todas as regras?"
   menor perto dos pés. Álbum: ensaio parte do original (visual completo); festa parte da versão aprovada (`leve=1`: pessoas iguais, só o fundo acalma).
   Usar o visual completo na festa estourou parede e brancos: não repetir.
 - "Igual vc colocou as flores naquela foto lá" → flores do jardim em primeiro plano também na 7364, 7367 e 7369 (composição diferente em cada).
+- **"Vc está preso num loop de só obedecer, mas não ter criatividade… mais fotos, mais tipos de coisas"** → propor conceitos por conta própria, não repetir o último exemplo.
+  Nasceu a série "Especiais" (`criativas.json`, extras: não substituem a normal): balões na frente (7271), sinuca de cinema (7382), jardim com luz de trás (7378),
+  dança com parede escura (7036), abraço e beijo do pai em preto e branco (6991, 6902). Reprovado por mim: raios finos e poeira (cara de aplicativo).
