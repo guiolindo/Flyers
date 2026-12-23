@@ -1,166 +1,172 @@
-"""Edição profissional de foto de evento (15 anos), mantendo a foto real e natural.
-Ordem (padrão de fotógrafo de evento): balanço de branco → exposição → curva de tons → cor (vibrance com proteção
-de pele) → redução de ruído (cor forte, luminância leve) → contraste local leve → nitidez de saída → vinheta sutil.
-Os metadados originais (EXIF: câmera, lente, data, exposição) são copiados para o arquivo editado; a miniatura
-embutida no EXIF é refeita a partir da foto editada.
-uso: python3 fotos-15anos/editar.py entrada.jpg saida.jpg [--wb 0.6] [--expo auto|<EV>] [--vinheta 0.12]
+"""Edição profissional das fotos dos 15 anos. Cada foto é medida e ajustada sozinha (nada de preset por cima).
+Ordem: balanço de branco parcial → exposição pela luz das pessoas → curva de tons → cor (rosa do vestido, pele protegida)
+→ ruído conforme o ISO → rostos levemente clareados → pessoas sobre o fundo → contraste local/nitidez → vinheta.
+--ensaio: ambiente controlado; fundo mais recuado e pele suavizada sem apagar textura.
+Metadados originais mantidos (câmera, data, lente, exposição); só orientação e miniatura acompanham a imagem nova.
+uso: editar.py <pasta_originais> <pasta_saida> <lista.txt: nome [ensaio] [ev=+0.2] [wb=0.5] [cor=1] [destaque=1]> [parte total]
 """
-import argparse
-import io
-import os
-import cv2
-import numpy as np
-import piexif
-from PIL import Image
+import io, os, sys, time
+import cv2, numpy as np, piexif
+from PIL import Image, ImageOps
+cv2.setNumThreads(1)
+Yc = np.array([.2126, .7152, .0722], np.float32)
+M = os.path.expanduser('~/.cache/modelos/')
+_s = {}
 
-ap = argparse.ArgumentParser()
-ap.add_argument('entrada')
-ap.add_argument('saida')
-ap.add_argument('--wb', type=float, default=.5, help='força da correção de balanço de branco (0..1)')
-ap.add_argument('--expo', default='auto')
-ap.add_argument('--vinheta', type=float, default=.15)
-ap.add_argument('--destaque', type=float, default=1.0, help='destaque das pessoas sobre o fundo (0 desliga)')
-ap.add_argument('--cor', type=float, default=1.0, help='intensidade de cor (vibrance/rosa)')
-ap.add_argument('--contraste', type=float, default=.16)
-ap.add_argument('--qualidade', type=int, default=96)
-a = ap.parse_args()
 
-src = Image.open(a.entrada)
-exif_bytes = src.info.get('exif')
-img = np.asarray(src.convert('RGB')).astype(np.float32) / 255.0
-H, W = img.shape[:2]
+def sessao(nome):
+    if nome not in _s:
+        import onnxruntime as ort
+        from rembg import new_session
+        o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1
+        _s[nome] = new_session(nome, sess_options=o)
+    return _s[nome]
+
+
+def pessoas(rgb8, W, H):
+    from rembg import remove
+    e = 1024 / max(W, H)
+    p = Image.fromarray(cv2.resize(rgb8, (int(W * e), int(H * e)), interpolation=cv2.INTER_AREA))
+    return np.asarray(remove(p, session=sessao('u2net_human_seg'), only_mask=True)).astype(np.float32) / 255
+
+
+def rostos(rgb8, W, H):
+    if 'det' not in _s:
+        _s['det'] = cv2.FaceDetectorYN.create(M + 'yunet.onnx', '', (320, 320), .75, .3, 5000)
+    e = 1600 / max(W, H)
+    p = cv2.resize(rgb8, None, fx=e, fy=e, interpolation=cv2.INTER_AREA)
+    _s['det'].setInputSize((p.shape[1], p.shape[0]))
+    _, f = _s['det'].detect(cv2.cvtColor(p, cv2.COLOR_RGB2BGR))
+    return [] if f is None else [tuple(r[:4] / e) for r in f]
 
 
 def lin(x):
-    return np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
+    return np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4).astype(np.float32)
 
 
 def srgb(x):
-    x = np.clip(x, 0, None)
-    return np.where(x <= .0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - .055)
+    return np.where(x <= .0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 1e-6), 1 / 2.4) - .055).astype(np.float32)
 
 
-L = lin(img)
-Y = L @ np.array([.2126, .7152, .0722], np.float32)
-
-# --- máscara de pele (YCrCb), usada para proteger/medir a pele
-ycc = cv2.cvtColor((img * 255).astype(np.uint8), cv2.COLOR_RGB2YCrCb)
-pele = cv2.inRange(ycc, (40, 135, 85), (240, 175, 130)).astype(np.float32) / 255
-pele = cv2.GaussianBlur(pele, (0, 0), 6)
-
-# --- 1. balanço de branco: pixels quase neutros de meio-tom (paredes, roupa clara, toalhas)
-sat = (L.max(2) - L.min(2)) / (L.max(2) + 1e-4)
-neutro = (sat < .35) & (Y > .05) & (Y < .7) & (pele < .3)
-if neutro.sum() > 2000:
-    m = L[neutro].mean(0)
-    ganho = m.mean() / m
-    ganho = 1 + a.wb * (ganho - 1)
-    ganho /= ganho @ np.array([.2126, .7152, .0722])
-    L = L * ganho
-L = L * np.array([1.025, 1.0, .965], np.float32)   # leve calor de festa (luz de salão), sem alaranjar
-
-# --- 2. exposição: leva o meio-tom (mediana ponderada para pele/centro) a ~0.18 linear
-Y = L @ np.array([.2126, .7152, .0722], np.float32)
-yy, xx = np.mgrid[0:H, 0:W]
-centro = np.exp(-(((xx - W / 2) / (W * .45)) ** 2 + ((yy - H / 2) / (H * .45)) ** 2))
-peso = centro * (.4 + 2 * pele)
-if a.expo == 'auto':
-    amostra = Y[::4, ::4].ravel()
-    ps = peso[::4, ::4].ravel()
-    ordem = np.argsort(amostra)
-    acum = np.cumsum(ps[ordem]) / ps.sum()
-    med = amostra[ordem][np.searchsorted(acum, .5)]
-    ev = float(np.clip(np.log2(.20 / max(med, 1e-4)), -1, 1.6))
-else:
-    ev = float(a.expo)
-L = L * 2 ** ev
-
-# --- 3. curva de tons: ombro suave nas altas (não estoura) e sombras com um pouco de profundidade
-def curva(x):
-    x = np.clip(x, 0, None)
-    ombro = x / (1 + x * .35) * 1.35          # rolagem das altas
-    return ombro
+def rampa(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-L = curva(L)
-s = srgb(np.clip(L, 0, 1))
-# S suave em sRGB (contraste de meio-tom), preto um pouco acima de zero (aparência de foto, não de lavado nem de chapado)
-# níveis: ponto preto/branco pelos percentis (sem cortar detalhe), depois S de meio-tom
-Ys = s @ np.array([.2126, .7152, .0722], np.float32)
-p_lo, p_hi = np.percentile(Ys[::3, ::3], (.4, 99.6))
-s = (s - p_lo * .9) / max(p_hi - p_lo * .9, .2) * .975
-s = np.clip(s, 0, 1)
-s = s + a.contraste * np.sin(np.pi * (s - .5)) / np.pi * 2 * (s * (1 - s)) * 4
-s = .01 + np.clip(s, 0, 1) * .99
+def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
+    src = Image.open(ent); ex = src.info.get('exif'); icc = src.info.get('icc_profile')
+    e = piexif.load(ex) if ex else None
+    iso = (e or {}).get('Exif', {}).get(34855, 800); iso = iso[0] if isinstance(iso, tuple) else iso
+    im8 = np.asarray(ImageOps.exif_transpose(src).convert('RGB')); H, W = im8.shape[:2]
+    masc = pessoas(im8, W, H); fs = rostos(im8, W, H)
+    k = 1200 / max(H, W)                                                   # tudo o que é medição/máscara roda pequeno
+    pq = cv2.resize(im8, None, fx=k, fy=k, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    h, w = pq.shape[:2]; mp = cv2.resize(masc, (w, h))
+    Lp = lin(pq); Y = Lp @ Yc
+    ycc = cv2.cvtColor(pq, cv2.COLOR_RGB2YCrCb)
+    pele = (rampa(ycc[..., 1], .525, .56) * rampa(-ycc[..., 1], -.70, -.66) * rampa(-ycc[..., 2], -.49, -.46) * rampa(ycc[..., 0], .12, .22))
+    # balanço de branco: neutros de meio-tom, correção parcial (mantém o calor da festa)
+    sat = (Lp.max(2) - Lp.min(2)) / (Lp.max(2) + 1e-4)
+    ne = (sat < .35) & (Y > .05) & (Y < .75) & (pele < .3)
+    g = np.ones(3, np.float32)
+    if ne.mean() > .01:
+        m = Lp[ne].mean(0); g = np.clip(m.mean() / m, .8, 1.25)
+        g = 1 + wb * (g - 1)
+    g = g * np.array([1.012, 1, .985], np.float32); g = (g / (g @ Yc)).astype(np.float32)
+    # exposição: rostos mandam; sem rosto, pessoas; sem pessoas, a cena
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    mf = np.zeros((h, w), np.float32); vals = []
+    for (x, y, fw, fh) in fs:
+        cx, cy = (x + fw / 2) * k, (y + fh / 2) * k
+        d = ((xx - cx) / (fw * k * .5)) ** 2 + ((yy - cy) / (fh * k * .5)) ** 2
+        vals.append((float(np.median(Y[d < .6])) if (d < .6).any() else .1, fw * fh))
+        mf = np.maximum(mf, np.exp(-d * .9))
+    if vals:
+        v = np.array(vals); med = float(np.exp((np.log(v[:, 0] + 1e-3) * v[:, 1]).sum() / v[:, 1].sum())); alvo = .27
+    elif mp.mean() > .06:
+        med = float(np.median(Y[mp > .6])) if (mp > .6).any() else .15; alvo = .24
+    else:
+        med = float(np.exp(np.log(Y + 5e-3).mean())); alvo = .13
+    auto = np.clip(np.log2(alvo / max(med, 1e-3)) * .7, -.5, 1.6)         # 70%: pele escura continua escura
+    teto = np.log2(1.7 / max(float(np.percentile(Y, 98.5)), .05))         # e não estoura roupa branca
+    ev_t = float(min(auto, max(teto, .15)) + ev)
+    ganho = g * 2 ** ev_t
+    # curva (na luminância; metade preservando a cor, para não alaranjar a pele)
+    Yt = srgb(np.clip(Y * 2 ** ev_t, 0, 4))
+    lo = min(float(np.percentile(Yt, .5)) * .85, .07)
 
-# --- 4. cor: vibrance (aumenta pouco o que é pouco saturado), protegendo pele
-hsv = cv2.cvtColor(np.clip(s, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
-S = hsv[..., 1]
-Hd = hsv[..., 0]
-rosa = np.clip(1 - np.minimum(np.abs(Hd - 330), np.abs(Hd + 30 - 330)) / 40, 0, 1) * (S > .06)   # rosa/magenta do vestido e decoração
-vib = a.cor * (.38 * (1 - S) * (1 - .8 * pele) + .08 * (1 - .8 * pele))
-hsv[..., 1] = np.clip(S * (1 + vib + a.cor * (.04 * pele + .30 * rosa * (1 - pele))), 0, 1)
-# pele: leve aquecimento/uniformização (tira o esverdeado/cinza de luz mista sem alaranjar)
-h = hsv[..., 0]
-alvo = 22.0
-hsv[..., 0] = np.where(pele > .2, h + (alvo - h) * .25 * pele * (np.abs(h - alvo) < 25), h)
-s = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+    def tons(v):
+        v = np.maximum(v - lo, 0) / (1 - lo)
+        c = np.clip(v, 0, 1); v = v + .34 * c * (1 - c) * (c - .42)        # S suave
+        j = .74; t = np.maximum(v - j, 0)
+        return np.where(v > j, j + (1 - j) * (1 - np.exp(-t / (1 - j))), v).astype(np.float32)   # ombro: branco com detalhe
 
-# --- 5. ruído: cor forte (manchas coloridas de ISO alto), luminância leve preservando textura
-ycc = cv2.cvtColor(np.clip(s, 0, 1).astype(np.float32), cv2.COLOR_RGB2YCrCb)
-ycc[..., 1] = cv2.bilateralFilter(ycc[..., 1], 9, .04, 6)
-ycc[..., 2] = cv2.bilateralFilter(ycc[..., 2], 9, .04, 6)
-y = ycc[..., 0]
-y_g = cv2.ximgproc.guidedFilter(y, y, 3, 4e-4) if hasattr(cv2, 'ximgproc') else cv2.bilateralFilter(y, 5, .05, 3)
-y = y * .45 + y_g * .55
+    s = srgb(lin(np.arange(256, dtype=np.float32) / 255)[im8] * ganho)
+    Ys = np.maximum(s @ Yc, 1e-4)
+    s = .5 * tons(s) + .5 * s * (tons(Ys) / Ys)[..., None]
+    s = np.clip(s, 0, 1); del Ys
+    G = lambda m: cv2.resize(m.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    peleG = G(cv2.GaussianBlur(pele, (0, 0), 2))
+    # cor
+    hsv = cv2.cvtColor(s, cv2.COLOR_RGB2HSV); Hd, S = hsv[..., 0], hsv[..., 1]
+    dist = np.abs((Hd - 338 + 180) % 360 - 180)
+    rosa = (1 - rampa(dist, 14, 34)) * rampa(S, .07, .18) * (1 - .7 * peleG)
+    f = 1 + cor * ((.34 * (1 - S)) * (1 - .75 * peleG) + .36 * rosa)
+    hsv[..., 1] = np.clip(S * f, 0, 1)
+    alta = np.maximum(hsv[..., 1] - .55, 0) * peleG * rampa(-np.abs(Hd - 22), -22, -12)
+    hsv[..., 1] -= alta * .55                                              # segura pele laranja
+    s = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB); del hsv, S, Hd, dist, rosa, f, alta
+    # ruído conforme o ISO
+    r = np.clip(np.log2(max(iso, 100) / 400), 0, 4) / 4
+    yc = cv2.cvtColor(s, cv2.COLOR_RGB2YCrCb); y = yc[..., 0].copy()
+    for c in (1, 2):
+        yc[..., c] = cv2.ximgproc.guidedFilter(y, yc[..., c], int(4 + 10 * r), 6e-4)
+    y = y + (cv2.ximgproc.guidedFilter(y, y, 3, float(2e-4 + 1.4e-3 * r)) - y) * (.35 + .5 * r)
+    # rostos: clareia só um pouco, com transição larga
+    luz = .16 * mf if vals else np.zeros((h, w), np.float32)
+    # pessoas × fundo
+    mb = cv2.GaussianBlur(np.clip(mp * 1.2, 0, 1), (0, 0), w * .022)
+    fr = 0 if mp.mean() < .04 else destaque * (1.9 if ensaio else 1.0)
+    luz = luz + fr * (.05 * mb - .20 * (1 - mb))
+    rr = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) / 1.414
+    luz = luz - .17 * rampa(rr, .5, 1.05)
+    if ensaio:                                                             # pele: suaviza manchas, devolve o poro
+        a1 = cv2.GaussianBlur(y, (0, 0), 3); a2 = cv2.ximgproc.guidedFilter(a1, a1, int(W * .006), 1.6e-3)
+        y = y - (a1 - a2) * .55 * peleG * G(np.clip(mp * 1.2, 0, 1))
+    b1 = cv2.resize(cv2.GaussianBlur(cv2.resize(y, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H))
+    nit = 1 - .6 * peleG
+    y = y + (y - b1) * .10 * nit + (y - cv2.GaussianBlur(y, (0, 0), 1.3)) * (.55 - .25 * r) * nit
+    yc[..., 0] = np.clip(y, 0, 1)
+    if fr:
+        q = (1 - .10 * fr * (1 - G(mb)))
+        for c in (1, 2):
+            yc[..., c] = .5 + (yc[..., c] - .5) * q
+    s = cv2.cvtColor(yc, cv2.COLOR_YCrCb2RGB); del yc, y, b1, nit, peleG
+    s = np.clip(s * G(2 ** luz)[..., None], 0, 1)
+    j = .93; s = np.where(s > j, j + (s - j) * .75, s)                     # último respiro nas altas
+    out = Image.fromarray((s * 255 + .5).astype(np.uint8))
+    kw = dict(quality=95, subsampling=0)
+    if e:
+        t = out.copy(); t.thumbnail((160, 160)); b = io.BytesIO(); t.save(b, 'JPEG', quality=85); e['thumbnail'] = b.getvalue()
+        if 274 in e['0th']: e['0th'][274] = 1
+        e['Exif'][40962], e['Exif'][40963] = W, H
+        e['Exif'].pop(41729, None)
+        try: kw['exif'] = piexif.dump(e)
+        except Exception:
+            e['Exif'].pop(37500, None); kw['exif'] = piexif.dump(e)
+    if icc: kw['icc_profile'] = icc
+    out.save(sai + '.tmp', 'JPEG', **kw); os.replace(sai + '.tmp', sai)
+    return f'ev {ev_t:+.2f} iso {iso} rostos {len(fs)}'
 
-# --- 6. contraste local leve (clarity), menos na pele
-base = cv2.GaussianBlur(y, (0, 0), 25)
-y = y + (y - base) * .18 * (1 - .75 * pele)
 
-# --- 7. nitidez de saída (raio pequeno), menos na pele
-fino = cv2.GaussianBlur(y, (0, 0), 1.1)
-y = y + (y - fino) * .55 * (1 - .6 * pele)
-ycc[..., 0] = np.clip(y, 0, 1)
-s = cv2.cvtColor(ycc, cv2.COLOR_YCrCb2RGB)
-
-# --- 7b. destaque da pessoa: fundo um pouco mais escuro e menos saturado, pessoas um pouco mais claras.
-# Máscara de pessoas (segmentação humana) em baixa resolução, com transição bem larga para não parecer recorte.
-if a.destaque > 0:
-    from rembg import new_session, remove
-    peq = Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8)).resize((1024, int(1024 * H / W)))
-    m = np.asarray(remove(peq, session=new_session('u2net_human_seg'), only_mask=True)).astype(np.float32) / 255
-    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
-    m = cv2.GaussianBlur(m, (0, 0), W * .025)
-    m = np.clip(m * 1.3, 0, 1)
-    if os.environ.get('MASCARA_DEBUG'): Image.fromarray((m * 255).astype(np.uint8)).resize((600, int(600 * H / W))).save(os.environ['MASCARA_DEBUG'])
-    gan = 2 ** (a.destaque * (.12 * m - .22 * (1 - m)))
-    s = s * gan[..., None]
-    cinza = s @ np.array([.2126, .7152, .0722], np.float32)
-    s = s + (cinza[..., None] - s) * (a.destaque * .12 * (1 - m))[..., None]
-
-# --- 8. vinheta sutil (puxa o olho para o centro)
-r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / np.sqrt(2)
-s = s * (1 - a.vinheta * np.clip((r - .45) / .55, 0, 1) ** 2)[..., None]
-
-out = Image.fromarray((np.clip(s, 0, 1) * 255 + .5).astype(np.uint8))
-
-# --- metadados: EXIF original, só a miniatura embutida refeita
-kw = dict(quality=a.qualidade, subsampling=0, optimize=True)
-if exif_bytes:
-    e = piexif.load(exif_bytes)
-    if e.get('thumbnail'):
-        t = out.copy()
-        t.thumbnail((160, 120))
-        b = io.BytesIO()
-        t.save(b, 'JPEG', quality=85)
-        e['thumbnail'] = b.getvalue()
-    if 'Orientation' in str(e.get('0th', {})):
-        pass
-    for k in (41729,):  # SceneType com tipo errado quebra o dump em alguns arquivos
-        e['Exif'].pop(k, None)
-    kw['exif'] = piexif.dump(e)
-if src.info.get('icc_profile'):
-    kw['icc_profile'] = src.info['icc_profile']
-out.save(a.saida, 'JPEG', **kw)
-print(f'{a.saida}: ev {ev:+.2f}')
+if __name__ == '__main__':
+    ori, dst, lista = sys.argv[1:4]
+    parte, total = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
+    os.makedirs(dst, exist_ok=True)
+    for i, l in enumerate([l.split() for l in open(lista) if l.strip()]):
+        if i % total != parte or os.path.exists(f'{dst}/{l[0]}'):
+            continue
+        op = {a.split('=')[0]: float(a.split('=')[1]) for a in l[1:] if '=' in a}
+        t = time.time()
+        try: print(l[0], editar(f'{ori}/{l[0]}', f'{dst}/{l[0]}', ensaio='ensaio' in l, **op), f'{time.time() - t:.0f}s', flush=True)
+        except Exception as x: print('ERRO', l[0], repr(x), flush=True)
