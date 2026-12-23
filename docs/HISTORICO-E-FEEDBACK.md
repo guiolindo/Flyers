@@ -283,3 +283,6 @@ em pessoa solo, lembra de todas as regras?"
   roupa rosa de convidado, cabelo, buquê e bolo ficam de fora. Conferir sempre de perto, foto por foto.
 - Mancha rosa na cabeça do pai (6902) só aparecia no tamanho real. Antes de entregar, rodar `fotos-15anos/conferir_rosa.py` nos arquivos finais
   e olhar cada recorte; as áreas a poupar entram em `fora` no `vestido.json` / `vestido-especiais.json`.
+- **"Mas vc mexeu em tudo né? Não só na cor do vestido. Veja literalmente todas as mensagens."** Reler o histórico inteiro antes de dizer que está pronto.
+  Tinham ficado para trás: convidados com edição quase invisível (`convidados.py`) e o par colorida + preto e branco tratado das especiais (`pb.py`).
+  Clarear rosto sem mudar o tom de pele; roupa clara nunca estoura.
