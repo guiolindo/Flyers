@@ -299,3 +299,10 @@ em pessoa solo, lembra de todas as regras?"
 - **Sinuca, contorno do cabelo:** a parede trocada deixou um borrão escuro em volta do cabelo em 7381, 7382 e 7390. `halo.py` refaz a faixa com o fio nítido da foto original.
   Ao trocar fundo, olhar sempre a borda do cabelo ampliada antes de entregar.
 - **Google Drive:** ao enviar foto, usar `disableConversionToGoogleType: true`; sem isso ela pode virar documento de texto. Conferir tipo e tamanho na resposta.
+
+### Fotos 15 anos: "como você ainda acha problema se eu pedi várias vezes?" (23/12/2026)
+- Guilherme cobrou, com razão. Erro de método: eu conferia defeito (cor, borda, brilho, metadado) e contra a minha própria versão anterior, nunca contra trabalho de fotógrafo de verdade.
+  "Sem defeito" não é "profissional". **Antes de dizer que está pronto: pôr as fotos ao lado de referência real do mesmo tipo de luz e perguntar se parece do mesmo nível.**
+- Referência certa para esta festa: casamento à noite com flash direto. Preto real, fundo caindo para o escuro, luz concentrada nas pessoas, uma paleta só.
+- `clima.py`: separa parede de decoração; parede cai e perde o chapisco, decoração e número 15 continuam vivos, pessoas ganham volume. Teste em 6 fotos (6928, 7276, 7040, 6998, 7282, 7369).
+- Flor desfocada no canto só vale onde há planta florida atrás. Em 7353, 7369, 7370, 7373, 7379, 7398 e 7400 parece borrão: tirar.
