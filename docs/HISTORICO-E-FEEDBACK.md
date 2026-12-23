@@ -255,3 +255,5 @@ em pessoa solo, lembra de todas as regras?"
 - Erro achado na revisão: a correção da parede amarela pegou pele (perfil da senhora na 7187 ficou cinza). Sempre conferir rosto encostado na parede depois do `acabamento.py`. Mesa/objeto claro na frente da parede entra em `mesa`.
 - Limites que ficaram: 6732, 6963 e 6987 têm tremido da câmera; luz colorida do DJ em 7059, 7062, 7071 e 7012; camisa mostarda na 7046 puxou para bege na borda.
 - Envio ao Google Drive pelo conector: máximo de ~7,5 MB por arquivo. Das 326, 319 subiram com tamanho igual ao daqui; ficaram fora 7012, 7205, 7215, 7223, 7237, 7253 e 7311 (decisão do Guilherme). Da próxima vez, conferir o tamanho antes de começar.
+- **"Deixa o nome original dos arquivos"** → no Drive as Especiais foram renomeadas para o número da câmera: `IMG_6902_especial.JPG` e `IMG_6902_especial_PB.JPG` (origem de cada uma: campo `foto` do `criativas.json`; `bolo_baloes` = 7271). Nunca inventar nome em entrega de foto.
+- Elementos acrescentados na versão final: flores do próprio jardim na 7363, 7364, 7367 e 7369; balões da própria festa na 7271 especial.
