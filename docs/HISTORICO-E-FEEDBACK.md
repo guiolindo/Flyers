@@ -238,3 +238,8 @@ em pessoa solo, lembra de todas as regras?"
   Não escurecer a pele de ninguém no processo. Flash estourado no original não tem textura para recuperar.
 - **"Está tudo profissional agora, tudo mesmo?"** → não estava: na conferência de perto (`rv.py`, 474 rostos) o escurecer/desfocar do fundo deixou halo e parede "rasgada" em volta de cabeças e borrou rosto (7132, 7181, 6871, 6943, 6949…).
   Correção: fotos da festa com `inteira=1, desfoque=0` (foto tratada por igual, sem recorte). Regra: nunca dizer "revisado" olhando só miniatura.
+
+### Marianna — correção depois de "está tudo profissional agora, tudo mesmo?"
+- Revisar só miniatura não vale: olhar os rostos de perto achou halo em volta das cabeças. As 190 fotos da festa foram refeitas com `inteira=1, desfoque=0` (sem recorte).
+- `olhos.py` + `olhos.json`: olho vermelho só nos olhos confirmados a olho (o automático pinta pálpebra).
+- `manchas.py` + `manchas.json`: tira a cor da luz do DJ do rosto. Em 7059, 7062, 7071 e 7012 ficou artificial, então a luz original foi mantida.
