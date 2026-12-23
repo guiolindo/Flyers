@@ -236,3 +236,5 @@ em pessoa solo, lembra de todas as regras?"
 - **"Não é só estar com filtro preto e branco… o rosto pode ficar totalmente liso"** → P&B tratado (`preto_branco` em `visual.py`, regulado por foto no campo `pb`):
   menos vermelho na mistura (é ele que alisa a pele), claro da pele/roupa segurado à parte, poro e volume reforçados, grão só fora da pele.
   Não escurecer a pele de ninguém no processo. Flash estourado no original não tem textura para recuperar.
+- **"Está tudo profissional agora, tudo mesmo?"** → não estava: na conferência de perto (`rv.py`, 474 rostos) o escurecer/desfocar do fundo deixou halo e parede "rasgada" em volta de cabeças e borrou rosto (7132, 7181, 6871, 6943, 6949…).
+  Correção: fotos da festa com `inteira=1, desfoque=0` (foto tratada por igual, sem recorte). Regra: nunca dizer "revisado" olhando só miniatura.

@@ -21,14 +21,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "DSCN0697.JPG": {
 "rosa": 0.1,
@@ -78,14 +79,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "DSCN0702.JPG": {
 "rosa": 0.1,
@@ -93,14 +95,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "DSCN0703.JPG": {
 "rosa": 0.1,
@@ -122,14 +125,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "DSCN0707.JPG": {
 "rosa": 0.1,
@@ -273,14 +277,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6718.JPG": {
 "rosa": 0.1,
@@ -288,14 +293,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6723.JPG": {
 "rosa": 0.1,
@@ -472,14 +478,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6775.JPG": {
 "rosa": 0.1,
@@ -487,14 +494,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6777.JPG": {
 "rosa": 0.1,
@@ -577,14 +585,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6805.JPG": {
 "rosa": 0.1,
@@ -592,14 +601,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6808.JPG": {
 "rosa": 0.1,
@@ -607,14 +617,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6811.JPG": {
 "rosa": 0.1,
@@ -622,14 +633,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6815.JPG": {
 "rosa": 0.1,
@@ -637,14 +649,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6816.JPG": {
 "rosa": 0.1,
@@ -652,14 +665,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6818.JPG": {
 "rosa": 0.1,
@@ -667,14 +681,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6822.JPG": {
 "rosa": 0.1,
@@ -807,14 +822,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6848.JPG": {
 "rosa": 0.1,
@@ -822,14 +838,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6850.JPG": {
 "rosa": 0.1,
@@ -837,14 +854,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6852.JPG": {
 "rosa": 0.1,
@@ -852,14 +870,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6856.JPG": {
 "rosa": 0.1,
@@ -867,14 +886,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6860.JPG": {
 "rosa": 0.1,
@@ -882,14 +902,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6862.JPG": {
 "rosa": 0.1,
@@ -897,14 +918,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6863.JPG": {
 "rosa": 0.1,
@@ -912,14 +934,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6868.JPG": {
 "rosa": 0.1,
@@ -927,14 +950,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6871.JPG": {
 "rosa": 0.1,
@@ -942,14 +966,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6873.JPG": {
 "rosa": 0.1,
@@ -957,14 +982,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6876.JPG": {
 "rosa": 0.1,
@@ -986,14 +1012,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6882.JPG": {
 "rosa": 0.1,
@@ -1001,14 +1028,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6886.JPG": {
 "rosa": 0.1,
@@ -1016,14 +1044,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6889.JPG": {
 "rosa": 0.1,
@@ -1031,14 +1060,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6892.JPG": {
 "rosa": 0.1,
@@ -1046,14 +1076,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6894.JPG": {
 "rosa": 0.1,
@@ -1061,14 +1092,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6895.JPG": {
 "rosa": 0.1,
@@ -1076,14 +1108,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6899.JPG": {
 "rosa": 0.1,
@@ -1091,14 +1124,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6900.JPG": {
 "rosa": 0.1,
@@ -1106,14 +1140,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6902.JPG": {
 "rosa": 0.1,
@@ -1121,14 +1156,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6905.JPG": {
 "rosa": 0.1,
@@ -1136,14 +1172,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6907.JPG": {
 "rosa": 0.1,
@@ -1151,14 +1188,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6908.JPG": {
 "rosa": 0.1,
@@ -1166,14 +1204,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6909.JPG": {
 "rosa": 0.1,
@@ -1181,14 +1220,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6912.JPG": {
 "rosa": 0.1,
@@ -1196,14 +1236,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6917.JPG": {
 "rosa": 0.1,
@@ -1211,14 +1252,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6918.JPG": {
 "rosa": 0.1,
@@ -1226,14 +1268,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6921.JPG": {
 "rosa": 0.1,
@@ -1241,14 +1284,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6924.JPG": {
 "rosa": 0.1,
@@ -1256,14 +1300,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6928.JPG": {
 "rosa": 0.1,
@@ -1271,14 +1316,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6929.JPG": {
 "rosa": 0.1,
@@ -1286,14 +1332,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6930.JPG": {
 "rosa": 0.1,
@@ -1301,14 +1348,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6931.JPG": {
 "rosa": 0.1,
@@ -1316,14 +1364,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6934.JPG": {
 "rosa": 0.1,
@@ -1331,14 +1380,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6935.JPG": {
 "rosa": 0.1,
@@ -1346,14 +1396,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6938.JPG": {
 "rosa": 0.1,
@@ -1361,14 +1412,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6939.JPG": {
 "rosa": 0.1,
@@ -1376,14 +1428,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6941.JPG": {
 "rosa": 0.1,
@@ -1391,14 +1444,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6943.JPG": {
 "rosa": 0.1,
@@ -1406,14 +1460,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6946.JPG": {
 "rosa": 0.1,
@@ -1421,14 +1476,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6947.JPG": {
 "rosa": 0.1,
@@ -1436,14 +1492,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6949.JPG": {
 "rosa": 0.1,
@@ -1451,14 +1508,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6952.JPG": {
 "rosa": 0.1,
@@ -1466,14 +1524,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6953.JPG": {
 "rosa": 0.1,
@@ -1481,14 +1540,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6956.JPG": {
 "rosa": 0.1,
@@ -1496,14 +1556,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6959.JPG": {
 "rosa": 0.1,
@@ -1511,14 +1572,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6960.JPG": {
 "rosa": 0.1,
@@ -1526,14 +1588,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6961.JPG": {
 "rosa": 0.1,
@@ -1541,14 +1604,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6962.JPG": {
 "rosa": 0.1,
@@ -1556,14 +1620,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6963.JPG": {
 "rosa": 0.1,
@@ -1571,14 +1636,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6966.JPG": {
 "rosa": 0.1,
@@ -1586,14 +1652,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6968.JPG": {
 "rosa": 0.1,
@@ -1601,14 +1668,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6970.JPG": {
 "rosa": 0.1,
@@ -1616,14 +1684,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6971.JPG": {
 "rosa": 0.1,
@@ -1631,14 +1700,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6976.JPG": {
 "rosa": 0.1,
@@ -1646,14 +1716,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6980.JPG": {
 "rosa": 0.1,
@@ -1675,14 +1746,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6986.JPG": {
 "rosa": 0.1,
@@ -1690,14 +1762,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6987.JPG": {
 "rosa": 0.1,
@@ -1705,14 +1778,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6989.JPG": {
 "rosa": 0.1,
@@ -1720,14 +1794,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6990.JPG": {
 "rosa": 0.1,
@@ -1735,14 +1810,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6991.JPG": {
 "rosa": 0.1,
@@ -1764,14 +1840,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6993.JPG": {
 "rosa": 0.1,
@@ -1779,14 +1856,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6996.JPG": {
 "corte": [
@@ -1809,14 +1887,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_6999.JPG": {
 "rosa": 0.1,
@@ -1824,14 +1903,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7005.JPG": {
 "rosa": 0.1,
@@ -1839,14 +1919,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7009.JPG": {
 "rosa": 0.1,
@@ -1854,14 +1935,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7012.JPG": {
 "rosa": 0.1,
@@ -1883,14 +1965,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7023.JPG": {
 "rosa": 0.1,
@@ -1898,14 +1981,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7027.JPG": {
 "rosa": 0.1,
@@ -1927,14 +2011,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7032.JPG": {
 "rosa": 0.1,
@@ -1956,14 +2041,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7039.JPG": {
 "rosa": 0.1,
@@ -1985,14 +2071,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7042.JPG": {
 "rosa": 0.1,
@@ -2000,14 +2087,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7045.JPG": {
 "rosa": 0.1,
@@ -2225,14 +2313,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7078.JPG": {
 "rosa": 0.1,
@@ -2254,14 +2343,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7092.JPG": {
 "rosa": 0.1,
@@ -2367,14 +2457,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7129.JPG": {
 "rosa": 0.1,
@@ -2382,14 +2473,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7132.JPG": {
 "rosa": 0.1,
@@ -2397,14 +2489,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7134.JPG": {
 "rosa": 0.1,
@@ -2412,14 +2505,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7137.JPG": {
 "rosa": 0.1,
@@ -2427,14 +2521,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7139.JPG": {
 "rosa": 0.1,
@@ -2442,14 +2537,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7142.JPG": {
 "rosa": 0.1,
@@ -2457,14 +2553,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7144.JPG": {
 "rosa": 0.1,
@@ -2516,14 +2613,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7154.JPG": {
 "rosa": 0.1,
@@ -2559,14 +2657,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7159.JPG": {
 "rosa": 0.1,
@@ -2574,14 +2673,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7164.JPG": {
 "rosa": 0.1,
@@ -2589,14 +2689,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7166.JPG": {
 "rosa": 0.1,
@@ -2604,14 +2705,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7170.JPG": {
 "rosa": 0.1,
@@ -2619,14 +2721,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7171.JPG": {
 "rosa": 0.1,
@@ -2662,14 +2765,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7181.JPG": {
 "rosa": 0.1,
@@ -2677,14 +2781,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7184.JPG": {
 "rosa": 0.1,
@@ -2692,14 +2797,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7186.JPG": {
 "rosa": 0.1,
@@ -2735,14 +2841,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7190.JPG": {
 "rosa": 0.1,
@@ -2778,14 +2885,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7199.JPG": {
 "rosa": 0.1,
@@ -2793,14 +2901,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7200.JPG": {
 "rosa": 0.1,
@@ -2808,14 +2917,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7203.JPG": {
 "rosa": 0.1,
@@ -2823,14 +2933,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7204.JPG": {
 "rosa": 0.1,
@@ -2838,14 +2949,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7205.JPG": {
 "rosa": 0.1,
@@ -2853,14 +2965,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7207.JPG": {
 "rosa": 0.1,
@@ -2868,14 +2981,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7210.JPG": {
 "rosa": 0.1,
@@ -2883,14 +2997,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7211.JPG": {
 "rosa": 0.1,
@@ -2898,14 +3013,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7212.JPG": {
 "rosa": 0.1,
@@ -2913,14 +3029,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7215.JPG": {
 "rosa": 0.1,
@@ -2928,14 +3045,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7217.JPG": {
 "rosa": 0.1,
@@ -2943,14 +3061,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7219.JPG": {
 "rosa": 0.1,
@@ -2958,14 +3077,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7221.JPG": {
 "rosa": 0.1,
@@ -2973,14 +3093,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7223.JPG": {
 "rosa": 0.1,
@@ -2988,14 +3109,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7225.JPG": {
 "rosa": 0.1,
@@ -3003,14 +3125,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7227.JPG": {
 "rosa": 0.1,
@@ -3018,14 +3141,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7228.JPG": {
 "rosa": 0.1,
@@ -3033,14 +3157,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7230.JPG": {
 "rosa": 0.1,
@@ -3048,14 +3173,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7232.JPG": {
 "rosa": 0.1,
@@ -3063,14 +3189,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7234.JPG": {
 "rosa": 0.1,
@@ -3078,14 +3205,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7235.JPG": {
 "rosa": 0.1,
@@ -3093,14 +3221,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7237.JPG": {
 "rosa": 0.1,
@@ -3108,14 +3237,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7238.JPG": {
 "rosa": 0.1,
@@ -3123,14 +3253,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7240.JPG": {
 "rosa": 0.1,
@@ -3138,14 +3269,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7243.JPG": {
 "rosa": 0.1,
@@ -3153,14 +3285,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7244.JPG": {
 "rosa": 0.1,
@@ -3168,14 +3301,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7247.JPG": {
 "rosa": 0.1,
@@ -3183,14 +3317,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7248.JPG": {
 "rosa": 0.1,
@@ -3198,14 +3333,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7250.JPG": {
 "rosa": 0.1,
@@ -3213,14 +3349,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7251.JPG": {
 "rosa": 0.1,
@@ -3228,14 +3365,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7253.JPG": {
 "rosa": 0.1,
@@ -3243,14 +3381,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7256.JPG": {
 "rosa": 0.1,
@@ -3258,14 +3397,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7258.JPG": {
 "rosa": 0.1,
@@ -3273,14 +3413,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7260.JPG": {
 "rosa": 0.1,
@@ -3288,14 +3429,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7263.JPG": {
 "rosa": 0.1,
@@ -3303,14 +3445,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7264.JPG": {
 "rosa": 0.1,
@@ -3318,14 +3461,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7265.JPG": {
 "rosa": 0.1,
@@ -3333,14 +3477,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7270.JPG": {
 "rosa": 0.1,
@@ -3364,14 +3509,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7274.JPG": {
 "rosa": 0.1,
@@ -3379,14 +3525,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7276.JPG": {
 "rosa": 0.1,
@@ -3394,14 +3541,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7277.JPG": {
 "rosa": 0.1,
@@ -3409,14 +3557,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7278.JPG": {
 "rosa": 0.1,
@@ -3424,14 +3573,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7281.JPG": {
 "rosa": 0.1,
@@ -3439,14 +3589,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7282.JPG": {
 "rosa": 0.1,
@@ -3454,14 +3605,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7286.JPG": {
 "rosa": 0.1,
@@ -3469,14 +3621,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7290.JPG": {
 "rosa": 0.1,
@@ -3484,14 +3637,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7293.JPG": {
 "rosa": 0.1,
@@ -3499,14 +3653,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7295.JPG": {
 "rosa": 0.1,
@@ -3514,14 +3669,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7296.JPG": {
 "rosa": 0.1,
@@ -3529,14 +3685,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7298.JPG": {
 "rosa": 0.1,
@@ -3544,14 +3701,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7299.JPG": {
 "rosa": 0.1,
@@ -3559,14 +3717,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7301.JPG": {
 "rosa": 0.1,
@@ -3574,14 +3733,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7303.JPG": {
 "rosa": 0.1,
@@ -3589,14 +3749,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7304.JPG": {
 "rosa": 0.1,
@@ -3604,14 +3765,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7305.JPG": {
 "rosa": 0.1,
@@ -3619,14 +3781,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7307.JPG": {
 "rosa": 0.1,
@@ -3634,14 +3797,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7308.JPG": {
 "rosa": 0.1,
@@ -3649,14 +3813,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7310.JPG": {
 "rosa": 0.1,
@@ -3664,14 +3829,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7311.JPG": {
 "rosa": 0.1,
@@ -3679,14 +3845,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7314.JPG": {
 "rosa": 0.1,
@@ -3694,14 +3861,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7317.JPG": {
 "rosa": 0.1,
@@ -3709,14 +3877,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7320.JPG": {
 "rosa": 0.1,
@@ -3724,14 +3893,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7321.JPG": {
 "rosa": 0.1,
@@ -3739,14 +3909,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7322.JPG": {
 "rosa": 0.1,
@@ -3782,14 +3953,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7326.JPG": {
 "rosa": 0.1,
@@ -3839,14 +4011,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7334.JPG": {
 "rosa": 0.1,
@@ -3854,14 +4027,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7335.JPG": {
 "rosa": 0.1,
@@ -3869,14 +4043,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 1.2,
+"desfoque": 0,
 "fundo_ev": -0.25,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7338.JPG": {
 "rosa": 0.1,
@@ -3884,14 +4059,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7339.JPG": {
 "rosa": 0.1,
@@ -3899,14 +4075,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7341.JPG": {
 "rosa": 0.1,
@@ -3914,14 +4091,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7342.JPG": {
 "rosa": 0.1,
@@ -3929,14 +4107,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7345.JPG": {
 "rosa": 0.1,
@@ -3944,14 +4123,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7346.JPG": {
 "rosa": 0.1,
@@ -3959,14 +4139,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7351.JPG": {
 "rosa": 0.1,
@@ -3974,14 +4155,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7353.JPG": {
 "rosa": 0.1,
@@ -3989,7 +4171,7 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
@@ -4002,7 +4184,8 @@
 180,
 1256,
 1200
-]
+],
+"inteira": 1
 },
 "IMG_7355.JPG": {
 "rosa": 0.8,
@@ -4489,9 +4672,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.13,
 "pele": 0.3,
-"desfoque": 1.3,
+"desfoque": 0,
 "fundo_ev": -0.35,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7382.JPG": {
 "leve": 1,
@@ -4504,9 +4688,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.13,
 "pele": 0.3,
-"desfoque": 1.3,
+"desfoque": 0,
 "fundo_ev": -0.35,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7385.JPG": {
 "leve": 1,
@@ -4519,9 +4704,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.13,
 "pele": 0.3,
-"desfoque": 1.3,
+"desfoque": 0,
 "fundo_ev": -0.35,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7387.JPG": {
 "leve": 1,
@@ -4534,9 +4720,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.13,
 "pele": 0.3,
-"desfoque": 1.3,
+"desfoque": 0,
 "fundo_ev": -0.35,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7388.JPG": {
 "leve": 1,
@@ -4549,9 +4736,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.13,
 "pele": 0.3,
-"desfoque": 1.3,
+"desfoque": 0,
 "fundo_ev": -0.35,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7390.JPG": {
 "leve": 1,
@@ -4564,9 +4752,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.24,
 "pele": 0.3,
-"desfoque": 0.8,
+"desfoque": 0,
 "fundo_ev": -0.1,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7391.JPG": {
 "leve": 1,
@@ -4579,9 +4768,10 @@
 "alvo": 0.3,
 "teto_fundo": 0.24,
 "pele": 0.3,
-"desfoque": 0.8,
+"desfoque": 0,
 "fundo_ev": -0.1,
-"fundo_sat": 0.85
+"fundo_sat": 0.85,
+"inteira": 1
 },
 "IMG_7393.JPG": {
 "rosa": 1.0,
