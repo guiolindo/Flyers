@@ -1,0 +1,84 @@
+"""Revelacao unica (v3): a LUZ vem da foto original, com uma curva so; da versao anterior ficam o corte, os retoques e a parede limpa.
+Motivo: tres etapas empilhadas somavam contraste/cor/nitidez e a foto parecia estourada. Nao muda forma de ninguem.
+uso: suave.py <originais> <versao anterior> <mascaras> <saida> <ajustes.json|-> <lado_max|0> nomes...
+ajustes por foto: rosto (L alvo), brilho (soma em L), cor (croma x original), fundo (EV), propria (1 = usa a luz da propria versao anterior: ensaio com fundo desfocado/flores)"""
+import json, os, sys, cv2, numpy as np
+from PIL import Image, ImageOps
+from visual import grava
+from acabamento import rostos, r_
+cv2.setNumThreads(1)
+PAD = dict(rosto=68, brilho=0, cor=1.17, fundo=-.18, propria=0, contraste=1.35, teto=92)
+B = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
+
+
+def abre(p): return np.asarray(ImageOps.exif_transpose(Image.open(p)).convert('RGB'))
+
+
+def acha(o, v):
+    """onde o corte v esta dentro da original o (mesma escala)"""
+    if o.shape == v.shape: return 0, 0, 1.
+    g = lambda a: cv2.cvtColor(a, cv2.COLOR_RGB2GRAY); bor = lambda a: cv2.magnitude(cv2.Sobel(a, 5, 1, 0), cv2.Sobel(a, 5, 0, 1)); go, gv = g(o), g(v); e = 6
+    mi = lambda a: cv2.resize(a, (a.shape[1] // e, a.shape[0] // e), interpolation=cv2.INTER_AREA)
+    _, c, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(bor(mi(go)), bor(mi(gv)), cv2.TM_CCOEFF_NORMED)); x, y = x * e, y * e
+    h, w = gv.shape; t = 700; a, b = (h - t) // 2, (w - t) // 2; p = 14; y0, x0 = max(0, y + a - p), max(0, x + b - p)
+    _, c2, _, (dx, dy) = cv2.minMaxLoc(cv2.matchTemplate(bor(go[y0:y + a + t + p, x0:x + b + t + p]), bor(gv[a:a + t, b:b + t]), cv2.TM_CCOEFF_NORMED))
+    x, y = x0 + dx - b, y0 + dy - a
+    return int(np.clip(x, 0, o.shape[1] - w)), int(np.clip(y, 0, o.shape[0] - h)), float(max(c, c2))
+
+
+def suave(o, v, m, **k):
+    k = {**PAD, **k}; H, W = v.shape[:2]; e = max(H, W) / 900; w, h = int(W / e), int(H / e)
+    z = lambda a: cv2.resize(a.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    lab = lambda a: cv2.cvtColor(a.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    A, V = lab(v if k['propria'] else o), lab(v); L = A[..., 0]
+    if not k['propria']:                                                                  # ruido fino da camera, de leve
+        q = L / 100; L = 100 * (q + .55 * (cv2.ximgproc.guidedFilter(q, q, max(2, int(e * .7)), 2.5e-4) - q))
+    l = z(L); m = z(m) / 255; fs = rostos(cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA)); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    # luz larga separada do detalhe: o brilho duro do flash desce, a sombra abre, a textura fica
+    base = cv2.ximgproc.guidedFilter(l, l, 30, 120.); reg = np.zeros((h, w), np.float32); g = []
+    for x, y, u, t in fs:
+        c = l[max(0, int(y + .25 * t)):int(y + .8 * t), max(0, int(x + .22 * u)):int(x + .78 * u)]
+        if c.size: g.append((float(np.percentile(c, 60)), u * t)); reg = np.maximum(reg, np.exp(-(((xx - x - u / 2) / (u * 1.0)) ** 2 + ((yy - y - t / 2) / (t * 1.0)) ** 2)))
+    G = np.array(g) if g else None; pretos = float(np.percentile(l, .6))
+    f = np.average(G[:, 0], weights=G[:, 1]) if g else (float(np.median(l[m > .6])) if (m > .6).mean() > .05 else 50.)
+    alvo = f + (k['rosto'] - f) * .72 if g else f + (55 - f) * .35                         # pele escura continua escura
+    p0, p1 = min(pretos * .75, 9), 100.; F = lambda t: np.clip((t - p0) / (p1 - p0), 0, 1) * 100
+    gm = np.clip(np.log(np.clip(alvo + k['brilho'], 20, 85) / 100) / np.log(max(F(f), 12) / 100), .62, 1.25)
+    gente = l[np.maximum(m, reg) > .6]                                                    # a parte clara das pessoas manda no limite: vestido e braco nao estouram por causa de um rosto escuro
+    if gente.size > 800:
+        t = float(np.percentile(gente, 93)); gm = max(gm, min(1.15, np.log(max(min(83, t + 10), 40) / 100) / np.log(min(F(t), 98) / 100)))
+    if k['propria']: gm = float(np.clip(gm, .97, 1.06))
+    def curva(t):
+        t = F(t) / 100; t = t ** gm; t = t + .035 * k['contraste'] * np.sin((t - .5) * 2 * np.pi); c = k['teto'] / 100; j = .74
+        return 100 * np.where(t > j, j + (c - j) * (1 - np.exp(-(t - j) / (c - j))), t) + 1.2 * (1 - np.clip(t, 0, 1)) ** 4   # branco com volume, preto sem tapar
+    nb = curva(base); dl = (nb - base); gan = np.clip((curva(base + 4) - curva(base - 4)) / 8, .72, 1.25)
+    pf = np.zeros((h, w), np.float32); so = np.full((h, w), 1e-3, np.float32)
+    for x, y, u, t in fs:                                                                 # cada rosto no seu ponto, com transicao larga
+        q = (slice(max(0, int(y + .25 * t)), int(y + .8 * t)), slice(max(0, int(x + .22 * u)), int(x + .78 * u)))
+        if l[q].size: f0 = float(np.percentile(l[q], 60)); a = float(np.clip((f0 + .72 * (k['rosto'] - 2 - f0) + k['brilho'] - np.percentile(nb[q], 60)) * .7, -7, 11)); e2 = np.exp(-(((xx - x - u / 2) / (u * 1.2)) ** 2 + ((yy - y - t * .6) / (t * 1.4)) ** 2)); pf += a * e2; so += e2
+    nb = nb + B(pf / np.maximum(so, 1), 4) * r_(nb, 8, 30)
+    L2 = up(nb) + (L - up(base)) * up(gan)
+    perto = np.clip(B(np.maximum(m, reg), 110) * 1.5, 0, 1); esc = float(r_(np.median(nb[perto < .4]), 14, 42)) if (perto < .4).sum() > 500 else 0
+    d = np.hypot((xx - w / 2) / (w * .62), (yy - h / 2) / (h * .64)); L2 = L2 * 2 ** (up(k['fundo'] * esc * (1 - perto) - .13 * r_(d, .78, 1.4)) / 2.4)
+    L2 = np.where(L2 > 84, 84 + 11 * (1 - np.exp(-(L2 - 84) / 11)), L2)
+    ac = r_(L, 94, 99.5); L2 = L2 * (1 - ac) + np.maximum(L2, 97) * ac                      # luz acesa (neon, pedraria) continua acesa
+    # cor: tom da versao limpa, forca segurada perto da original
+    ca, cv_ = np.hypot(A[..., 1], A[..., 2]), np.hypot(V[..., 1], V[..., 2]) + 1e-3
+    lim = z(ca); lim = up(B(lim, 1.2)) * (1.0 if k['propria'] else 1); cl = up(B(z(L2), 2)) / np.maximum(up(B(z(L), 2)), 8); lim = lim * k['cor'] * np.clip(cl, .8, 1.35) ** .7 + 1.5
+    c = np.where(cv_ > lim, lim + (cv_ - lim) * .15, cv_); c = np.where(c > 52, 52 + (c - 52) * .5, c)
+    a, b = V[..., 1] / cv_ * c, V[..., 2] / cv_ * c
+    an = np.degrees(np.arctan2(b, a)); rg = up(reg); sk = r_(an, 42 - 20 * rg, 52 - 18 * rg) * (1 - r_(an, 72, 82)) * r_(c, 9, 15) * (1 - r_(c, 38, 48)) * up(np.maximum(m, reg))   # flor vermelha nao e pele; sk = B(sk.astype(np.float32), 1.2 * e)
+    q = c * (1 + sk * (np.where(c > 25, (25 + (c - 25) * .5) / np.maximum(c, 1), 1) - 1)); an2 = np.radians(an + (56 - an) * .25 * sk)
+    a, b = np.where(sk > .02, q * np.cos(an2), a), np.where(sk > .02, q * np.sin(an2), b)
+    mc = up(np.maximum(m, .6)); b = b + 1.2 * mc * r_(L2, 25, 60)                              # calor leve, igual no album todo
+    x = np.clip(cv2.cvtColor(np.dstack([np.clip(L2, 0, 100), a, b]).astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1)
+    return (x * 255 + .5).astype(np.uint8)
+
+
+if __name__ == '__main__':
+    e, va, mm, sd, j, lado, *so = sys.argv[1:]; A = {} if j == '-' else json.load(open(j)); os.makedirs(sd, exist_ok=True)
+    for n in so:
+        o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); x, y, c = acha(o, v); h, w = v.shape[:2]; m = np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')); m = cv2.resize(m, o.shape[1::-1])[y:y + h, x:x + w]; o = o[y:y + h, x:x + w]
+        if int(lado):
+            t = int(lado) / max(h, w); s = (int(w * t), int(h * t)); o, v, m = [cv2.resize(i, s, interpolation=cv2.INTER_AREA) for i in (o, v, m)]
+        grava(suave(o, v, m, **A.get(n, {})), f'{e}/{n}', f'{sd}/{n}'); print(n, x, y, round(c, 2), flush=True)
