@@ -5,8 +5,8 @@ ajustes por foto: ev, fundo_ev, fundo_sat, desfoque (px em 1800), pele, calor, r
 import io, json, os, sys
 import cv2, numpy as np, piexif
 from PIL import Image, ImageOps
-from editar import rampa
-PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None)
+from editar import rampa, pessoas
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None, chao=[.55, 1.0], inteira=0, todos=0, teto_fundo=None, alvo=.30, leve=0)
 B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
 
 
@@ -68,29 +68,50 @@ def frente(s, k, pasta, itens):
 def visual(im, m, **o):
     o = {**PAD, **o}; H, W = im.shape[:2]; k = max(H, W) / 1800
     s = im.astype(np.float32) / 255; m = cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
-    m = np.clip(m, 0, 1)
+    m = np.clip(m, 0, 1) if not o['inteira'] else np.ones((H, W), np.float32)
+    if o['todos'] and not o['inteira']:            # segundo recorte: quem o primeiro deixou de fora entra tambem
+        z = lambda a: cv2.resize(a.astype(np.float32), (int(W / k), int(H / k)), interpolation=cv2.INTER_AREA)
+        g = z(cv2.cvtColor(im, cv2.COLOR_RGB2GRAY)) / 255; p2 = z(pessoas(im, W, H)); m1 = z(m)
+        p2 = np.clip(cv2.ximgproc.guidedFilter(g, p2, 8, 1e-4), 0, 1); perto = B(cv2.dilate((m1 > .5).astype(np.float32), np.ones((15, 15))), 4)
+        m = np.maximum(m, cv2.resize((rampa(p2, .35, .8) * (1 - perto)).astype(np.float32), (W, H)))
     # 1. ruido: cor bem limpa, luz de leve
-    yc = cv2.cvtColor(s, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
-    for c in (1, 2): yc[..., c] = cv2.ximgproc.guidedFilter(Y, yc[..., c], int(5 * k), 6e-4)
-    Y = cv2.ximgproc.guidedFilter(Y, Y, max(2, int(1.2 * k)), 1.2e-4)
-    yc[..., 0] = Y; s = np.clip(cv2.cvtColor(yc, cv2.COLOR_YCrCb2RGB), 0, 1); s **= 2.2       # luz linear
+    if not o['leve']:
+        yc = cv2.cvtColor(s, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
+        for c in (1, 2): yc[..., c] = cv2.ximgproc.guidedFilter(Y, yc[..., c], int(5 * k), 6e-4)
+        Y = cv2.ximgproc.guidedFilter(Y, Y, max(2, int(1.2 * k)), 1.2e-4)
+        yc[..., 0] = Y; s = np.clip(cv2.cvtColor(yc, cv2.COLOR_YCrCb2RGB), 0, 1)
+    s = s ** 2.2       # luz linear; leve=1: entrada ja e a edicao aprovada, sem novo tratamento de ruido
     # 2. exposicao: rosto maior no ponto certo
     fs = rostos(im, k); lum = lambda a: a @ np.float32([.2126, .7152, .0722])
     L = lum(s); med = [np.median(L[int(y + .25 * h):int(y + .8 * h), int(x + .25 * w):int(x + .75 * w)]) for x, y, w, h in fs]
     ref = float(np.average(med, weights=[f[2] ** 2 for f in fs])) if fs else .2
-    s *= float(np.clip(.30 / ref, .8, 3.2)) * 2 ** o['ev']
+    if not fs: ref = float(np.exp(np.mean(np.log(L[::8, ::8] + .01)))) * 1.75 + .02
+    ga = float(np.clip(o['alvo'] / ref, .7, 3.2)); pp = L[::6, ::6][m[::6, ::6] > .6]
+    if len(pp) > 500: ga = min(ga, max(.75, 1.5 / float(np.percentile(pp, 98) + 1e-3)))                     # roupa clara manda no limite
+    if o['leve']: ga = float(np.clip(ga, .85, 1.12))
+    s *= ga * 2 ** o['ev']
     # 3. fundo: neutraliza a parede, escurece e desfoca sem puxar cor da pessoa
     s = s.astype(np.float32); f = 1 - m; g = lum(s)[..., None]; bg = g + (s - g) * o['fundo_sat']
     bg = bg * 2 ** o['fundo_ev']
+    if o['teto_fundo'] and (f > .9).mean() > .05:   # parede nunca mais clara que o teto
+        md = float(np.median(lum(bg)[::6, ::6][f[::6, ::6] > .9])); bg *= min(1., max(.3, o['teto_fundo'] / (md + 1e-4)))
+        lb = lum(bg)[..., None]; bg = bg / np.maximum(lb, 1e-4) * np.where(lb > .35, .35 + .4 * (1 - np.exp(-(lb - .35) / .4)), lb)
     if o['desfoque']:
-        r = o['desfoque'] * k; pe = (f > .97).astype(np.float32)[..., None]
-        bb = bl(bg * pe, r) / (bl(pe[..., 0], r)[..., None] + 1e-3)
-        bb += np.random.default_rng(2).normal(0, .012, (H, W)).astype(np.float32)[..., None] * np.sqrt(np.clip(bb, 0, 1)) 
+        # desfoque de LENTE: disco (nao gaussiano), em luz linear, crescendo com a distancia; nada da pessoa vaza para o fundo
+        h, w = int(H / k), int(W / k); z = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+        pb = z(bg); pf = cv2.erode((z(f) > .97).astype(np.float32), np.ones((3, 3))); pb = pb * (1 + 1.5 * rampa(lum(pb), .25, .8))[..., None]
+        def lens(r):
+            q = disco(r, .12); q /= q.sum(); n = cv2.filter2D(pb * pf[..., None], -1, q); d = cv2.filter2D(pf, -1, q)[..., None]
+            g = B(pb * pf[..., None], r * 1.6) / (B(pf, r * 1.6)[..., None] + 1e-4); t = np.clip(d / .15, 0, 1); return (n / (d + 1e-4)) * t + g * (1 - t)
+        R = o['desfoque'] * 1.7; a1, a2 = lens(max(1.2, R * .5)), lens(R)
+        yy = np.repeat(np.linspace(0, 1, h, dtype=np.float32)[:, None], w, 1); pes = rampa(yy, *o['chao']).astype(np.float32)[..., None] if o['chao'] else 0
+        bb = a2 * (1 - pes) + a1 * pes; bb = cv2.resize(bb.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        bb = np.maximum(bb, 0); bb += np.random.default_rng(2).normal(0, .012, (H, W)).astype(np.float32)[..., None] * np.sqrt(np.clip(bb, 0, 1))
         bg = np.maximum(bb, 0)
     if o['bokeh'] or o['luzes'] or o['contraluz']: bg = lente(bg, s, m, k, o)
     # 4. luz macia nas pessoas: baixa o estouro do flash, abre sombra, relevo suave
     L = np.maximum(lum(s), 1e-4); lg = np.log2(L); base = cv2.ximgproc.guidedFilter(lg, lg, int(28 * k), .25)
-    det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * o['macio']
+    det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * np.where(base > alvo, o['macio'] * .72, o['macio'])
     s = s * (2 ** (nb + det * 1.0 - lg))[..., None]
     # 5. pele: iguala manchas de tamanho medio, guarda o poro
     s = s.astype(np.float32); sr = np.clip(s, 0, 4) ** (1 / 2.2); yc = cv2.cvtColor(sr, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
@@ -121,7 +142,7 @@ def visual(im, m, **o):
     x *= np.float32([1 + .02 * o['calor'], 1, 1 - .02 * o['calor']])
     yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - W / 2) / (W * .62), (yy - H * .48) / (H * .68))
     x *= (1 - .16 * cv2.resize(rampa(d, .65, 1.35).astype(np.float32), (W, H)))[..., None]
-    x += (x - B(x, .9 * k)) * (.45 * m)[..., None]
+    x += (x - B(x, .9 * k)) * ((0 if o['leve'] else .45) * m)[..., None]
     x = np.clip(x, 0, 1)
     if o['corte']: a, b, c, d = [int(v * k) for v in o['corte']]; x = x[b:d, a:c]
     return (x * 255 + .5).astype(np.uint8)

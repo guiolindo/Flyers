@@ -221,3 +221,6 @@ em pessoa solo, lembra de todas as regras?"
   → `visual.py` ganhou corte, luzes da cidade em bokeh, luzes desfocadas acrescentadas, contraluz e controle do rosa. Nunca mexer em corpo/rosto/roupa.
 - Mandou exemplo (mãe no campo): flores desfocadas acrescentadas em primeiro plano. "Não é essencial, só pra completar." → op `frente` no `visual.py`:
   usa flores/folhas REAIS recortadas das fotos da própria festa (mesma luz), nos cantos, sem cobrir a pessoa. Só no ensaio.
+- 7363 com flores e 7400 com bokeh: **"Ficou dahora. Não sei se o desfoque ficou 100%, mas está ótimo"** → desfoque trocado de gaussiano para disco de lente,
+  menor perto dos pés. Álbum: ensaio parte do original (visual completo); festa parte da versão aprovada (`leve=1`: pessoas iguais, só o fundo acalma).
+  Usar o visual completo na festa estourou parede e brancos: não repetir.
