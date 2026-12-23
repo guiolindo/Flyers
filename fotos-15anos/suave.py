@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from visual import grava
 from acabamento import rostos, r_
 cv2.setNumThreads(1)
-PAD = dict(rosto=67, brilho=0, cor=1.17, fundo=-.50, propria=0, contraste=1.35, teto=90, djretoque=0, corfundo=0, abre=0)
+PAD = dict(rosto=67, brilho=0, cor=1.17, fundo=-.50, propria=0, contraste=1.35, teto=90, djretoque=0, corfundo=0, abre=0, vestido=1)
 B = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 
 
@@ -89,6 +89,10 @@ def suave(o, v, m, **k):
         kp = np.clip(B(np.maximum(so, r_(h0, 14, 26) * (1 - r_(h0, 76, 86)) * r_(c0, 7, 12) * reg).astype(np.float32), 5), 0, 1)
         nh = hb + np.where(hb < 53, (53 - hb) * .65, np.where(hb > 64, (64 - hb) * .5, 0)); nc = np.where(cb > 25, 25 + (cb - 25) * .45, cb)
         a = a + up((nc * np.cos(np.radians(nh)) - ab) * kp); b = b + up((nc * np.sin(np.radians(nh)) - bb) * kp)
+    if k['vestido']:                                                                      # tecido rosa nao vira coral: tom volta para o da original (ate 14 graus) e a forca fica em no maximo 1,25x
+        O = lab(o); oa, ob = B(z(O[..., 1]), 5), B(z(O[..., 2]), 5); xa, xb = B(z(a), 5), B(z(b), 5); ho, hx = np.degrees(np.arctan2(ob, oa)), np.degrees(np.arctan2(xb, xa)); co, cx = np.hypot(oa, ob), np.hypot(xa, xb) + 1e-3
+        kv = B((r_(ho, -40, -25) * (1 - r_(ho, 26, 36)) * r_(co, 6, 11) * m).astype(np.float32), 2.5) * k['vestido']
+        gi = np.radians(np.clip(ho - hx, -14, 0) * kv); fc = up(1 + (np.minimum(1, co * 1.25 / cx) - 1) * kv); cs, sn = up(np.cos(gi)), up(np.sin(gi)); a, b = (a * cs - b * sn) * fc, (a * sn + b * cs) * fc
     mc = up(np.maximum(m, .6)); b = b + 1.2 * mc * r_(L2, 25, 60)                              # calor leve, igual no album todo
     x = np.clip(cv2.cvtColor(np.dstack([np.clip(L2, 0, 100), a, b]).astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1)
     return (x * 255 + .5).astype(np.uint8)
