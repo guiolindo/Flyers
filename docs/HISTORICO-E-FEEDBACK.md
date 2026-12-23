@@ -286,3 +286,8 @@ em pessoa solo, lembra de todas as regras?"
 - **"Mas vc mexeu em tudo né? Não só na cor do vestido. Veja literalmente todas as mensagens."** Reler o histórico inteiro antes de dizer que está pronto.
   Tinham ficado para trás: convidados com edição quase invisível (`convidados.py`) e o par colorida + preto e branco tratado das especiais (`pb.py`).
   Clarear rosto sem mudar o tom de pele; roupa clara nunca estoura.
+
+### Fotos 15 anos: cor e contraste (23/12/2026)
+- Guilherme: "a saturação ficou um pouco inferior, a cor ficou um pouco mais fraca". Ele tinha razão: ao tirar o brilho estourado, o preto virou cinza e a cor caiu em 200 das 295.
+- Correção em `contraste.py`: mede preto e cor de cada foto contra a versão anterior e devolve o que faltou, sem mexer em vestido, pele e roupa clara.
+- Regra dele para trocar entrega: **só troca se a nova for melhor que a antiga**. Comparar lado a lado com o que o cliente já tem, não só com a original.

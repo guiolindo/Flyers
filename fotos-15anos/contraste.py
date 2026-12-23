@@ -1,0 +1,49 @@
+"""Devolve preto e profundidade as fotos que ficaram lavadas, sem mexer no que ja esta bom (vestido, pele, roupa clara).
+Medido foto a foto contra a versao anterior: quanto mais o preto subiu, mais ele volta. So escurece sombra; nada clareia, nada estoura.
+A cor tambem e medida (pele e resto em separado) e volta ate a forca da anterior; na pele so metade do caminho, para nao alaranjar.
+uso: contraste.py <originais> <base> <anterior> <mascaras> <pele> <saida> <lado|0> nomes..."""
+import os, sys, cv2, numpy as np
+from PIL import Image
+from suave import abre
+from vestido import corte
+from visual import grava
+r_ = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+G = lambda a, s: cv2.GaussianBlur(a, (0, 0), max(float(s), .3))
+
+
+def pct(p, *q): i = cv2.imread(p, cv2.IMREAD_REDUCED_COLOR_8); return np.percentile(cv2.cvtColor(i.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)[..., 0], q)
+
+
+def forca(nova, velha): a, b = pct(nova, 1, 5, 25), pct(velha, 1, 5, 25); return float(a[0]), float(np.clip(max((a[1] - b[1]) / 6, (a[2] - b[2]) / 9), 0, 1))
+
+
+def croma(p, pele):
+    i = cv2.imread(p, cv2.IMREAD_REDUCED_COLOR_8); l = cv2.cvtColor(i.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); c = np.hypot(l[..., 1], l[..., 2]); q = cv2.resize(pele, c.shape[::-1]) > 128
+    return (float(c[q].mean()) if q.sum() > 50 else 0.), float(c[~q].mean())
+
+
+def cor(nova, velha, pele):
+    a, b = croma(nova, pele), croma(velha, pele); return (float(np.clip(1 + .5 * (b[0] / a[0] - 1), 1, 1.14)) if a[0] and b[0] else 1.), float(np.clip(b[1] / max(a[1], 1) * 1.06, 1.08, 1.4))
+
+
+def edita(v, m, pm, p1, f, sp=1., sr=1.1):
+    k = max(v.shape[:2]) / 1800; A = cv2.cvtColor(v.astype(np.float32) / 255, cv2.COLOR_RGB2LAB); L = A[..., 0]; m = G(m, 1.2 * k); pele = np.clip(np.maximum(pm[..., 0], pm[..., 1]), 0, 1) * m
+    livre = 1 - .8 * G(pele, 2 * k); bp = max(p1 - 1.2, 0) * min(1, f * 1.2)
+    N = L - bp * (1 - r_(L, 0, 42)) * (.35 + .65 * livre)                                   # ponto preto
+    N = N - 5. * f * r_(N, 2, 22) * (1 - r_(N, 26, 62)) * livre * (1 - .35 * m)             # meia sombra mais funda (parede, cabelo, roupa escura)
+    c = np.hypot(A[..., 1], A[..., 2]); hu = np.degrees(np.arctan2(A[..., 2], A[..., 1])); am = r_(hu, 50, 68) * (1 - r_(hu, 100, 120))
+    pl = G(pele, 2 * k); tecido = (r_(c, 5, 16) * (1 - m) + r_(c, 16, 30) * m) * (1 - r_(c, 50, 85)) * (1 - am * (1 - .6 * m))         # neutro continua neutro; cor ja forte nao satura; amarelo da parede nao volta
+    s = 1 + (sr - 1) * 1.25 * tecido * (1 - pl) + (sp - 1) * pl; rs = r_(hu, -45, -20) * (1 - r_(hu, 34, 48)) * r_(c, 9, 20) * (1 - r_(c, 45, 70)) * (1 - m); s = s * (1 + .2 * rs)   # painel, baloes, toalha
+    A[..., 1] *= s; A[..., 2] *= s
+    A[..., 0] = np.maximum(N, 0); return (cv2.cvtColor(A, cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8)
+
+
+if __name__ == '__main__':
+    e, va, an, mm, pp, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
+    for n in so:
+        p1, f = forca(f'{va}/{n}', f'{an}/{n}')
+        pl8 = cv2.imread(f'{pp}/{n[:-4]}.png').max(2); sp, sr = cor(f'{va}/{n}', f'{an}/{n}', pl8)
+        o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; x, y = corte(n, o, v)
+        m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; m = cv2.resize(m, (w, h)); pm = cv2.imread(f'{pp}/{n[:-4]}.png')
+        if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); v, m = cv2.resize(v, q, interpolation=cv2.INTER_AREA), cv2.resize(m, q, interpolation=cv2.INTER_AREA)
+        pm = cv2.resize(pm, v.shape[1::-1]).astype(np.float32) / 255; grava(edita(v, m.astype(np.float32) / 255, pm, p1, f, sp, sr), f'{e}/{n}', f'{sd}/{n}'); print(n, round(p1, 1), round(f, 2), round(sp, 2), round(sr, 2), flush=True)
