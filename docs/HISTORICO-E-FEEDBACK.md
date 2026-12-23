@@ -219,3 +219,5 @@ em pessoa solo, lembra de todas as regras?"
 - Guilherme mandou a edição dele da IMG_7400 ("ainda ficou ruim… não me leve 100% como parâmetro"): rosa magenta profundo, fundo quase preto, contraste.
   E definiu edição: **enquadramento, blur, luz, foco e até acrescentar elementos reais e fiéis, sem parecer falso**.
   → `visual.py` ganhou corte, luzes da cidade em bokeh, luzes desfocadas acrescentadas, contraluz e controle do rosa. Nunca mexer em corpo/rosto/roupa.
+- Mandou exemplo (mãe no campo): flores desfocadas acrescentadas em primeiro plano. "Não é essencial, só pra completar." → op `frente` no `visual.py`:
+  usa flores/folhas REAIS recortadas das fotos da própria festa (mesma luz), nos cantos, sem cobrir a pessoa. Só no ensaio.

@@ -6,7 +6,7 @@ import io, json, os, sys
 import cv2, numpy as np, piexif
 from PIL import Image, ImageOps
 from editar import rampa
-PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None)
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None, rosa=.42, denso=0., contraste=.8, macio=.80, magenta=0., bokeh=None, luzes=None, contraluz=None, apagar=None, frente=None)
 B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
 
 
@@ -44,6 +44,25 @@ def lente(bg, s, m, k, o):
         x, y, r, fo, *c = o['contraluz']; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
         add += np.exp(-(((xx - x) / r) ** 2 + ((yy - y) / r) ** 2) * 1.2)[..., None] * np.float32(c) * fo
     return bg + cv2.resize(add.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC).clip(0) + np.random.default_rng(3).normal(0, .0012, (H, W, 1)).astype(np.float32)
+
+
+def frente(s, k, pasta, itens):
+    """primeiro plano desfocado, com flores/folhas REAIS da propria festa.
+    item: [foto, [x0,y0,x1,y1], escala, giro, x, y, desfoque, luz] (coordenadas em 1800, x/y = centro do cacho na foto final)"""
+    H, W = s.shape[:2]; h, w = int(H / k), int(W / k); al = np.zeros((h, w), np.float32); cor = np.zeros((h, w, 3), np.float32)
+    for foto, (x0, y0, x1, y1), esc, giro, x, y, r, luz in itens:
+        im = ImageOps.exif_transpose(Image.open(f'{pasta}/{foto}')).convert('RGB'); im.thumbnail((1800, 1800)); p = np.asarray(im)[y0:y1, x0:x1].astype(np.float32) / 255
+        yc = cv2.cvtColor(p, cv2.COLOR_RGB2YCrCb); a = rampa(yc[..., 1], .54, .60)
+        verde = rampa(p[..., 1] - np.maximum(p[..., 0], p[..., 2]), .02, .07); a = np.maximum(a, verde)
+        a = cv2.morphologyEx(B(a.astype(np.float32), 1.2), cv2.MORPH_CLOSE, np.ones((9, 9)))
+        hh, ww = a.shape; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot((xx - ww / 2) / (ww / 2), (yy - hh / 2) / (hh / 2)); a = a * (1 - rampa(d, .78, 1.0))
+        M = cv2.getRotationMatrix2D((ww / 2, hh / 2), giro, esc); M[:, 2] += (x - ww / 2, y - hh / 2)
+        pr = cv2.warpAffine(p ** 2.2 * a[..., None] * luz, M, (w, h)); aa = cv2.warpAffine(a.astype(np.float32), M, (w, h))
+        q = disco(r, .15); q /= q.sum(); pr, aa = B(cv2.filter2D(pr, -1, q), r * .22), B(cv2.filter2D(aa, -1, q), r * .22)
+        aa = np.clip(aa * 1.15, 0, 1); pr *= 1.15
+        cor = cor * (1 - aa[..., None]) + pr; al = al * (1 - aa) + aa
+    u = lambda t: cv2.resize(t, (W, H), interpolation=cv2.INTER_CUBIC)
+    return s * (1 - np.clip(u(al), 0, 1))[..., None] + np.maximum(u(cor), 0) * (1 + np.random.default_rng(4).normal(0, .03, (H, W, 1)).astype(np.float32))
 
 
 def visual(im, m, **o):
@@ -94,6 +113,7 @@ def visual(im, m, **o):
     yc[..., 2] += o['magenta'] * rosa * m
     fr = np.maximum(cv2.cvtColor(yc.astype(np.float32), cv2.COLOR_YCrCb2RGB), 0) ** 2.2
     s = fr * m[..., None] + bg * (1 - m[..., None])
+    if o['frente']: s = frente(s.astype(np.float32), k, o['pasta'], o['frente'])
     # 6. brilho de lente (bem leve) + curva de filme + moldura de luz
     hi = np.maximum(s - .62, 0); s = s + bl(hi, 14 * k) * .35
     x = np.clip(s, 0, None).astype(np.float32) ** (1 / 2.2); x = np.where(x > .72, .72 + .28 * (1 - np.exp(-(x - .72) / .28)), x)
@@ -120,4 +140,4 @@ if __name__ == '__main__':
     e, mm, sd, j, *so = sys.argv[1:]; A = json.load(open(j)); os.makedirs(sd, exist_ok=True)
     for n in so or A:
         im = np.asarray(ImageOps.exif_transpose(Image.open(f'{e}/{n}')).convert('RGB'))
-        grava(visual(im, np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), **A.get(n, {})), f'{e}/{n}', f'{sd}/{n}'); print(n, flush=True)
+        grava(visual(im, np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), **{'pasta': e, **A.get(n, {})}), f'{e}/{n}', f'{sd}/{n}'); print(n, flush=True)
