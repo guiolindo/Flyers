@@ -3348,14 +3348,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7271.JPG": {
 "rosa": 0.1,
@@ -3796,14 +3797,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7327.JPG": {
 "rosa": 0.1,
@@ -3811,14 +3813,15 @@
 "magenta": 0.006,
 "contraste": 0.35,
 "macio": 0.96,
-"desfoque": 2.6,
+"desfoque": 0,
 "fundo_ev": -0.5,
 "fundo_sat": 0.95,
 "alvo": 0.3,
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"inteira": 1
 },
 "IMG_7329.JPG": {
 "desfoque": 3.2,
@@ -3993,7 +3996,13 @@
 "teto_fundo": 0.1,
 "todos": 1,
 "leve": 1,
-"pele": 0.3
+"pele": 0.3,
+"corte": [
+440,
+180,
+1256,
+1200
+]
 },
 "IMG_7355.JPG": {
 "rosa": 0.8,
@@ -4011,9 +4020,9 @@
 "magenta": 0.03,
 "contraste": 1.1,
 "macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"desfoque": 7,
+"fundo_ev": -1.15,
+"fundo_sat": 0.8
 },
 "IMG_7358.JPG": {
 "rosa": 0.8,
@@ -4021,9 +4030,9 @@
 "magenta": 0.03,
 "contraste": 1.1,
 "macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"desfoque": 7,
+"fundo_ev": -1.15,
+"fundo_sat": 0.8
 },
 "IMG_7360.JPG": {
 "rosa": 0.8,
@@ -4031,9 +4040,9 @@
 "magenta": 0.03,
 "contraste": 1.1,
 "macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"desfoque": 7,
+"fundo_ev": -1.15,
+"fundo_sat": 0.8
 },
 "IMG_7363.JPG": {
 "desfoque": 5.5,
@@ -4159,7 +4168,13 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+340,
+160,
+1172,
+1200
+]
 },
 "IMG_7369.JPG": {
 "rosa": 0.8,
@@ -4179,7 +4194,13 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+500,
+160,
+1332,
+1200
+]
 },
 "IMG_7373.JPG": {
 "rosa": 0.8,
@@ -4189,7 +4210,13 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+60,
+20,
+1800,
+1180
+]
 },
 "IMG_7375.JPG": {
 "desfoque": 8,
@@ -4207,7 +4234,13 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+230,
+690,
+1090,
+1765
+]
 },
 "IMG_7378.JPG": {
 "rosa": 0.8,
@@ -4217,7 +4250,13 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+230,
+650,
+1130,
+1775
+]
 },
 "IMG_7379.JPG": {
 "rosa": 0.8,
@@ -4227,107 +4266,208 @@
 "macio": 0.9,
 "desfoque": 6,
 "fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_sat": 1.0,
+"corte": [
+0,
+350,
+1200,
+1800
+]
 },
 "IMG_7381.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.13,
+"pele": 0.3,
+"desfoque": 1.3,
+"fundo_ev": -0.35,
+"fundo_sat": 0.85
 },
 "IMG_7382.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.13,
+"pele": 0.3,
+"desfoque": 1.3,
+"fundo_ev": -0.35,
+"fundo_sat": 0.85
 },
 "IMG_7385.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.13,
+"pele": 0.3,
+"desfoque": 1.3,
+"fundo_ev": -0.35,
+"fundo_sat": 0.85
 },
 "IMG_7387.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.13,
+"pele": 0.3,
+"desfoque": 1.3,
+"fundo_ev": -0.35,
+"fundo_sat": 0.85
 },
 "IMG_7388.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.13,
+"pele": 0.3,
+"desfoque": 1.3,
+"fundo_ev": -0.35,
+"fundo_sat": 0.85
 },
 "IMG_7390.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.24,
+"pele": 0.3,
+"desfoque": 0.8,
+"fundo_ev": -0.1,
+"fundo_sat": 0.85
 },
 "IMG_7391.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
-"contraste": 1.1,
-"macio": 0.9,
-"desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"leve": 1,
+"todos": 1,
+"rosa": 0.1,
+"denso": 0.04,
+"magenta": 0.006,
+"contraste": 0.35,
+"macio": 0.96,
+"alvo": 0.3,
+"teto_fundo": 0.24,
+"pele": 0.3,
+"desfoque": 0.8,
+"fundo_ev": -0.1,
+"fundo_sat": 0.85
 },
 "IMG_7393.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
+"rosa": 1.0,
+"denso": 0.3,
+"magenta": 0.035,
 "contraste": 1.1,
 "macio": 0.9,
 "desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_ev": -0.5,
+"fundo_sat": 1.0,
+"bokeh": [
+11,
+8,
+0.02,
+110,
+270
+],
+"contraluz": [
+1000,
+300,
+380,
+0.018,
+1,
+0.72,
+0.62
+]
 },
 "IMG_7398.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
+"rosa": 1.0,
+"denso": 0.3,
+"magenta": 0.035,
 "contraste": 1.1,
 "macio": 0.9,
 "desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_ev": -0.5,
+"fundo_sat": 1.0,
+"corte": [
+60,
+410,
+1172,
+1800
+],
+"bokeh": [
+13,
+9,
+0.02,
+640,
+900
+],
+"contraluz": [
+600,
+850,
+430,
+0.022,
+1,
+0.72,
+0.62
+]
 },
 "IMG_7399.JPG": {
-"rosa": 0.8,
-"denso": 0.22,
-"magenta": 0.03,
+"rosa": 1.0,
+"denso": 0.3,
+"magenta": 0.035,
 "contraste": 1.1,
 "macio": 0.9,
 "desfoque": 6,
-"fundo_ev": -0.6,
-"fundo_sat": 1.0
+"fundo_ev": -0.5,
+"fundo_sat": 1.0,
+"corte": [
+110,
+430,
+1194,
+1785
+],
+"bokeh": [
+11,
+9,
+0.02,
+560,
+800
+],
+"contraluz": [
+690,
+800,
+330,
+0.018,
+1,
+0.72,
+0.62
+]
 },
 "IMG_7400.JPG": {
 "desfoque": 8,
