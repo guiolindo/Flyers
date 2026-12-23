@@ -202,8 +202,8 @@ def visual(im, m, **o):
     return (x * 255 + .5).astype(np.uint8)
 
 
-def grava(x, ent, sai):
-    src = Image.open(ent); ex = src.info.get('exif'); icc = src.info.get('icc_profile'); out = Image.fromarray(x); kw = dict(quality=95, subsampling=0)
+def grava(x, ent, sai, q=95):
+    src = Image.open(ent); ex = src.info.get('exif'); icc = src.info.get('icc_profile'); out = Image.fromarray(x); kw = dict(quality=q, subsampling=0)
     if ex:
         e = piexif.load(ex); t = out.copy(); t.thumbnail((160, 160)); b = io.BytesIO(); t.save(b, 'JPEG', quality=85); e['thumbnail'] = b.getvalue()
         e['Exif'][40962], e['Exif'][40963] = out.size; e['0th'][274] = 1; kw['exif'] = piexif.dump(e)

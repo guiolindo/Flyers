@@ -7,6 +7,7 @@ from PIL import Image
 from suave import abre
 from vestido import corte
 from visual import grava
+ALVO = {'7398': 58, '7399': 58, '7378': 58, '7377': 56, '7159': 52, '7324': 52, '7335': 50}   # corte mudou: claridade do rosto escolhida olhando a foto
 r_ = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 G = lambda a, s: cv2.GaussianBlur(a, (0, 0), max(float(s), .3))
 
@@ -23,7 +24,7 @@ def croma(p, pele):
 
 
 def cor(nova, velha, pele):
-    a, b = croma(nova, pele), croma(velha, pele); return (float(np.clip(1 + .5 * (b[0] / a[0] - 1), 1, 1.14)) if a[0] and b[0] else 1.), float(np.clip(b[1] / max(a[1], 1) * 1.06, 1.08, 1.4))
+    a, b = croma(nova, pele), croma(velha, pele); return (float(np.clip(1 + .5 * (b[0] / a[0] - 1), 1, 1.14)) if a[0] and b[0] else 1.), float(np.clip(b[1] / max(a[1], 1) * 1.06, 1.02, 1.4))
 
 
 def edita(v, m, pm, p1, f, sp=1., sr=1.1):
@@ -33,9 +34,25 @@ def edita(v, m, pm, p1, f, sp=1., sr=1.1):
     N = N - 5. * f * r_(N, 2, 22) * (1 - r_(N, 26, 62)) * livre * (1 - .35 * m)             # meia sombra mais funda (parede, cabelo, roupa escura)
     c = np.hypot(A[..., 1], A[..., 2]); hu = np.degrees(np.arctan2(A[..., 2], A[..., 1])); am = r_(hu, 50, 68) * (1 - r_(hu, 100, 120))
     pl = G(pele, 2 * k); tecido = (r_(c, 5, 16) * (1 - m) + r_(c, 16, 30) * m) * (1 - r_(c, 50, 85)) * (1 - am * (1 - .6 * m))         # neutro continua neutro; cor ja forte nao satura; amarelo da parede nao volta
-    s = 1 + (sr - 1) * 1.25 * tecido * (1 - pl) + (sp - 1) * pl; rs = r_(hu, -45, -20) * (1 - r_(hu, 34, 48)) * r_(c, 9, 20) * (1 - r_(c, 45, 70)) * (1 - m); s = s * (1 + .2 * rs)   # painel, baloes, toalha
+    s = 1 + (sr - 1) * 1.25 * tecido * (1 - pl) + (sp - 1) * pl; rs = r_(hu, -45, -20) * (1 - r_(hu, 34, 48)) * r_(c, 9, 20) * (1 - r_(c, 45, 70)) * (1 - m); s = s * (1 + .2 * rs * float(np.clip((sr - 1.04) / .08, 0, 1)))   # painel, baloes, toalha
     A[..., 1] *= s; A[..., 2] *= s
     A[..., 0] = np.maximum(N, 0); return (cv2.cvtColor(A, cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8)
+
+
+def luz_rosto(v, pm, velha, alvo=None):
+    """rosto da frente que ficou mais escuro que na versao anterior: sobe ate ela (no maximo L 60). Brilho estourado do flash nao volta. alvo = L fixo quando o corte mudou"""
+    k = max(v.shape[:2]) / 1800; A = cv2.cvtColor(v.astype(np.float32) / 255, cv2.COLOR_RGB2LAB); L = A[..., 0]; r = (pm[..., 1] > .5).astype(np.uint8)
+    V = None if velha is None else cv2.resize(cv2.cvtColor(cv2.resize(velha, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA).astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0], L.shape[::-1])
+    n, l, s, _ = cv2.connectedComponentsWithStats(r); mx = s[1:, 4].max() if n > 1 else 0; C = np.zeros_like(L); M = np.zeros_like(L); mm = 0
+    for i in range(1, n):
+        if s[i, 4] < max(mx * .3, 2e-4 * L.size): continue
+        x, y, w, h = s[i, :4]; q = l[y:y + h, x:x + w] == i; a = float(np.median(L[y:y + h, x:x + w][q])); b = alvo if V is None else float(np.median(V[y:y + h, x:x + w][q]))
+        if b is None: continue
+        d = float(np.clip(min(b, 60) - a, 0, 11)) if b - a > 3 else 0.; C[y:y + h, x:x + w][q] = d; M[y:y + h, x:x + w][q] = 1; mm = max(mm, d); r_s = (w * h) ** .5
+    if mm < 2: return v, 0
+    z = .3; pq = lambda a: cv2.resize(a, None, fx=z, fy=z, interpolation=cv2.INTER_AREA); sg = r_s * .45 * z; m1 = G(pq(M), sg); f = cv2.resize((G(pq(C), sg) / np.maximum(m1, .02) * r_(m1, .01, .22)).astype(np.float32), L.shape[::-1])
+    pl = G(np.clip(np.maximum(pm[..., 0], pm[..., 1]), 0, 1), 5 * k); A[..., 0] = L + f * pl * r_(L, 8, 32) * (1 - r_(L, 64, 84)); g = np.where(L > 5, A[..., 0] / np.maximum(L, 5), 1); g = 1 + (g - 1) * .7; A[..., 1] *= g; A[..., 2] *= g
+    return (cv2.cvtColor(A, cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), mm
 
 
 if __name__ == '__main__':
@@ -46,4 +63,8 @@ if __name__ == '__main__':
         o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; x, y = corte(n, o, v)
         m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; m = cv2.resize(m, (w, h)); pm = cv2.imread(f'{pp}/{n[:-4]}.png')
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); v, m = cv2.resize(v, q, interpolation=cv2.INTER_AREA), cv2.resize(m, q, interpolation=cv2.INTER_AREA)
-        pm = cv2.resize(pm, v.shape[1::-1]).astype(np.float32) / 255; grava(edita(v, m.astype(np.float32) / 255, pm, p1, f, sp, sr), f'{e}/{n}', f'{sd}/{n}'); print(n, round(p1, 1), round(f, 2), round(sp, 2), round(sr, 2), flush=True)
+        pm = cv2.resize(pm, v.shape[1::-1]).astype(np.float32) / 255; r = edita(v, m.astype(np.float32) / 255, pm, p1, f, sp, sr); b = np.asarray(Image.open(f'{an}/{n}').convert('RGB')); mesmo = abs(b.shape[0] / b.shape[1] - h / w) < .004
+        r, lz = luz_rosto(r, pm, cv2.resize(b, r.shape[1::-1]) if mesmo and n[4:8] not in ALVO else None, ALVO.get(n[4:8])); grava(r, f'{e}/{n}', f'{sd}/{n}')
+        for q in (93, 91, 89):
+            if os.path.getsize(f'{sd}/{n}') > 7.25e6: grava(r, f'{e}/{n}', f'{sd}/{n}', q)   # limite de envio do Drive
+        print(n, 'rosto +%.0f' % lz, round(p1, 1), round(f, 2), round(sp, 2), round(sr, 2), flush=True)
