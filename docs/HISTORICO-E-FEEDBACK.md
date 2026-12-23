@@ -291,3 +291,7 @@ em pessoa solo, lembra de todas as regras?"
 - Guilherme: "a saturação ficou um pouco inferior, a cor ficou um pouco mais fraca". Ele tinha razão: ao tirar o brilho estourado, o preto virou cinza e a cor caiu em 200 das 295.
 - Correção em `contraste.py`: mede preto e cor de cada foto contra a versão anterior e devolve o que faltou, sem mexer em vestido, pele e roupa clara.
 - Regra dele para trocar entrega: **só troca se a nova for melhor que a antiga**. Comparar lado a lado com o que o cliente já tem, não só com a original.
+
+- **Rosto (23/12/2026, conferência final):** as médias gerais estavam boas, mas os rostos tinham ficado chapados e sem calor perto da versão do Drive.
+  Só apareceu comparando rosto a rosto, em recorte. `contraste.py` agora devolve luz (`luz_rosto`) e volume/cor (`vida_rosto`) da pele. Nas fotos dela sozinha, editadas à mão, o reforço não roda.
+  7137, 6728 e 6738 ficaram com a versão antiga porque ela ganhava ("se ficar melhor, troca; se não, não troque").
