@@ -281,3 +281,5 @@ em pessoa solo, lembra de todas as regras?"
 - Lições técnicas: rosa vaza para dedos, braço e rosto se a pele não for separada (`pelemap.py`, um mapa por foto);
   separar a pessoa ao lado com retângulo deixa corte reto na saia: desenhar o contorno (`vestido.json`);
   roupa rosa de convidado, cabelo, buquê e bolo ficam de fora. Conferir sempre de perto, foto por foto.
+- Mancha rosa na cabeça do pai (6902) só aparecia no tamanho real. Antes de entregar, rodar `fotos-15anos/conferir_rosa.py` nos arquivos finais
+  e olhar cada recorte; as áreas a poupar entram em `fora` no `vestido.json` / `vestido-especiais.json`.
