@@ -82,6 +82,29 @@ def frente(s, k, pasta, itens):
     return s * (1 - np.clip(u(al), 0, 1))[..., None] + np.maximum(u(cor), 0) * (1 + np.random.default_rng(4).normal(0, .03, (H, W, 1)).astype(np.float32))
 
 
+def preto_branco(x, m, k, mistura=(.36, .50, .14), pele=.60, ombro=.55, textura=1.8, relevo=1.25, luz=1.06, roupa=1.45, claro=.80, preto=.02, grao=.007, tudo=0):
+    """P&B tratado (nao e dessaturar): a pele sai do verde/azul, onde mora a textura (o vermelho deixa o rosto liso);
+    a claridade da pele e da roupa e segurada separada do detalhe, e o detalhe volta reforcado.
+    pele: a partir de que tom a pele e segurada; ombro: quanto sobra do excesso; textura/roupa: ganho do detalhe; relevo: volume do rosto; luz: clareia a pele depois; claro: teto do branco da roupa"""
+    H, W = x.shape[:2]; gf = lambda v, r, e: cv2.ximgproc.guidedFilter(v, v, max(2, int(r * k)), e)
+    yc = cv2.cvtColor(x, cv2.COLOR_RGB2YCrCb); p = np.clip(m if m.max() <= 1 else m / 255., 0, 1).astype(np.float32)
+    sk = rampa(yc[..., 1], .525, .555) * (1 - rampa(yc[..., 1], .67, .70)) * (1 - rampa(yc[..., 2], .485, .505)) * rampa(yc[..., 0], .12, .22) * p
+    sk = np.clip(B(cv2.morphologyEx(sk.astype(np.float32), cv2.MORPH_CLOSE, np.ones((9, 9))), 3 * k), 0, 1)
+    if tudo: sk = B(p, 1.5 * k)                                                              # luz colorida na pele engana a mascara: trata a pessoa toda por igual, sem emenda
+    g = x @ np.float32(mistura)
+    fino = gf(g, 5, 4e-4); base = gf(fino, 26, .012); d1, d2 = g - fino, fino - base        # poro/fio  |  relevo do rosto
+    seg = lambda b, t, q: np.where(b > t, t + (b - t) * q, b)
+    b = base * (1 - sk) + seg(base, pele, ombro) * sk; b = b * (1 - p * (1 - sk)) + seg(b, claro - .12, .45) * p * (1 - sk)
+    c = 1 + ((textura - 1) * sk + (roupa - 1) * (1 - sk)) * p
+    d1 = np.sign(d1) * np.maximum(np.abs(d1) - .0025, 0)                                     # o ruido da camera nao e textura
+    r = 1 + ((relevo - 1) * sk + (roupa - 1) * (1 - sk)) * p
+    y = b * (1 + (luz - 1) * sk) + d2 * r + d1 * np.minimum(c, 1.6)
+    y = np.clip((y - preto) / (1 - preto), 0, 1); y = y + .035 * np.sin((y - .5) * 2 * np.pi) * (1 - .6 * sk)
+    n = B(np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32), .55 * k)
+    y = y + n / n.std() * grao * (1 - .6 * sk)
+    return y[..., None] * np.float32([1.012, 1., .982])
+
+
 def visual(im, m, **o):
     o = {**PAD, **o}; H, W = im.shape[:2]; k = max(H, W) / 1800
     s = im.astype(np.float32) / 255; m = cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
@@ -168,8 +191,7 @@ def visual(im, m, **o):
     x += (x - B(x, .9 * k)) * ((0 if o['leve'] else .45) * m)[..., None]
     cor = x
     if o['pb']:                                     # preto e branco de filme: pele clara, sombra cheia, grao fino
-        g = np.clip(x, 0, 1) @ np.float32([.46, .42, .12]); g = g + .06 * np.sin((g - .5) * 2 * np.pi); gr = B(np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32), .55 * k)
-        g = g + gr / gr.std() * .016 * (1 - np.abs(g - .45)); x = g[..., None] * np.float32([1.012, 1., .982])
+        x = preto_branco(np.clip(x, 0, 1).astype(np.float32), m, k, **(o['pb'] if isinstance(o['pb'], dict) else {}))
         if o['seletiva']:                           # so o buque em cor: [x, y, rx, ry] onde o vermelho/verde/amarelo fica
             a, b, c, d = o['seletiva']; yy, xx = np.mgrid[0:H:4, 0:W:4].astype(np.float32) / k; w = 1 - rampa(np.hypot((xx - a) / c, (yy - b) / d), .88, 1.08); w = cv2.resize(w.astype(np.float32), (W, H))
             q = cv2.cvtColor(np.clip(cor, 0, 1).astype(np.float32), cv2.COLOR_RGB2YCrCb); flor = np.maximum.reduce([rampa(q[..., 1], .625, .675), rampa(cor[..., 1] - cor[..., 0], 0, .05), rampa(.33 - q[..., 2], 0, .05)])   # pele fica em P&B

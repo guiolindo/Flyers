@@ -40,7 +40,10 @@
 1088,
 1800
 ],
-"pb": 1,
+"pb": {
+"textura": 1.4,
+"luz": 1.0
+},
 "contraluz": null
 },
 "abraco_pai.JPG": {
@@ -86,7 +89,14 @@
 1200
 ],
 "ev": 0.15,
-"pb": 1,
+"pb": {
+"textura": 1.45,
+"relevo": 1.2,
+"pele": 0.62,
+"ombro": 0.6,
+"luz": 1.03,
+"tudo": 1
+},
 "contraluz": null
 },
 "bolo_baloes.JPG": {
@@ -352,7 +362,10 @@
 1370,
 1140
 ],
-"pb": 1,
+"pb": {
+"pele": 0.56,
+"ombro": 0.5
+},
 "contraluz": null
 },
 "familia_beijo.JPG": {
@@ -396,7 +409,15 @@
 1630,
 1200
 ],
-"pb": 1,
+"pb": {
+"mistura": [
+0.4,
+0.46,
+0.14
+],
+"pele": 0.56,
+"ombro": 0.45
+},
 "contraluz": null
 },
 "beijo_duplo.JPG": {
@@ -440,7 +461,10 @@
 1620,
 1200
 ],
-"pb": 1,
+"pb": {
+"relevo": 1.15,
+"luz": 1.1
+},
 "contraluz": null
 },
 "avo_carinho.JPG": {
@@ -484,7 +508,10 @@
 1100,
 1200
 ],
-"pb": 1,
+"pb": {
+"textura": 1.6,
+"luz": 1.12
+},
 "contraluz": null
 },
 "mae_valsa.JPG": {
@@ -528,7 +555,16 @@
 1605,
 1200
 ],
-"pb": 1,
+"pb": {
+"mistura": [
+0.42,
+0.44,
+0.14
+],
+"pele": 0.56,
+"ombro": 0.42,
+"relevo": 1.35
+},
 "contraluz": null
 },
 "abraco_forte.JPG": {
@@ -573,7 +609,19 @@
 1250,
 1200
 ],
-"pb": 1,
+"pb": {
+"mistura": [
+0.38,
+0.48,
+0.14
+],
+"pele": 0.52,
+"ombro": 0.55,
+"relevo": 1.35,
+"textura": 1.5,
+"luz": 1.0,
+"tudo": 1
+},
 "contraluz": null,
 "ev": -0.35
 },
@@ -619,7 +667,9 @@
 900,
 1162
 ],
-"pb": 1,
+"pb": {
+"relevo": 1.2
+},
 "seletiva": [
 520,
 1070,

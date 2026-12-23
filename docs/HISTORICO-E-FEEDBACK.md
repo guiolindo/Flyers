@@ -233,3 +233,6 @@ em pessoa solo, lembra de todas as regras?"
   Manchas de luz do DJ tiradas em 7139 e 7154 (`retoques.json`), também na versão normal.
 - **"Uma pessoa aleatoriamente colocada em preto e branco não faz sentido… não tem nem aniversariante nem nada"** → especial precisa de história: a aniversariante ou um momento dela com alguém. Convidado sozinho fica só na versão normal.
   Saíram avo_retrato (cor e P&B) e pai_espera_buque (P&B do pai sozinho). Também apareceu no chat a imagem de um flyer antigo: era arquivo velho de rascunho aberto por engano na conferência.
+- **"Não é só estar com filtro preto e branco… o rosto pode ficar totalmente liso"** → P&B tratado (`preto_branco` em `visual.py`, regulado por foto no campo `pb`):
+  menos vermelho na mistura (é ele que alisa a pele), claro da pele/roupa segurado à parte, poro e volume reforçados, grão só fora da pele.
+  Não escurecer a pele de ninguém no processo. Flash estourado no original não tem textura para recuperar.
