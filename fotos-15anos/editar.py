@@ -7,6 +7,7 @@ uso: python3 fotos-15anos/editar.py entrada.jpg saida.jpg [--wb 0.6] [--expo aut
 """
 import argparse
 import io
+import os
 import cv2
 import numpy as np
 import piexif
@@ -15,9 +16,11 @@ from PIL import Image
 ap = argparse.ArgumentParser()
 ap.add_argument('entrada')
 ap.add_argument('saida')
-ap.add_argument('--wb', type=float, default=.75, help='força da correção de balanço de branco (0..1)')
+ap.add_argument('--wb', type=float, default=.5, help='força da correção de balanço de branco (0..1)')
 ap.add_argument('--expo', default='auto')
-ap.add_argument('--vinheta', type=float, default=.12)
+ap.add_argument('--vinheta', type=float, default=.15)
+ap.add_argument('--destaque', type=float, default=1.0, help='destaque das pessoas sobre o fundo (0 desliga)')
+ap.add_argument('--cor', type=float, default=1.0, help='intensidade de cor (vibrance/rosa)')
 ap.add_argument('--contraste', type=float, default=.16)
 ap.add_argument('--qualidade', type=int, default=96)
 a = ap.parse_args()
@@ -54,6 +57,7 @@ if neutro.sum() > 2000:
     ganho = 1 + a.wb * (ganho - 1)
     ganho /= ganho @ np.array([.2126, .7152, .0722])
     L = L * ganho
+L = L * np.array([1.025, 1.0, .965], np.float32)   # leve calor de festa (luz de salão), sem alaranjar
 
 # --- 2. exposição: leva o meio-tom (mediana ponderada para pele/centro) a ~0.18 linear
 Y = L @ np.array([.2126, .7152, .0722], np.float32)
@@ -92,8 +96,10 @@ s = .01 + np.clip(s, 0, 1) * .99
 # --- 4. cor: vibrance (aumenta pouco o que é pouco saturado), protegendo pele
 hsv = cv2.cvtColor(np.clip(s, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
 S = hsv[..., 1]
-vib = .18 * (1 - S) * (1 - .7 * pele)
-hsv[..., 1] = np.clip(S * (1 + vib + .10 * pele), 0, 1)   # pele: um pouco de vida de volta (luz mista deixa cinza)
+Hd = hsv[..., 0]
+rosa = np.clip(1 - np.minimum(np.abs(Hd - 330), np.abs(Hd + 30 - 330)) / 40, 0, 1) * (S > .06)   # rosa/magenta do vestido e decoração
+vib = a.cor * (.38 * (1 - S) * (1 - .8 * pele) + .08 * (1 - .8 * pele))
+hsv[..., 1] = np.clip(S * (1 + vib + a.cor * (.04 * pele + .30 * rosa * (1 - pele))), 0, 1)
 # pele: leve aquecimento/uniformização (tira o esverdeado/cinza de luz mista sem alaranjar)
 h = hsv[..., 0]
 alvo = 22.0
@@ -117,6 +123,21 @@ fino = cv2.GaussianBlur(y, (0, 0), 1.1)
 y = y + (y - fino) * .55 * (1 - .6 * pele)
 ycc[..., 0] = np.clip(y, 0, 1)
 s = cv2.cvtColor(ycc, cv2.COLOR_YCrCb2RGB)
+
+# --- 7b. destaque da pessoa: fundo um pouco mais escuro e menos saturado, pessoas um pouco mais claras.
+# Máscara de pessoas (segmentação humana) em baixa resolução, com transição bem larga para não parecer recorte.
+if a.destaque > 0:
+    from rembg import new_session, remove
+    peq = Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8)).resize((1024, int(1024 * H / W)))
+    m = np.asarray(remove(peq, session=new_session('u2net_human_seg'), only_mask=True)).astype(np.float32) / 255
+    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
+    m = cv2.GaussianBlur(m, (0, 0), W * .025)
+    m = np.clip(m * 1.3, 0, 1)
+    if os.environ.get('MASCARA_DEBUG'): Image.fromarray((m * 255).astype(np.uint8)).resize((600, int(600 * H / W))).save(os.environ['MASCARA_DEBUG'])
+    gan = 2 ** (a.destaque * (.12 * m - .22 * (1 - m)))
+    s = s * gan[..., None]
+    cinza = s @ np.array([.2126, .7152, .0722], np.float32)
+    s = s + (cinza[..., None] - s) * (a.destaque * .12 * (1 - m))[..., None]
 
 # --- 8. vinheta sutil (puxa o olho para o centro)
 r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / np.sqrt(2)
