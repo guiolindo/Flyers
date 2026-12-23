@@ -30,3 +30,4 @@
 ## Convenção de nomes (daqui pra frente)
 `<evento>-<ddmmm>-<formato>-<versao>.png`, ex.: `culto-expansao-14nov-feed-v5.png`;
 script de composição `compor_<evento>_<data>.py`.
+- `fotos-15anos/` — edição da festa de 15 anos: `grupos.txt` (cenas), `nitidez.py` (foco), `editar.py` (edição), `lista-final.txt` (escolhidas e ajustes). Sem fotos no git.

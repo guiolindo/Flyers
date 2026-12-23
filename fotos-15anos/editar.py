@@ -3,7 +3,7 @@ Ordem: balanço de branco parcial → exposição pela luz das pessoas → curva
 → ruído conforme o ISO → rostos levemente clareados → pessoas sobre o fundo → contraste local/nitidez → vinheta.
 --ensaio: ambiente controlado; fundo mais recuado e pele suavizada sem apagar textura.
 Metadados originais mantidos (câmera, data, lente, exposição); só orientação e miniatura acompanham a imagem nova.
-uso: editar.py <pasta_originais> <pasta_saida> <lista.txt: nome [ensaio] [ev=+0.2] [wb=0.5] [cor=1] [destaque=1]> [parte total]
+uso: editar.py <pasta_originais> <pasta_saida> <lista.txt: nome [ensaio] [ev=+0.2] [wb=0.5] [cor=1] [destaque=1] [luzrosto=1]> [parte total]
 """
 import io, os, sys, time
 import cv2, numpy as np, piexif
@@ -53,7 +53,7 @@ def rampa(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
+def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1., luzrosto=1.):
     src = Image.open(ent); ex = src.info.get('exif'); icc = src.info.get('icc_profile')
     e = piexif.load(ex) if ex else None
     iso = (e or {}).get('Exif', {}).get(34855, 800); iso = iso[0] if isinstance(iso, tuple) else iso
@@ -123,6 +123,30 @@ def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
     for c in (1, 2):
         yc[..., c] = cv2.ximgproc.guidedFilter(y, yc[..., c], int(4 + 10 * r), 6e-4)
     y = y + (cv2.ximgproc.guidedFilter(y, y, 3, float(2e-4 + 1.4e-3 * r)) - y) * (.35 + .5 * r)
+    # rostos: tom de pele igual no álbum todo e mancha de luz de festa amenizada (só no rosto; a luz do salão fica)
+    for (x, y0, fw, fh) in fs:
+        X0, X1 = max(0, int(x - fw * .5)), min(W, int(x + fw * 1.5)); Y0, Y1 = max(0, int(y0 - fh * .5)), min(H, int(y0 + fh * 1.5))
+        z = yc[Y0:Y1, X0:X1]; cx, cy = x + fw / 2 - X0, y0 + fh / 2 - Y0
+        gy, gx = np.mgrid[0:z.shape[0], 0:z.shape[1]].astype(np.float32)
+        d = np.sqrt(((gx - cx) / (fw * .5)) ** 2 + ((gy - cy) / (fh * .5)) ** 2)
+        nu = d < .7
+        if nu.sum() < 400 or (peleG[Y0:Y1, X0:X1][nu] > .3).mean() < .25:
+            continue                                                       # balão, nuca ou rosto todo na luz colorida: não mexe
+        r0, b0 = float(np.median(z[..., 1][nu])) - .5, float(np.median(z[..., 2][nu])) - .5
+        ang, croma = np.degrees(np.arctan2(r0, -b0)), np.hypot(r0, b0)
+        if croma < .05:
+            continue
+        cr, cb = z[..., 1] - .5, z[..., 2] - .5
+        longe = np.hypot(cr - r0, cb - b0)
+        w1 = luzrosto * .6 * rampa(longe, .09, .20) * (1 - rampa(d, .85, 1.15)) * rampa(z[..., 0], .08, .2)
+        w1 = cv2.GaussianBlur(w1.astype(np.float32), (0, 0), max(1., fw * .012))
+        cr, cb = cr + (r0 - cr) * w1, cb + (b0 - cb) * w1
+        dif = 55 - ang
+        if 3 < abs(dif) < 25:
+            t = np.radians(np.sign(dif) * min((abs(dif) - 3) * .7, 10)) * (1 - rampa(d, .8, 1.5)) * (.25 + .75 * peleG[Y0:Y1, X0:X1])
+            co, si = np.cos(t), np.sin(t)                                  # gira a cor em torno do cinza, sem mudar luz nem força
+            cr, cb = cr * co - cb * si, cr * si + cb * co
+        z[..., 1], z[..., 2] = cr + .5, cb + .5
     # rostos: clareia só um pouco, com transição larga
     luz = .16 * mf if vals else np.zeros((h, w), np.float32)
     # pessoas × fundo

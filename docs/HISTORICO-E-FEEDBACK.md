@@ -201,3 +201,13 @@ em pessoa solo, lembra de todas as regras?"
   frente-esquerda + contraluz frio da janela, franja removida, sombras de contato por pessoa, névoa no chão, grão.
 - Erros da ponte a lembrar: o PC APAGA as entradas ao terminar cada tarefa → mandar tarefas que usam os mesmos arquivos
   uma de cada vez; volume de névoa não pode coincidir com o plano do chão (faixa preta).
+
+### 12/2026 — Fotos de uma festa de 15 anos (trabalho PAGO) — `fotos-15anos/`
+- 834 fotos (Canon + Nikon, via Ponte Câmera) → 276 cenas separadas a olho (`grupos.txt`) → 294 finais (`lista-final.txt`, com o ajuste
+  próprio de cada uma). Fotos NUNCA vão para o git (menor de idade); entrega pelo Google Drive da conta gui, metadados originais.
+- Guilherme: aprovou o estilo ("só um tiquinho artificial, bem pouquinho"); pediu cor, pessoa e rosa do vestido em destaque,
+  nada falso ou colado; valsa com 2 fotos por pessoa; **"não tenho pressa… quero beleza e eficiência"**.
+- Erros a lembrar: nota de foco simples premia GRANULADO (escolheu a borrada em vez da nítida) → usar `nitidez.py`
+  (rosto em escala fixa, sem contar ruído) e conferir os rostos grandes; `destaque` alto em parede clara faz halo em volta da pessoa
+  → 0.12; roupa clara estoura → teto por percentil.
+- `editar.py` também iguala o tom de pele do álbum e ameniza luz de DJ só no rosto (parâmetro `luzrosto`).
