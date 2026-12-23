@@ -231,3 +231,5 @@ em pessoa solo, lembra de todas as regras?"
 - **"Pode criar mais, use toda a criatividade… quando for preto e branco, deixar duplicado, um com cor e outra tratada pra preto e branco"** → regra: P&B SEMPRE em dupla com a colorida, mesmo corte (`nome.JPG` + `nome_PB.JPG`).
   Série com 18 cenas / 29 arquivos em `criativas.json` (campo `foto` = arquivo de origem). `seletiva` = só o buquê em cor. Descartadas: entrada (6987, tremida), salão (7029), saia e tênis.
   Manchas de luz do DJ tiradas em 7139 e 7154 (`retoques.json`), também na versão normal.
+- **"Uma pessoa aleatoriamente colocada em preto e branco não faz sentido… não tem nem aniversariante nem nada"** → especial precisa de história: a aniversariante ou um momento dela com alguém. Convidado sozinho fica só na versão normal.
+  Saíram avo_retrato (cor e P&B) e pai_espera_buque (P&B do pai sozinho). Também apareceu no chat a imagem de um flyer antigo: era arquivo velho de rascunho aberto por engano na conferência.
