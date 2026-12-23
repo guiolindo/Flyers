@@ -79,6 +79,12 @@ def suave(o, v, m, **k):
             q = ks * r_(up(B(z(L), 3)), 48, 62); a, b = a + (A[..., 1] * 1.1 - a) * q, b + (A[..., 2] * 1.1 - b) * q; c = np.hypot(a, b); an = np.degrees(np.arctan2(b, a))
     q = c * (1 + sk * (np.where(c > 25, (25 + (c - 25) * .5) / np.maximum(c, 1), 1) - 1)); an2 = np.radians(an + (55 - an) * np.where(an > 55, .5, .25) * np.maximum(sk, ks))
     a, b = np.where(sk > .02, q * np.cos(an2), a), np.where(sk > .02, q * np.sin(an2), b)
+    # pele laranja ou vermelha volta ao tom de pele: corrige so a cor geral (borrada), boca e textura ficam
+    if not k['propria']:
+        ab, bb = B(z(a), 7), B(z(b), 7); hb, cb = np.degrees(np.arctan2(bb, ab)), np.hypot(ab, bb) + 1e-3
+        kp = np.clip(B(np.maximum(so, r_(h0, 14, 26) * (1 - r_(h0, 76, 86)) * r_(c0, 7, 12) * reg).astype(np.float32), 5), 0, 1)
+        nh = hb + np.where(hb < 53, (53 - hb) * .65, np.where(hb > 64, (64 - hb) * .5, 0)); nc = np.where(cb > 25, 25 + (cb - 25) * .45, cb)
+        a = a + up((nc * np.cos(np.radians(nh)) - ab) * kp); b = b + up((nc * np.sin(np.radians(nh)) - bb) * kp)
     mc = up(np.maximum(m, .6)); b = b + 1.2 * mc * r_(L2, 25, 60)                              # calor leve, igual no album todo
     x = np.clip(cv2.cvtColor(np.dstack([np.clip(L2, 0, 100), a, b]).astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1)
     return (x * 255 + .5).astype(np.uint8)
