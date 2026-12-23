@@ -3,14 +3,14 @@ Sem recorte: luz desenhada com transicao larga, parede apagada pela cor, brilho 
 uso: ambiente.py <originais> <saida> <lado_max|0> nomes...     coordenadas em 1800 (lado maior), antes do corte
 branco [x,y,r] ponto que deve ficar branco (com quanto em 'wb'); quente; ev; sombra (abre sombras); luz [[x,y,rx,ry,ev,calor]]; fora (EV longe das luzes);
 parede [ev, resto de cor] so no amarelo; decor [[x,y]..] contorno do que NAO e parede; zona [[x,y]..] unico lugar onde parede e luzes valem; verde (0..1 tira a luz verde do DJ); cor; rosa; contraste; detalhe; brilho [limiar,raio,forca,r,g,b];
-luzes [[x,y,raio,forca,r,g,b]] so aparecem onde o fundo e escuro; sol [x,y,raio,forca]; tapa [[x,y,rx,ry,dx,dy]]; corte [x0,y0,x1,y1]; gira"""
+luzes [[x,y,raio,forca,r,g,b]] so aparecem onde o fundo e escuro; sol [x,y,raio,forca]; tapa [[x,y,rx,ry,dx,dy]]; corte [x0,y0,x1,y1]; gira; frente = flores/baloes REAIS da festa desfocados na frente (ver visual.frente)"""
 import json, os, sys, cv2, numpy as np
 from PIL import Image, ImageOps
-from visual import grava, disco
+from visual import frente, grava, disco
 from retrato import limpa
 cv2.setNumThreads(2)
 AQ = os.path.dirname(os.path.abspath(__file__))
-PAD = dict(branco=None, wb=.85, quente=.0, ev=0, sombra=.35, luz=[], fora=0, parede=None, decor=None, zona=None, verde=0, cor=1.15, rosa=1., contraste=1., detalhe=.35, brilho=None, luzes=[], sol=None, tapa=[], corte=None, gira=0, preto=.4, ruido=1., vinheta=.35, desfoca=None)
+PAD = dict(branco=None, wb=.85, quente=.0, ev=0, sombra=.35, luz=[], fora=0, parede=None, decor=None, zona=None, verde=0, cor=1.15, rosa=1., contraste=1., detalhe=.35, brilho=None, luzes=[], sol=None, tapa=[], corte=None, gira=0, preto=.4, ruido=1., vinheta=.35, desfoca=None, frente=None, pasta='')
 B = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 r_ = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)).astype(np.float32)
 lum = lambda a: a @ np.float32([.2126, .7152, .0722])
@@ -56,6 +56,7 @@ def ambiente(im, **o):
     x = np.clip(cv2.cvtColor(lab.astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1) ** 2.2
     if o['desfoca']:                                # fundo mais fundo: [y0,y1,raio] cresce acima de y1; ou elipse [x,y,rx,ry,raio]
         x0, y0, rx, ry, R = o['desfoca']; m = r_(np.hypot((xx - x0) / rx, (yy - y0) / ry), .85, 1.5)[..., None]; q = disco(R); q /= q.sum(); p = z(x); v = cv2.filter2D(p * (1 + 2 * r_(lum(p), .3, .8))[..., None], -1, q); x = x * (1 - up(m)[..., None]) + up(v) * up(m)[..., None]
+    if o['frente']: x = frente(x.astype(np.float32), k, o['pasta'], o['frente'])
     p = z(x); esc = (1 - r_(B(lum(p), 2), .03, .10)) * zo
     if o['luzes']:                                  # luzinhas desfocadas atras: so onde o fundo e escuro, entao cadeira e flor passam na frente
         ad = np.zeros((h, w, 3), np.float32)
@@ -78,4 +79,4 @@ if __name__ == '__main__':
     for n in so or A:
         i = ImageOps.exif_transpose(Image.open(f'{e}/{n}')).convert('RGB')
         if int(lado): i.thumbnail((int(lado),) * 2, Image.LANCZOS)
-        x = ambiente(np.asarray(i), **A[n]); grava(x, f'{e}/{n}', f'{sd}/{n}'); print(n, x.shape, flush=True)
+        x = ambiente(np.asarray(i), pasta=e, **A[n]); grava(x, f'{e}/{n}', f'{sd}/{n}'); print(n, x.shape, flush=True)

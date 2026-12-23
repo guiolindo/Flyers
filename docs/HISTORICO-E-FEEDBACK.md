@@ -257,3 +257,9 @@ em pessoa solo, lembra de todas as regras?"
 - Envio ao Google Drive pelo conector: máximo de ~7,5 MB por arquivo. Das 326, 319 subiram com tamanho igual ao daqui; ficaram fora 7012, 7205, 7215, 7223, 7237, 7253 e 7311 (decisão do Guilherme). Da próxima vez, conferir o tamanho antes de começar.
 - **"Deixa o nome original dos arquivos"** → no Drive as Especiais foram renomeadas para o número da câmera: `IMG_6902_especial.JPG` e `IMG_6902_especial_PB.JPG` (origem de cada uma: campo `foto` do `criativas.json`; `bolo_baloes` = 7271). Nunca inventar nome em entrega de foto.
 - Elementos acrescentados na versão final: flores do próprio jardim na 7363, 7364, 7367 e 7369; balões da própria festa na 7271 especial.
+
+### Marianna, rodada "o brilho estourou" (suave.py e ambiente.py)
+- **Feedback:** "o brilho estourou, nao vejo que foi um profissional". Causa: tres edicoes empilhadas, cada uma somando contraste e cor. **Regra:** uma revelacao so, a partir da original, e pele conferida em 100% ao lado da original.
+- Fotos **sem pessoas** (bolo, mesa, lembrancinha, jardim): pode exagerar, desde que nao pareca pintura. A primeira versao ele achou que "quase nao deu pra notar"; a aprovar a versao forte (`ambiente.py`).
+- **Luzinhas de bolinha desenhadas: "extremamente artificial".** Nao usar. Elemento so de coisa real da propria festa (flor do jardim, balao da decoracao), desfocado, em cacho cheio saindo pela borda e onde faz sentido. Mancha solta parece defeito.
+- No maximo 4 ou 5 processos em tamanho cheio ao mesmo tempo: com 7 a memoria estourou e o lote parou no meio.
