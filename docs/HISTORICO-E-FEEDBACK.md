@@ -213,3 +213,6 @@ em pessoa solo, lembra de todas as regras?"
 - `editar.py` também iguala o tom de pele do álbum e ameniza luz de DJ só no rosto (parâmetro `luzrosto`).
 - Guilherme perguntou se era edição "de profissional de 20 anos" → além da edição do álbum, retoque fino à mão nas ~25–30 principais
   (`retocar.py` + `retoques.json`: mancha de luz, brilho, distração, corte). Conferir SEMPRE a 100%: testa cinza, halo e contorno só aparecem assim.
+- Sobre o retoque fino: **"Faz, mas a olho ainda não vi aquela coisa profissional"**. Corrigir defeito não muda a impressão geral; faltavam
+  luz macia, parede discreta e profundidade. Nasceu o `visual.py` (parte do ORIGINAL, recorte birefnet-portrait, um processo por foto por causa da memória).
+  Fundo só levemente desfocado: nome "Marianna" e convidados têm que continuar reconhecíveis.

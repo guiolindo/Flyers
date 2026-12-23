@@ -1,0 +1,96 @@
+"""Visual 'editorial' (2a versao), a partir do ORIGINAL: luz macia, parede limpa, profundidade. Nao muda forma de ninguem.
+uso: visual.py <originais> <mascaras> <saida> <ajustes.json> [nome.JPG ...]
+ajustes por foto: ev, fundo_ev, fundo_sat, desfoque (px em 1800), pele, calor, corte[x0,y0,x1,y1] (em 1800), retoques (ops do retocar.py)
+"""
+import io, json, os, sys
+import cv2, numpy as np, piexif
+from PIL import Image, ImageOps
+from editar import rampa
+PAD = dict(ev=0, fundo_ev=-.55, fundo_sat=.75, desfoque=9, pele=.55, calor=0., corte=None)
+B = lambda a, r: cv2.GaussianBlur(a, (0, 0), r)
+
+
+def bl(a, r):                       # desfoque grande, rapido
+    e = max(1, int(r / 4)); h, w = a.shape[:2]
+    return cv2.resize(B(cv2.resize(a, (w // e, h // e), interpolation=cv2.INTER_AREA), r / e), (w, h), interpolation=cv2.INTER_LINEAR) if e > 1 else B(a, r)
+
+
+def rostos(im, k):
+    h, w = im.shape[:2]; p = cv2.resize(im, (int(w / k), int(h / k)), interpolation=cv2.INTER_AREA)
+    d = cv2.FaceDetectorYN.create(os.path.expanduser('~/.cache/modelos/yunet.onnx'), '', (p.shape[1], p.shape[0]), .7)
+    f = d.detect(p[..., ::-1].copy())[1]
+    return [] if f is None else [x[:4] * k for x in f if x[2] > 45]
+
+
+def visual(im, m, **o):
+    o = {**PAD, **o}; H, W = im.shape[:2]; k = max(H, W) / 1800
+    s = im.astype(np.float32) / 255; m = cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+    m = np.clip(m, 0, 1)
+    # 1. ruido: cor bem limpa, luz de leve
+    yc = cv2.cvtColor(s, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
+    for c in (1, 2): yc[..., c] = cv2.ximgproc.guidedFilter(Y, yc[..., c], int(5 * k), 6e-4)
+    Y = cv2.ximgproc.guidedFilter(Y, Y, max(2, int(1.2 * k)), 1.2e-4)
+    yc[..., 0] = Y; s = np.clip(cv2.cvtColor(yc, cv2.COLOR_YCrCb2RGB), 0, 1); s **= 2.2       # luz linear
+    # 2. exposicao: rosto maior no ponto certo
+    fs = rostos(im, k); lum = lambda a: a @ np.float32([.2126, .7152, .0722])
+    L = lum(s); med = [np.median(L[int(y + .25 * h):int(y + .8 * h), int(x + .25 * w):int(x + .75 * w)]) for x, y, w, h in fs]
+    ref = float(np.average(med, weights=[f[2] ** 2 for f in fs])) if fs else .2
+    s *= float(np.clip(.30 / ref, .8, 3.2)) * 2 ** o['ev']
+    # 3. fundo: neutraliza a parede, escurece e desfoca sem puxar cor da pessoa
+    s = s.astype(np.float32); f = 1 - m; g = lum(s)[..., None]; bg = g + (s - g) * o['fundo_sat']
+    bg = bg * 2 ** o['fundo_ev']
+    if o['desfoque']:
+        r = o['desfoque'] * k; pe = (f > .97).astype(np.float32)[..., None]
+        bb = bl(bg * pe, r) / (bl(pe[..., 0], r)[..., None] + 1e-3)
+        bb += np.random.default_rng(2).normal(0, .012, (H, W)).astype(np.float32)[..., None] * np.sqrt(np.clip(bb, 0, 1)) 
+        bg = np.maximum(bb, 0)
+    # 4. luz macia nas pessoas: baixa o estouro do flash, abre sombra, relevo suave
+    L = np.maximum(lum(s), 1e-4); lg = np.log2(L); base = cv2.ximgproc.guidedFilter(lg, lg, int(28 * k), .25)
+    det = lg - base; alvo = np.log2(.27); nb = alvo + (base - alvo) * .80
+    s = s * (2 ** (nb + det * 1.0 - lg))[..., None]
+    # 5. pele: iguala manchas de tamanho medio, guarda o poro
+    s = s.astype(np.float32); sr = np.clip(s, 0, 4) ** (1 / 2.2); yc = cv2.cvtColor(sr, cv2.COLOR_RGB2YCrCb); Y = yc[..., 0]
+    a, b = yc[..., 1] - .5, .5 - yc[..., 2]
+    ang = np.degrees(np.arctan2(a, b)); cro = np.hypot(a, b)
+    pele = rampa(cro, .035, .06) * (1 - rampa(np.abs(ang - 50), 16, 28)) * rampa(Y, .15, .28) * m
+    reg = np.zeros((H, W), np.float32)
+    for x, y, w, h in fs: cv2.ellipse(reg, (int(x + w / 2), int(y + h * .5)), (int(w * .62), int(h * .72)), 0, 0, 360, 1, -1)
+    reg = bl(reg, 8 * k) if fs else reg
+    pele = B(pele.astype(np.float32), 1.5 * k) * (.45 + .55 * reg)
+    fino, medio = B(Y, 1.1 * k), cv2.ximgproc.guidedFilter(Y, Y, int(9 * k), .0035)
+    Y = Y + (medio - fino) * pele * o['pele']
+    for x, y, w, h in fs:                                        # rosto um passo acima do corpo
+        yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - x - w / 2) / (w * 1.1), (yy - y - h / 2) / (h * 1.1))
+        Y = Y * (1 + .07 * cv2.resize(np.exp(-d ** 2 * 1.4), (W, H)) * m)
+    rosa = B((rampa(cro, .02, .05) * (1 - rampa(np.abs(ang + 25), 45, 65))).clip(0, 1).astype(np.float32), 1.5 * k)   # tecido rosa/magenta, fora da pele
+    yc[..., 0] = Y
+    for c in (1, 2): yc[..., c] = .5 + (yc[..., c] - .5) * (1 + .10 * (1 - pele)) * (1 + .42 * rosa)
+    fr = np.maximum(cv2.cvtColor(yc.astype(np.float32), cv2.COLOR_YCrCb2RGB), 0) ** 2.2
+    s = fr * m[..., None] + bg * (1 - m[..., None])
+    # 6. brilho de lente (bem leve) + curva de filme + moldura de luz
+    hi = np.maximum(s - .62, 0); s = s + bl(hi, 14 * k) * .35
+    x = np.clip(s, 0, None) ** (1 / 2.2); x = np.where(x > .72, .72 + .28 * (1 - np.exp(-(x - .72) / .28)), x)
+    x = x + .055 * np.sin((np.clip(x, 0, 1) - .5) * 2 * np.pi) * .8; x = np.maximum(x - .022, 0) / .978
+    x *= np.float32([1 + .02 * o['calor'], 1, 1 - .02 * o['calor']])
+    yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); d = np.hypot((xx - W / 2) / (W * .62), (yy - H * .48) / (H * .68))
+    x *= (1 - .16 * cv2.resize(rampa(d, .65, 1.35).astype(np.float32), (W, H)))[..., None]
+    x += (x - B(x, .9 * k)) * (.45 * m)[..., None]
+    x = np.clip(x, 0, 1)
+    if o['corte']: a, b, c, d = [int(v * k) for v in o['corte']]; x = x[b:d, a:c]
+    return (x * 255 + .5).astype(np.uint8)
+
+
+def grava(x, ent, sai):
+    src = Image.open(ent); ex = src.info.get('exif'); icc = src.info.get('icc_profile'); out = Image.fromarray(x); kw = dict(quality=95, subsampling=0)
+    if ex:
+        e = piexif.load(ex); t = out.copy(); t.thumbnail((160, 160)); b = io.BytesIO(); t.save(b, 'JPEG', quality=85); e['thumbnail'] = b.getvalue()
+        e['Exif'][40962], e['Exif'][40963] = out.size; e['0th'][274] = 1; kw['exif'] = piexif.dump(e)
+    if icc: kw['icc_profile'] = icc
+    out.save(sai + '.tmp', 'JPEG', **kw); os.replace(sai + '.tmp', sai)
+
+
+if __name__ == '__main__':
+    e, mm, sd, j, *so = sys.argv[1:]; A = json.load(open(j)); os.makedirs(sd, exist_ok=True)
+    for n in so or A:
+        im = np.asarray(ImageOps.exif_transpose(Image.open(f'{e}/{n}')).convert('RGB'))
+        grava(visual(im, np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), **A.get(n, {})), f'{e}/{n}', f'{sd}/{n}'); print(n, flush=True)
