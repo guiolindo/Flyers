@@ -92,7 +92,9 @@ def visual(im, m, **o):
     s *= ga * 2 ** o['ev']
     # 3. fundo: neutraliza a parede, escurece e desfoca sem puxar cor da pessoa
     s = s.astype(np.float32); f = 1 - m; g = lum(s)[..., None]; bg = g + (s - g) * o['fundo_sat']
-    bg = bg * 2 ** o['fundo_ev']
+    fe = o['fundo_ev']
+    if o['leve'] and (f > .9).mean() > .05: fe *= float(rampa(np.float32(np.median(L[::6, ::6][f[::6, ::6] > .9]) * ga), .012, .06))    # fundo que ja e escuro nao escurece mais
+    bg = bg * 2 ** fe
     if o['teto_fundo'] and (f > .9).mean() > .05:   # parede nunca mais clara que o teto
         md = float(np.median(lum(bg)[::6, ::6][f[::6, ::6] > .9])); bg *= min(1., max(.3, o['teto_fundo'] / (md + 1e-4)))
         lb = lum(bg)[..., None]; bg = bg / np.maximum(lb, 1e-4) * np.where(lb > .35, .35 + .4 * (1 - np.exp(-(lb - .35) / .4)), lb)
