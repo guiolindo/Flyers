@@ -88,8 +88,9 @@ def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
     else:
         med = float(np.exp(np.log(Y + 5e-3).mean())); alvo = .13
     auto = np.clip(np.log2(alvo / max(med, 1e-3)) * .7, -.5, 1.6)         # 70%: pele escura continua escura
-    teto = np.log2(1.7 / max(float(np.percentile(Y, 98.5)), .05))         # e não estoura roupa branca
-    ev_t = float(min(auto, max(teto, .15)) + ev)
+    gente = Y[mp > .6] if (mp > .6).mean() > .02 else Y
+    teto = min(np.log2(1.7 / max(float(np.percentile(Y, 98.5)), .05)), np.log2(1.15 / max(float(np.percentile(gente, 95)), .05)))         # e não estoura roupa branca
+    ev_t = float(min(auto, max(teto, -.35)) + ev)
     ganho = g * 2 ** ev_t
     # curva (na luminância; metade preservando a cor, para não alaranjar a pele)
     Yt = srgb(np.clip(Y * 2 ** ev_t, 0, 4))
@@ -117,7 +118,7 @@ def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
     hsv[..., 1] -= alta * .55                                              # segura pele laranja
     s = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB); del hsv, S, Hd, dist, rosa, f, alta
     # ruído conforme o ISO
-    r = np.clip(np.log2(max(iso, 100) / 400), 0, 4) / 4
+    r = float(np.clip(np.log2(max(iso, 100) / 400), 0, 4) / 4)
     yc = cv2.cvtColor(s, cv2.COLOR_RGB2YCrCb); y = yc[..., 0].copy()
     for c in (1, 2):
         yc[..., c] = cv2.ximgproc.guidedFilter(y, yc[..., c], int(4 + 10 * r), 6e-4)
@@ -131,7 +132,7 @@ def editar(ent, sai, ensaio=False, ev=0., wb=.45, cor=1., destaque=1.):
     rr = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) / 1.414
     luz = luz - .17 * rampa(rr, .5, 1.05)
     if ensaio:                                                             # pele: suaviza manchas, devolve o poro
-        a1 = cv2.GaussianBlur(y, (0, 0), 3); a2 = cv2.ximgproc.guidedFilter(a1, a1, int(W * .006), 1.6e-3)
+        y = y.astype(np.float32); a1 = cv2.GaussianBlur(y, (0, 0), 3); a2 = cv2.ximgproc.guidedFilter(a1, a1, int(W * .006), 1.6e-3)
         y = y - (a1 - a2) * .55 * peleG * G(np.clip(mp * 1.2, 0, 1))
     b1 = cv2.resize(cv2.GaussianBlur(cv2.resize(y, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H))
     nit = 1 - .6 * peleG
