@@ -224,3 +224,4 @@ em pessoa solo, lembra de todas as regras?"
 - 7363 com flores e 7400 com bokeh: **"Ficou dahora. Não sei se o desfoque ficou 100%, mas está ótimo"** → desfoque trocado de gaussiano para disco de lente,
   menor perto dos pés. Álbum: ensaio parte do original (visual completo); festa parte da versão aprovada (`leve=1`: pessoas iguais, só o fundo acalma).
   Usar o visual completo na festa estourou parede e brancos: não repetir.
+- "Igual vc colocou as flores naquela foto lá" → flores do jardim em primeiro plano também na 7364, 7367 e 7369 (composição diferente em cada).
