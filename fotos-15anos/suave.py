@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from visual import grava
 from acabamento import rostos, r_
 cv2.setNumThreads(1)
-PAD = dict(rosto=68, brilho=0, cor=1.17, fundo=-.18, propria=0, contraste=1.35, teto=92)
+PAD = dict(rosto=67, brilho=0, cor=1.17, fundo=-.50, propria=0, contraste=1.35, teto=90, djretoque=0)
 B = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 
 
@@ -66,9 +66,18 @@ def suave(o, v, m, **k):
     ca, cv_ = np.hypot(A[..., 1], A[..., 2]), np.hypot(V[..., 1], V[..., 2]) + 1e-3
     lim = z(ca); lim = up(B(lim, 1.2)) * (1.0 if k['propria'] else 1); cl = up(B(z(L2), 2)) / np.maximum(up(B(z(L), 2)), 8); lim = lim * k['cor'] * np.clip(cl, .8, 1.35) ** .7 + 1.5
     c = np.where(cv_ > lim, lim + (cv_ - lim) * .15, cv_); c = np.where(c > 52, 52 + (c - 52) * .5, c)
-    a, b = V[..., 1] / cv_ * c, V[..., 2] / cv_ * c
+    ha, hv = np.arctan2(A[..., 2], A[..., 1]), np.arctan2(V[..., 2], V[..., 1])           # tecido de cor forte (vermelho, rosa): tom da original; parede e mancha de DJ retocada ficam com a versao limpa
+    wc = r_(ca, 22, 34) * r_(cv_ / np.maximum(ca, 1), .7, .85) * (1 - r_(np.degrees(ha), 40, 56)) * r_(np.degrees(ha), -70, -50); hv = hv + np.arctan2(np.sin(ha - hv), np.cos(ha - hv)) * wc
+    a, b = np.cos(hv) * c, np.sin(hv) * c
     an = np.degrees(np.arctan2(b, a)); rg = up(reg); sk = r_(an, 42 - 20 * rg, 52 - 18 * rg) * (1 - r_(an, 72, 82)) * r_(c, 9, 15) * (1 - r_(c, 38, 48)) * up(np.maximum(m, reg))   # flor vermelha nao e pele; sk = B(sk.astype(np.float32), 1.2 * e)
-    q = c * (1 + sk * (np.where(c > 25, (25 + (c - 25) * .5) / np.maximum(c, 1), 1) - 1)); an2 = np.radians(an + (56 - an) * .25 * sk)
+    a0, b0 = B(z(A[..., 1]), 1.5), B(z(A[..., 2]), 1.5); h0, c0 = np.degrees(np.arctan2(b0, a0)), np.hypot(a0, b0)
+    so = r_(h0, 24, 38) * (1 - r_(h0, 76, 86)) * r_(c0, 7, 12) * (1 - r_(c0, 46, 56)) * np.maximum(m, reg)   # pele achada na original, sem os buracos da versao anterior
+    ks = up(np.clip(B(cv2.morphologyEx(so.astype(np.float32), cv2.MORPH_CLOSE, np.ones((7, 7))), 2.5), 0, 1))              # pele perto do flash: luz e cor voltam da original
+    if not k['propria']:
+        cap = np.maximum(66, up(B(z(L), 3)) + 4); lb = up(B(z(L2), 3)); L2 = L2 - np.maximum(lb - cap, 0) * .85 * ks
+        if not k['djretoque']:
+            q = ks * r_(up(B(z(L), 3)), 48, 62); a, b = a + (A[..., 1] * 1.1 - a) * q, b + (A[..., 2] * 1.1 - b) * q; c = np.hypot(a, b); an = np.degrees(np.arctan2(b, a))
+    q = c * (1 + sk * (np.where(c > 25, (25 + (c - 25) * .5) / np.maximum(c, 1), 1) - 1)); an2 = np.radians(an + (55 - an) * np.where(an > 55, .5, .25) * np.maximum(sk, ks))
     a, b = np.where(sk > .02, q * np.cos(an2), a), np.where(sk > .02, q * np.sin(an2), b)
     mc = up(np.maximum(m, .6)); b = b + 1.2 * mc * r_(L2, 25, 60)                              # calor leve, igual no album todo
     x = np.clip(cv2.cvtColor(np.dstack([np.clip(L2, 0, 100), a, b]).astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1)
