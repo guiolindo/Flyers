@@ -211,3 +211,5 @@ em pessoa solo, lembra de todas as regras?"
   (rosto em escala fixa, sem contar ruído) e conferir os rostos grandes; `destaque` alto em parede clara faz halo em volta da pessoa
   → 0.12; roupa clara estoura → teto por percentil.
 - `editar.py` também iguala o tom de pele do álbum e ameniza luz de DJ só no rosto (parâmetro `luzrosto`).
+- Guilherme perguntou se era edição "de profissional de 20 anos" → além da edição do álbum, retoque fino à mão nas ~25–30 principais
+  (`retocar.py` + `retoques.json`: mancha de luz, brilho, distração, corte). Conferir SEMPRE a 100%: testa cinza, halo e contorno só aparecem assim.
