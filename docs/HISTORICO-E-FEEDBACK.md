@@ -249,3 +249,9 @@ em pessoa solo, lembra de todas as regras?"
 - `acabamento.py` (segunda etapa): neutraliza a parede amarela **pela cor da parede**, não por recorte da pessoa (recorte dá halo); sobe a luz do rosto; cortes escolhidos olhando, em `acabamento.json`.
 - Pesquisa de elementos: limpar distração antes de adicionar; elemento só em 3–5% das fotos, já fortes, com algo que existia na festa (flor da trepadeira, luz da cidade). Luz precisa de fonte visível. Evitar raio de luz, confete, borboleta, glitter, pétala, vestido voador.
 - Por isso saíram as bolas gigantes da sinuca, o clarão do jardim e metade das flores da 7367.
+
+### Marianna — "as fotos individuais dela no final quero o máximo de capricho" + envio
+- 27 fotos individuais do final tratadas uma a uma (`retrato.py` + `retratos.json`: cada foto com seus ajustes), `pontuais.py` para 4 consertos e `especiais.py` para 3 especiais.
+- Erro achado na revisão: a correção da parede amarela pegou pele (perfil da senhora na 7187 ficou cinza). Sempre conferir rosto encostado na parede depois do `acabamento.py`. Mesa/objeto claro na frente da parede entra em `mesa`.
+- Limites que ficaram: 6732, 6963 e 6987 têm tremido da câmera; luz colorida do DJ em 7059, 7062, 7071 e 7012; camisa mostarda na 7046 puxou para bege na borda.
+- Envio ao Google Drive pelo conector: máximo de ~7,5 MB por arquivo. Das 326, 319 subiram com tamanho igual ao daqui; ficaram fora 7012, 7205, 7215, 7223, 7237, 7253 e 7311 (decisão do Guilherme). Da próxima vez, conferir o tamanho antes de começar.
