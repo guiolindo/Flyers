@@ -263,3 +263,11 @@ em pessoa solo, lembra de todas as regras?"
 - Fotos **sem pessoas** (bolo, mesa, lembrancinha, jardim): pode exagerar, desde que nao pareca pintura. A primeira versao ele achou que "quase nao deu pra notar"; a aprovar a versao forte (`ambiente.py`).
 - **Luzinhas de bolinha desenhadas: "extremamente artificial".** Nao usar. Elemento so de coisa real da propria festa (flor do jardim, balao da decoracao), desfocado, em cacho cheio saindo pela borda e onde faz sentido. Mancha solta parece defeito.
 - No maximo 4 ou 5 processos em tamanho cheio ao mesmo tempo: com 7 a memoria estourou e o lote parou no meio.
+
+### Fotos 15 anos: a debutante sozinha, uma por uma
+- Pedido: "um carinho especial... do maior nivel possivel" e "nao use script, edite uma a uma". Feito em `fotos-15anos/mao/f<numero>.py`:
+  36 fotos, cada uma com corte, luz e fundo decididos so para ela, sempre a partir do ORIGINAL (nunca por cima de edicao antiga).
+- Elementos: flores do proprio jardim em 11 e baloes da propria festa em 1. Nunca desenhar bolinha de luz.
+- Erros que eu mesmo corrigi: dessaturar a parede apaga o dourado dos baloes; desfocar o fundo de corpo inteiro embaca a coroa
+  (conferir a coroa em tamanho real); o vestido e rosa, nao coral (parametro `vestido` do suave.py).
+- Sinuca: pano da mesa volta a verde, parede sem manchas, corte sem a frente marrom da mesa.
