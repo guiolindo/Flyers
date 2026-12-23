@@ -271,3 +271,13 @@ em pessoa solo, lembra de todas as regras?"
 - Erros que eu mesmo corrigi: dessaturar a parede apaga o dourado dos baloes; desfocar o fundo de corpo inteiro embaca a coroa
   (conferir a coroa em tamanho real); o vestido e rosa, nao coral (parametro `vestido` do suave.py).
 - Sinuca: pano da mesa volta a verde, parede sem manchas, corte sem a frente marrom da mesa.
+
+### Fotos 15 anos: vestido em destaque e sinuca (retorno do Guilherme)
+- **"A cor do vestido dela não destaca, eu falei isso a várias mensagens."** Erro meu: devolvi o rosa apagado do original.
+  Regra permanente: o vestido dela é o que mais chama atenção em TODA foto (rosa puro puxando para magenta, vivo e luminoso),
+  corpete inteiro e uniforme, nunca só a saia. `fotos-15anos/vestido.py` é o último passo de toda foto.
+- **Sinuca: "o fundo está feio, dá pra melhorar bastante coisa"**, com uma edição dele de referência: parede em cinza neutro e claro,
+  vestido rosa profundo, mesa verde. Parede amarela vira fundo de estúdio cinza (`Foto.neutro` em `mao.py`).
+- Lições técnicas: rosa vaza para dedos, braço e rosto se a pele não for separada (`pelemap.py`, um mapa por foto);
+  separar a pessoa ao lado com retângulo deixa corte reto na saia: desenhar o contorno (`vestido.json`);
+  roupa rosa de convidado, cabelo, buquê e bolo ficam de fora. Conferir sempre de perto, foto por foto.

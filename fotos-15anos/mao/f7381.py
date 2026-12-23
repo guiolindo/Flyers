@@ -2,8 +2,9 @@
 from mao import *
 def edita(lado=0):
     s = Foto(7381, [.155,.02,.855,.72], lado)
-    w = s.cor_de(.2,.3,14); s.tinge(w, 62, 20, -.5); s.pinta(s.bola(.52,.3,.3,.35)*w, .8)
+    s.vao([[.42,.55],[.47,.55],[.47,.76],[.42,.76]])
+    w = s.cor_de(.2,.3,24,34)*s.area([[0, 0], [1, 0], [1, 0.865], [0.81, 0.752], [0.12, 0.785], [0, 0.87]],2)*(1-s.area([[.318,.03],[.338,.03],[.435,.69],[.41,.69]],2)*G((s.o.mean(2) < .4).astype(np.float32), .6*s.k)); s.neutro(w, -0.60); s.pinta(s.bola(0.5,0.32,.27,.42)*w, .95); s.pinta((1-s.bola(0.5,0.32,.5,.75))*w, -.45)
     p = s.cor_de(.5,.9,9)*s.area([[0,.92],[.12,.805],[.75,.765],[.83,.79],[1,.93],[1,1],[0,1]],3)*(1-(s.bola(.395,.948,.0255,.038,macio=.12)>.5)); s.tinge(p, 155, 30, -.7)
     s.pele(.1,.5,.4); s.pinta(s.bola(.49,.27,.12,.14), 1.1, (1.03,1,.96), 'f'); s.pinta(s.bola(.52,.55,.16,.25), .55, alvo='f')
-    s.detalhe(1-s.pele_(), .2, .3); s.junta(.1,.4); s.cor(ev=.38, contraste=.045, quente=1.3, cx=.5, cy=.4, vinheta=.4)
+    s.detalhe(1-s.pele_(), .2, .3); s.junta(.1,.4); s.cor(ev=.38, contraste=.045, quente=.8, cx=.5, cy=.4, vinheta=.4)
     return s
