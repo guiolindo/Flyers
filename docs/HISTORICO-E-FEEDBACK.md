@@ -243,3 +243,9 @@ em pessoa solo, lembra de todas as regras?"
 - Revisar só miniatura não vale: olhar os rostos de perto achou halo em volta das cabeças. As 190 fotos da festa foram refeitas com `inteira=1, desfoque=0` (sem recorte).
 - `olhos.py` + `olhos.json`: olho vermelho só nos olhos confirmados a olho (o automático pinta pálpebra).
 - `manchas.py` + `manchas.json`: tira a cor da luz do DJ do rosto. Em 7059, 7062, 7071 e 7012 ficou artificial, então a luz original foi mantida.
+
+### Marianna — "toda vez eu aqui reiterando pra melhorar" / elementos profissionais
+- Não devolver decisão a cada passo: ele quer que eu corrija até ficar profissional e só volte com o resultado conferido.
+- `acabamento.py` (segunda etapa): neutraliza a parede amarela **pela cor da parede**, não por recorte da pessoa (recorte dá halo); sobe a luz do rosto; cortes escolhidos olhando, em `acabamento.json`.
+- Pesquisa de elementos: limpar distração antes de adicionar; elemento só em 3–5% das fotos, já fortes, com algo que existia na festa (flor da trepadeira, luz da cidade). Luz precisa de fonte visível. Evitar raio de luz, confete, borboleta, glitter, pétala, vestido voador.
+- Por isso saíram as bolas gigantes da sinuca, o clarão do jardim e metade das flores da 7367.
