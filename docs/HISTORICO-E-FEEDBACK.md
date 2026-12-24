@@ -308,3 +308,8 @@ em pessoa solo, lembra de todas as regras?"
 - Flor desfocada no canto só vale onde há planta florida atrás. Em 7353, 7369, 7370, 7373, 7379, 7398 e 7400 parece borrão: tirar.
 - Guilherme sentiu falta do detalhe que saiu com o corte da 7369: **não tirar elemento, refazer melhor**. `flor.py` recorta a flor em resolução cheia, com desfoque leve e o tom das flores de trás.
 - Em `clima.py`, `fica` mantém aceso o balão claro ou transparente que a parede escura engolia.
+
+### Fotos 15 anos: referências do Guilherme e luz construída (24/12/2026)
+- Ele mandou 15 antes e depois (`referencias/edicao-foto/`). O recado: edição é **construir luz e clima**, não corrigir.
+- `luz.py`: fonte com origem, feixe, contraluz na borda das pessoas, fundo quente contra frio e pétalas reais do jardim em várias distâncias. Teste: 7399, 7114, 6991 e 7286.
+- Aprendido: névoa forte vira nuvem suja; pétala grande e vermelha parece colagem (pequena e no rosa do vestido funciona); pétala nunca encosta em rosto ou coroa; cabelo se recorta pela foto original.
