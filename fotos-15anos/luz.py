@@ -17,17 +17,29 @@ def nuvem(H, W, sem, esc=(3, 6, 12, 24), est=1.):
     return a / a.std()
 # receita: base fundo[ev, sat], tom frio da sombra (a,b), luzes [x, y, raio, forca, cor, feixes n, direcao, abertura, alcance], nevoa [forca, cor, y0, y1], contra [x, y, forca, cor], chao, petalas [n, semente, tamanho], corte
 OURO, ROSA, LILAS, AZUL, AMBAR = (1, .56, .20), (1, .42, .62), (.62, .42, 1), (.30, .48, 1), (1, .52, .20)
+LUA, NEON, MAGENTA, VELA = (.62, .78, 1), (.86, .76, 1), (1, .20, .62), (1, .60, .26)
+Q, N = (1.2, .8), (0, -7)                                                                               # sombra quente / noite
+# cada foto tem UMA ideia, tirada da propria cena. Efeito repetido vira carimbo ("o mesmo efeito em varias nao faz sentido"): petala so na 7399.
 RECEITA = {
- '7114': dict(fundo=(-.95, .85), sombra=(1.2, .8), luzes=[[.70, .0, .10, .85, OURO, 11, 108, 70, .80]], nevoa=[.016, (1, .62, .34), .25, .60], contra=[.70, .02, 1.9, OURO], poca=[.58, .87, .40, .12, .95, OURO], petalas=[54, 4, .0085], ev=.10, gente=[[.125, .34], [.31, .34], [.31, .47], [.40, .47], [.40, .54], [.33, .60], [.31, .86], [.18, .86], [.13, .60]], corte=[.0, .0, .935, .925]),
- '6991': dict(fundo=(-1.1, .85), sombra=(1.2, .8), luzes=[[.13, -.02, .11, .85, OURO, 9, 48, 56, .85]], nevoa=[.012, (1, .62, .34), .30, 1.0], contra=[.10, -.1, 1.9, OURO], petalas=[40, 9, .0085], ev=.0, fio=.585),
- '7286': dict(fundo=(-.60, 1.05), sombra=(1.2, .8), luzes=[[.71, -.07, .085, .75, OURO, 7, 90, 30, .85]], nevoa=[.008, (1, .62, .34), .45, .95], contra=[.80, -.3, 1.3, OURO], poca=[.71, .97, .25, .10, .9, OURO], petalas=[46, 7, .0068], brilho=[.36, .82, .13, .055, (.85, .70, 1)], ev=.32),
- '7399': dict(fundo=(-.10, 1.05), sombra=(0, -7), luzes=[[.035, .41, .12, .75, AMBAR, 8, 6, 60, .70]], nevoa=[.022, (.16, .30, 1), -.1, .50], contra=[.0, .40, 2.1, AMBAR], petalas=[38, 12, .008], ev=.02),
+ '7399': dict(fundo=(-.10, 1.05), sombra=N, luzes=[[.035, .41, .12, .75, AMBAR, 8, 6, 60, .70]], nevoa=[.022, (.16, .30, 1), -.1, .50], contra=[.0, .40, 2.1, AMBAR], petalas=[38, 12, .008], ev=.02),
+ '7114': dict(fundo=(-.95, .85), sombra=Q, luzes=[[.70, .0, .10, .85, OURO, 11, 108, 70, .80]], nevoa=[.016, (1, .62, .34), .25, .60], contra=[.70, .02, 1.9, OURO], poca=[.58, .87, .40, .12, .95, OURO], ev=.10, cab=.45, gente=[[.125, .34], [.31, .34], [.31, .47], [.40, .47], [.40, .54], [.33, .60], [.31, .86], [.18, .86], [.13, .60]], corte=[.0, .0, .935, .925]),
+ '6991': dict(fundo=(-.85, .85), sombra=Q, luzes=[[.30, .30, .20, .30, VELA, 0, 0, 0, .8, 1.9]], contra=[.0, .10, 1.7, VELA], ev=.06, fio=.585),                               # abraco: so um calor atras deles, sem efeito
+ '7286': dict(fundo=(-.75, .95), sombra=(.6, -2.5), luzes=[[.355, .84, .10, .11, NEON, 0, 0, 0, .55], [.355, .80, .17, .20, NEON, 0, 0, 0, .55, 1.3]], contra=[.36, .86, 1.7, NEON], poca=[.36, .98, .24, .09, 1.3, NEON], ev=.22),      # o neon do 15 ilumina a cena
+ '7393': dict(fundo=(-.10, 1.1), sombra=N, luzes=[[.045, .485, .085, .60, AMBAR, 0, 0, 0, .55], [.855, .495, .085, .60, AMBAR, 0, 0, 0, .55]], nevoa=[.020, (.16, .30, 1), -.1, .45], contra=[.02, .50, 1.6, AMBAR], ev=.05),
+ '7084': dict(fundo=(-.45, .8), sombra=(0, -4), luzes=[[.50, -.10, .22, .55, LUA, 6, 90, 70, .9]], nevoa=[.050, (.72, .82, 1), .15, .95], contra=[.50, -.1, 1.8, LUA], ev=.08),                     # a fumaca da valsa, iluminada por tras
+ '7159': dict(fundo=(-.60, 1.1), sombra=(1.5, -2), luzes=[[.80, .34, .24, .25, MAGENTA, 0, 0, 0, .7, 1.6]], contra=[1.0, .25, 1.6, MAGENTA], poca=[.50, .96, .36, .07, .8, MAGENTA], ev=.12),
+ '7132': dict(fundo=(-.70, 1.1), sombra=(1., -2.), luzes=[[.63, .02, .13, .55, MAGENTA, 7, 100, 80, .7]], contra=[.63, -.05, 1.6, MAGENTA], ev=.10),
+ '7377': dict(fundo=(-.05, .95), sombra=N, luzes=[[.10, -.05, .16, .34, LUA, 6, 58, 34, 1.0]], nevoa=[.020, (.30, .48, 1), .0, .75], contra=[.05, -.05, 1.8, LUA], poca=[.42, .93, .34, .10, .8, LUA], ev=.03),        # luar entre as arvores
+ '7367': dict(fundo=(.30, 1.15), sombra=N, luzes=[[.62, .28, .26, .12, VELA, 0, 0, 0, .8, 2.2]], contra=[.90, .20, 1.7, VELA], flores=1, ev=.02),                                                                       # a trepadeira acesa por dentro; unica com flor na frente
+ '7324': dict(fundo=(-.75, 1.), sombra=Q, luzes=[[.17, .84, .22, .30, VELA, 0, 0, 0, .60, 1.7]], contra=[.12, .74, 2.0, VELA], ev=.08),                                                                               # luz de vela vinda do bolo
+ '7382': dict(fundo=(-.55, 1.), sombra=(.5, .5), luzes=[[.47, -.04, .09, .45, OURO, 5, 90, 62, .7]], contra=[.47, -.2, 1.4, OURO], poca=[.42, .66, .36, .20, .55, OURO], ev=.10),                      # luminaria sobre a mesa
+ '7129': dict(fundo=(-.55, .9), sombra=(0, -4), luzes=[[.70, .42, .26, .25, OURO, 0, 0, 0, .8, 2.0]], contra=[1., .08, 2.0, OURO], poca=[.50, .95, .30, .06, .9, OURO], ev=.10),
 }
-def recorte(n, v, m, orig, lado=1500, fx=1.):
+def recorte(n, v, m, orig, lado=1500, fx=1., cab=1.1):
     """alfa fio a fio medido na foto ORIGINAL (o cabelo ainda nitido contra a parede clara); a cor da borda sai do proprio cabelo"""
     from mao import Foto
     from pymatting import estimate_foreground_ml
-    f = Foto.__new__(Foto); f.n = f'orig{n}'; f.o = orig.astype(np.float32) / 255; f.H, f.W = v.shape[:2]; f.m0 = m.astype(np.float32); f._recorte(lado, 1.1); a = f.a; H, W = a.shape; k = max(H, W) / 1800; x = v.astype(np.float32) / 255
+    f = Foto.__new__(Foto); f.n = f'orig{n}'; f.o = orig.astype(np.float32) / 255; f.H, f.W = v.shape[:2]; f.m0 = m.astype(np.float32); f._recorte(lado, cab); a = f.a; H, W = a.shape; k = max(H, W) / 1800; x = v.astype(np.float32) / 255
     o = f.F ** 2.2; b = x ** 2.2; den = a > .97; l = o.mean(2); esc = (l < .06).astype(np.float32) * a; ca = r_(G(esc, 5 * k), .25, .6); ca[:, int(fx * W):] = 0; a = np.where(ca > .05, r_(a, .07, .97), a).astype(np.float32)                                            # onde a pessoa e cabelo escuro
     g = float(np.clip(np.median(b.mean(2)[den & (l < .03)]) / max(np.median(l[den & (l < .03)]), 1e-4), .2, 1.6)) if (den & (l < .03)).sum() > 200 else 1.
     z = min(1, 1400 / max(H, W)); q = lambda t: cv2.resize(t, (int(W * z), int(H * z)), interpolation=cv2.INTER_AREA); F, B = estimate_foreground_ml(q(x).astype(np.float64), q(a).astype(np.float64), return_background=True); up = lambda t: cv2.resize(t.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
@@ -55,18 +67,20 @@ def luz(v, m, n, orig, **o):
     if o.get('gente'):                                                                                 # par dela tambem e protagonista: entra no recorte
         from editar import pessoas
         q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [np.int32(np.array(o['gente']) * [W, H])], 255); p = cv2.resize(pessoas(v, W, H).astype(np.float32), (W, H)); m = np.maximum(m, r_(p, .3, .8) * G(q.astype(np.float32) / 255, 3 * k)).astype(np.float32)
-    m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.)); s = F.clip(0, 1) ** 2.2; fu = B.clip(0, 1) ** 2.2; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.), cab=o.get('cab', 1.1)); s = F.clip(0, 1) ** 2.2; fu = B.clip(0, 1) ** 2.2; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     # um campo de luz so: o fundo cai com a distancia da fonte e das pessoas, sem degrau na borda de ninguem
     ev, sat = o['fundo']; mm = cv2.resize(m, (W // 8, H // 8), interpolation=cv2.INTER_AREA); perto = cv2.resize(cv2.GaussianBlur(mm, (0, 0), .13 * L / 8), (W, H), interpolation=cv2.INTER_CUBIC); perto = r_(perto / max(perto.max(), 1e-3), .05, .75); evf = ev * (1 - .72 * perto); b = fu * (2 ** evf)[..., None]; y = b.mean(2, keepdims=True); b = np.maximum(y + (b - y) * sat, 0)
     fog = 1 + .16 * nuvem(H, W, 3, (6, 14, 30)); vol = np.zeros((H, W, 3), np.float32); ilum = np.zeros((H, W, 3), np.float32)
-    for i, (lx, ly, r, fo, c, nf, ang, ab, alc) in enumerate(o['luzes']):
+    soma = np.zeros((H, W, 3), np.float32)
+    for i, (lx, ly, r, fo, c, nf, ang, ab, alc, *oculta) in enumerate(o['luzes']):
         dx, dy = xx - lx * W, yy - ly * H; d = np.hypot(dx, dy) / L; t = (np.degrees(np.arctan2(dy, dx)) - ang + 180) % 360 - 180; g = np.random.default_rng(20 + i); f = np.zeros((H, W), np.float32)
-        for a in np.linspace(-ab / 2, ab / 2, nf) + g.uniform(-3, 3, nf): lg = g.uniform(2.2, 6.5); f += np.exp(-((t - a) / lg) ** 2) * g.uniform(.4, 1)
+        for a in (np.linspace(-ab / 2, ab / 2, nf) + g.uniform(-3, 3, nf) if nf else ()): lg = g.uniform(2.2, 6.5); f += np.exp(-((t - a) / lg) ** 2) * g.uniform(.4, 1)
         c = np.float32(c); halo = np.exp(-(d / r) ** 1.3 * 1.6) * .95 + np.exp(-(d / (r * 3.)) ** 2) * .07; fe = f * np.exp(-d / alc * 2.6) * r_(d, .0, .07) * .30
+        if oculta: soma += (np.exp(-(d / (r * 1.7)) ** 2) * oculta[0])[..., None] * c; ilum += (fo * np.exp(-d / alc * 1.7))[..., None] * c; continue       # lampada fora de quadro: ilumina parede e gente, sem neblina no ar
         vol += ((halo + fe) * np.clip(fog, .35, 1.9) * fo)[..., None] * (c * (1 - np.exp(-(d / r) * 2))[..., None] + np.float32([1, .90, .72]) * np.exp(-(d / r) * 2)[..., None]); ilum += (fo * np.exp(-d / alc * 1.7))[..., None] * c
     if o.get('nevoa'): fo, c, y0, y1 = o['nevoa']; vol += (fo * r_(yy / H, y0 - .15, (y0 + y1) / 2) * (1 - r_(yy / H, (y0 + y1) / 2, y1 + .15)) * np.clip(1 + .25 * nuvem(H, W, 8, (5, 11, 24), 1.6), .4, 1.7))[..., None] * np.float32(c)
     if o.get('brilho'): bx, by, br, fo, c = o['brilho']; d = np.hypot(xx - bx * W, yy - by * H) / L; vol += (np.exp(-(d / br) ** 2) * fo)[..., None] * np.float32(c)
-    b = b * (1 + 1.5 * ilum) + vol * (1 - b.clip(0, 1) * .6)
+    b = b * (1 + 1.5 * ilum + soma) + vol * (1 - b.clip(0, 1) * .6)
     if o.get('poca'):
         px, py, rx, ry, fo, c = o['poca']; po = np.exp(-(((xx / W - px) / rx) ** 2 + ((yy / H - py) / ry) ** 2)); b = b * (1 + po[..., None] * fo * np.float32(c) * 1.6)
     # pessoas: a mesma luz chega nelas; contraluz so na borda virada para a fonte

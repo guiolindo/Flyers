@@ -317,3 +317,6 @@ em pessoa solo, lembra de todas as regras?"
   A parede encostada na pessoa recebe a mesma luz que ela e cai aos poucos numa elipse larga (não seguir a silhueta: vira aura). Sombra roxa com luz dourada também separa.
 - **Valsa:** o foco é quem dança. Convidado do fundo escurece junto com a distância, mas continua inteiro (nunca virar mancha de parede). Em grupo posado, todos são principais.
 - `cenario.py` (SegFormer ADE20K, roda local) diz o que é parede, pessoa, teto e piso.
+- **"O mesmo efeito de flor caindo em várias fotos não faz sentido. Nessa fica legal."** (24/12) Pétala só na 7399. Efeito é de UMA foto: cada especial tem a própria ideia, tirada da cena (neon do 15, lâmpada do deck, fumaça da valsa, luar, sinuca).
+  Vale também para a flor desfocada no canto (estava em 11 fotos dela e em 3 de ambiente): saiu das repetidas.
+- Luz sem lâmpada visível não pode ter brilho no ar: vira "bolinha de neblina". Só ilumina parede e gente.
