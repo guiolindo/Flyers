@@ -67,9 +67,10 @@ def luz(v, m, n, orig, **o):
     if o.get('gente'):                                                                                 # par dela tambem e protagonista: entra no recorte
         from editar import pessoas
         q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [np.int32(np.array(o['gente']) * [W, H])], 255); p = cv2.resize(pessoas(v, W, H).astype(np.float32), (W, H)); m = np.maximum(m, r_(p, .3, .8) * G(q.astype(np.float32) / 255, 3 * k)).astype(np.float32)
-    m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.), cab=o.get('cab', 1.1)); s = F.clip(0, 1) ** 2.2; fu = B.clip(0, 1) ** 2.2; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.), cab=o.get('cab', 1.1)); F = B = x                                                 # ninguem e recortado e recolado: os pixels da foto ficam, so a luz muda (o fio do cabelo e o original)
+    s = x ** 2.2; fu = s; mb = G(m, 6 * k); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     # um campo de luz so: o fundo cai com a distancia da fonte e das pessoas, sem degrau na borda de ninguem
-    ev, sat = o['fundo']; mm = cv2.resize(m, (W // 8, H // 8), interpolation=cv2.INTER_AREA); perto = cv2.resize(cv2.GaussianBlur(mm, (0, 0), .13 * L / 8), (W, H), interpolation=cv2.INTER_CUBIC); perto = r_(perto / max(perto.max(), 1e-3), .05, .75); evf = ev * (1 - .72 * perto); b = fu * (2 ** evf)[..., None]; y = b.mean(2, keepdims=True); b = np.maximum(y + (b - y) * sat, 0)
+    ev, sat = o['fundo']; mm = cv2.resize(m, (W // 8, H // 8), interpolation=cv2.INTER_AREA); perto = cv2.resize(cv2.GaussianBlur(mm, (0, 0), .13 * L / 8), (W, H), interpolation=cv2.INTER_CUBIC); perto = r_(perto / max(perto.max(), 1e-3), .05, .75); evf = ev * (1 - .72 * perto) * (1 - .55 * mb); b = fu * (2 ** evf)[..., None]; y = b.mean(2, keepdims=True); b = np.maximum(y + (b - y) * sat, 0)
     fog = 1 + .16 * nuvem(H, W, 3, (6, 14, 30)); vol = np.zeros((H, W, 3), np.float32); ilum = np.zeros((H, W, 3), np.float32)
     soma = np.zeros((H, W, 3), np.float32)
     for i, (lx, ly, r, fo, c, nf, ang, ab, alc, *oculta) in enumerate(o['luzes']):
@@ -84,12 +85,12 @@ def luz(v, m, n, orig, **o):
     if o.get('poca'):
         px, py, rx, ry, fo, c = o['poca']; po = np.exp(-(((xx / W - px) / rx) ** 2 + ((yy / H - py) / ry) ** 2)); b = b * (1 + po[..., None] * fo * np.float32(c) * 1.6)
     # pessoas: a mesma luz chega nelas; contraluz so na borda virada para a fonte
-    ps = s * (2 ** (o.get('ev', 0) + .30 * ev * (1 - perto)))[..., None] * (.80 + .75 * ilum); cx, cy, fo, c = o['contra']; S = G(m, 7 * k); gx, gy = cv2.Sobel(S, 5, 1, 0), cv2.Sobel(S, 5, 0, 1); dx, dy = cx * W - xx, cy * H - yy
+    ps = s * (2 ** (o.get('ev', 0) + evf))[..., None] * (.92 + .75 * ilum); cx, cy, fo, c = o['contra']; S = G(m, 7 * k); gx, gy = cv2.Sobel(S, 5, 1, 0), cv2.Sobel(S, 5, 0, 1); dx, dy = cx * W - xx, cy * H - yy
     q = np.clip(-(gx * dx + gy * dy) / ((np.hypot(gx, gy) + 1e-6) * (np.hypot(dx, dy) + 1)), 0, 1) ** 1.3 * np.clip((1 - S) * 2.1, 0, 1); q = G(q.astype(np.float32), 1.5 * k) * m; lum = s.mean(2); ps = ps * (1 + 1.0 * fo * q[..., None] * np.float32(c)) + (q * fo * .035 * (.5 + r_(lum, .0, .25)))[..., None] * np.float32(c)
-    vb = np.dstack([G(b[..., i].astype(np.float32), 22 * k) for i in range(3)]); ps = ps + vb * (np.clip(1 - G(m, 9 * k), 0, 1) * 1.1 * m * .8)[..., None] + vol * .22 * m[..., None]
+    vb = np.dstack([G(b[..., i].astype(np.float32), 22 * k) for i in range(3)]); ps = ps + vol * .22 * m[..., None]
     pt = petalas(H, W, *o['petalas'], G(cv2.dilate(m, cv2.getStructuringElement(2, (int(38 * k) * 2 + 1,) * 2)), 4 * k), ilum) if o.get('petalas') else None
     if pt: C, A = pt['atras']; b = b * (1 - A[..., None]) + C * (1 + 1.2 * ilum) + vol * A[..., None] * .4
-    y = b * (1 - m[..., None]) + ps * m[..., None]
+    mz = np.where(s.mean(2) < .02, np.maximum(m, G(m, 5 * k)), m)[..., None]; y = b * (1 - mz) + ps * mz
     if pt: C, A = pt['frente']; y = y * (1 - A[..., None]) + C
     br = np.maximum(y - .72, 0); y = y + np.dstack([G(br[..., i].astype(np.float32), 14 * k) for i in range(3)]) * .5                                                      # brilho macio das luzes
     y = y * (np.float32([1.035, 1., .93]) if o['sombra'][1] > 0 else np.float32([1.01, 1., .99]))                                          # a cor da luz pinta tudo junto, pessoa e lugar

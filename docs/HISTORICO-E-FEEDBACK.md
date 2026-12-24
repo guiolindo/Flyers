@@ -322,3 +322,5 @@ em pessoa solo, lembra de todas as regras?"
 - Luz sem lâmpada visível não pode ter brilho no ar: vira "bolinha de neblina". Só ilumina parede e gente.
 - Revisão das 264 fotos com `clima.py`: fundo que já é escuro não escurece de novo, noite externa mantém o azul, e luz laranja na parede não vira mancha. `clima-fora.txt` lista as fotos sem pessoas, que ficam como estão.
 - Especial só entra se ganhar de verdade: 7382, 7324 e 7159 saíram da luz construída (ganho pequeno, cabelo menos nítido).
+- **Luz construída sem recortar ninguém:** recortar e recolar a pessoa deixava o cabelo esfumado em tamanho real. `luz.py` agora mantém os pixels da foto e só muda a luz por cima. Conferir sempre cabelo e coroa em 100%.
+- Super álbum: 295 fotos (264 com `clima.py`, 31 de ambiente) e 36 especiais (21 em cor, 15 em P&B). Pétala em P&B parece sujeira: a 7399 fica só em cor.
