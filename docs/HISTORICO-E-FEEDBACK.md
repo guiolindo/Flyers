@@ -306,3 +306,5 @@ em pessoa solo, lembra de todas as regras?"
 - Referência certa para esta festa: casamento à noite com flash direto. Preto real, fundo caindo para o escuro, luz concentrada nas pessoas, uma paleta só.
 - `clima.py`: separa parede de decoração; parede cai e perde o chapisco, decoração e número 15 continuam vivos, pessoas ganham volume. Teste em 6 fotos (6928, 7276, 7040, 6998, 7282, 7369).
 - Flor desfocada no canto só vale onde há planta florida atrás. Em 7353, 7369, 7370, 7373, 7379, 7398 e 7400 parece borrão: tirar.
+- Guilherme sentiu falta do detalhe que saiu com o corte da 7369: **não tirar elemento, refazer melhor**. `flor.py` recorta a flor em resolução cheia, com desfoque leve e o tom das flores de trás.
+- Em `clima.py`, `fica` mantém aceso o balão claro ou transparente que a parede escura engolia.

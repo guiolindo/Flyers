@@ -6,7 +6,7 @@ from PIL import Image
 from suave import abre
 from vestido import corte
 from visual import grava
-PAD = dict(parede=-2.1, decor=.10, volume=1., ev=-.02, muro=1., perto=None, vale=None, corte=None, raio=1.)
+PAD = dict(parede=-2.1, decor=.10, volume=1., ev=-.02, muro=1., perto=None, vale=None, fica=None, corte=None, raio=1.)
 r_ = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 def G(a, s):
     e = max(1, int(s / 5)); H, W = a.shape[:2]
@@ -33,6 +33,8 @@ def clima(v, m, pm, **o):
     bi = np.maximum(cv2.morphologyEx(bi, cv2.MORPH_CLOSE, el(40 if perto else 12)), cv2.dilate(bi, el(9))); bi = np.maximum(bi * (1 - (fq > .5)), cv2.dilate(bi, el(30)) * (mq > .02))      # a parede continua por tras da pessoa: sem anel claro no contorno
     par = cv2.ximgproc.guidedFilter(x, cv2.resize(bi.astype(np.float32), (W, H)), int(6 * k), 1e-3).clip(0, 1); par = r_(par, .12, .7) * (1 - forte) * o['muro']; deco = 1 - par
     for x0, y0, x1, y1 in o['vale'] or []: par[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 1                 # canto de parede que a cor da luz da festa escondeu
+    for fx, fy, rx in o['fica'] or []:                                                                              # balao claro ou transparente: continua aceso
+        t_ = np.zeros((H, W), np.float32); cv2.circle(t_, (int(fx * W), int(fy * H)), int(rx * W), 1, -1); par = par * (1 - G(t_, 2.5 * k))
     Ls = G(L, 14 * k); deco = 1 - par
     ev = (o['parede'] * r_(Ls, 6, 40) * (1 - deco) + o['decor'] * deco * r_(L, 8, 30)) * (1.1 - .4 * poca); ev = np.where(L < 100, ev, ev)
     lin = x ** 2.2; livre = 1 - m; pq = lambda a: cv2.resize(a, (W // 2, H // 2), interpolation=cv2.INTER_AREA); lv = pq(livre * par) ** 2 + 1e-4   # parede lisa: chapisco some, profundidade aparece
