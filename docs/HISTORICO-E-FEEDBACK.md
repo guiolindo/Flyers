@@ -313,3 +313,7 @@ em pessoa solo, lembra de todas as regras?"
 - Ele mandou 15 antes e depois (`referencias/edicao-foto/`). O recado: edição é **construir luz e clima**, não corrigir.
 - `luz.py`: fonte com origem, feixe, contraluz na borda das pessoas, fundo quente contra frio e pétalas reais do jardim em várias distâncias. Teste: 7399, 7114, 6991 e 7286.
 - Aprendido: névoa forte vira nuvem suja; pétala grande e vermelha parece colagem (pequena e no rosa do vestido funciona); pétala nunca encosta em rosto ou coroa; cabelo se recorta pela foto original.
+- **"Ficou estranho, parece ambientes separados."** (24/12) Pessoa com uma luz e fundo com outra = recorte colado. Regra: **um campo de luz e uma cor para a foto toda**.
+  A parede encostada na pessoa recebe a mesma luz que ela e cai aos poucos numa elipse larga (não seguir a silhueta: vira aura). Sombra roxa com luz dourada também separa.
+- **Valsa:** o foco é quem dança. Convidado do fundo escurece junto com a distância, mas continua inteiro (nunca virar mancha de parede). Em grupo posado, todos são principais.
+- `cenario.py` (SegFormer ADE20K, roda local) diz o que é parede, pessoa, teto e piso.
