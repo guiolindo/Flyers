@@ -320,3 +320,5 @@ em pessoa solo, lembra de todas as regras?"
 - **"O mesmo efeito de flor caindo em várias fotos não faz sentido. Nessa fica legal."** (24/12) Pétala só na 7399. Efeito é de UMA foto: cada especial tem a própria ideia, tirada da cena (neon do 15, lâmpada do deck, fumaça da valsa, luar, sinuca).
   Vale também para a flor desfocada no canto (estava em 11 fotos dela e em 3 de ambiente): saiu das repetidas.
 - Luz sem lâmpada visível não pode ter brilho no ar: vira "bolinha de neblina". Só ilumina parede e gente.
+- Revisão das 264 fotos com `clima.py`: fundo que já é escuro não escurece de novo, noite externa mantém o azul, e luz laranja na parede não vira mancha. `clima-fora.txt` lista as fotos sem pessoas, que ficam como estão.
+- Especial só entra se ganhar de verdade: 7382, 7324 e 7159 saíram da luz construída (ganho pequeno, cabelo menos nítido).

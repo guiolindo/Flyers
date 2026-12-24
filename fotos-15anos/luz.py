@@ -30,7 +30,7 @@ RECEITA = {
  '7159': dict(fundo=(-.60, 1.1), sombra=(1.5, -2), luzes=[[.80, .34, .24, .25, MAGENTA, 0, 0, 0, .7, 1.6]], contra=[1.0, .25, 1.6, MAGENTA], poca=[.50, .96, .36, .07, .8, MAGENTA], ev=.12),
  '7132': dict(fundo=(-.70, 1.1), sombra=(1., -2.), luzes=[[.63, .02, .13, .55, MAGENTA, 7, 100, 80, .7]], contra=[.63, -.05, 1.6, MAGENTA], ev=.10),
  '7377': dict(fundo=(-.05, .95), sombra=N, luzes=[[.10, -.05, .16, .34, LUA, 6, 58, 34, 1.0]], nevoa=[.020, (.30, .48, 1), .0, .75], contra=[.05, -.05, 1.8, LUA], poca=[.42, .93, .34, .10, .8, LUA], ev=.03),        # luar entre as arvores
- '7367': dict(fundo=(.30, 1.15), sombra=N, luzes=[[.62, .28, .26, .12, VELA, 0, 0, 0, .8, 2.2]], contra=[.90, .20, 1.7, VELA], flores=1, ev=.02),                                                                       # a trepadeira acesa por dentro; unica com flor na frente
+ '7367': dict(fundo=(.12, 1.0), sombra=N, luzes=[[.62, .28, .28, .12, (1, .86, .72), 0, 0, 0, .8, .85]], contra=[.90, .20, 1.7, VELA], flores=[['IMG_7369.JPG', [180, 60, 480, 360], .24, 150, .05, 1.0, 5, .40], ['IMG_7365.JPG', [1180, 380, 1530, 700], .26, 75, .98, .97, 6, .42], ['IMG_7363.JPG', [1575, 440, 1800, 660], .17, 205, .90, 1.03, 5, .36]], ev=.02),                                                                       # a trepadeira acesa por dentro; unica com flor na frente
  '7324': dict(fundo=(-.75, 1.), sombra=Q, luzes=[[.17, .84, .22, .30, VELA, 0, 0, 0, .60, 1.7]], contra=[.12, .74, 2.0, VELA], ev=.08),                                                                               # luz de vela vinda do bolo
  '7382': dict(fundo=(-.55, 1.), sombra=(.5, .5), luzes=[[.47, -.04, .09, .45, OURO, 5, 90, 62, .7]], contra=[.47, -.2, 1.4, OURO], poca=[.42, .66, .36, .20, .55, OURO], ev=.10),                      # luminaria sobre a mesa
  '7129': dict(fundo=(-.55, .9), sombra=(0, -4), luzes=[[.70, .42, .26, .25, OURO, 0, 0, 0, .8, 2.0]], contra=[1., .08, 2.0, OURO], poca=[.50, .95, .30, .06, .9, OURO], ev=.10),
@@ -102,4 +102,9 @@ if __name__ == '__main__':
     for n in so:
         n = f'IMG_{n}.JPG'; o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; o = o[y:y + h, x:x + w]
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); v, m, o = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (v, m, o)]
-        grava(luz(v, m.astype(np.float32) / 255, n[4:8], o, **RECEITA[n[4:8]]), f'{e}/{n}', f'{sd}/{n}'); print(n, v.shape, flush=True)
+        r = luz(v, m.astype(np.float32) / 255, n[4:8], o, **RECEITA[n[4:8]])
+        if RECEITA[n[4:8]].get('flores'): from flor import flor; r = flor(r, RECEITA[n[4:8]]['flores'])
+        for q in (95, 93, 91, 89):
+            grava(r, f'{e}/{n}', f'{sd}/{n}', q)
+            if os.path.getsize(f'{sd}/{n}') < 7.25e6: break
+        print(n, v.shape, flush=True)

@@ -29,7 +29,7 @@ def clima(v, m, pm, ce, **o):
     lado = max(H, W); poca = G(alvo, lado * .09 * o['raio']); poca = poca / max(poca.max(), 1e-3) if mx else np.ones((H, W), np.float32)
     # cenario.py diz o que e parede, pessoa, teto e piso; aqui so se acerta a borda e se tira o painel/baloes de dentro da parede
     qt = 3; wq, hq = W // qt, H // qt; pq = lambda a: cv2.resize(a.astype(np.float32), (wq, hq), interpolation=cv2.INTER_AREA); xq = pq(x); kq = k / qt; ce = cv2.resize(ce.astype(np.float32), (wq, hq), interpolation=cv2.INTER_LINEAR); mq = pq(m)
-    Aq = lab(cv2.GaussianBlur(xq, (0, 0), 1.2 * kq)); cq = np.hypot(Aq[..., 1], Aq[..., 2]); forte = r_(cq, 17, 27) * (1 - r_(np.abs(np.degrees(np.arctan2(Aq[..., 2], Aq[..., 1])) - 12), 34, 46)); el = lambda r: cv2.getStructuringElement(2, (max(1, int(r * kq)) * 2 + 1,) * 2)
+    Aq = lab(cv2.GaussianBlur(xq, (0, 0), 1.2 * kq)); cq = np.hypot(Aq[..., 1], Aq[..., 2]); forte = r_(cq, 17, 27) * (1 - r_(np.abs(np.degrees(np.arctan2(Aq[..., 2], Aq[..., 1])) - 6), 20, 34)); el = lambda r: cv2.getStructuringElement(2, (max(1, int(r * kq)) * 2 + 1,) * 2)
     forte = np.maximum(forte, G(cv2.morphologyEx((forte > .5).astype(np.uint8), cv2.MORPH_CLOSE, el(14)).astype(np.float32), 1.5 * kq)).astype(np.float32)                    # letreiro dourado e balao claro no meio do painel ficam com ele
     if o['danca']: forte = forte * (1 - r_(ce[..., 0], .35, .75)).astype(np.float32)                              # na pista nao ha painel: vermelho na parede e so luz da festa
     gente = np.maximum(ce[..., 1], mq); livre = np.clip(1 - 1.6 * gente, 0, 1) + 1e-3
@@ -48,11 +48,12 @@ def clima(v, m, pm, ce, **o):
     gy, gx = np.mgrid[0:H // 8, 0:W // 8].astype(np.float32); d_ = np.hypot((gx - mxx) / (sx * 1.9 + .10 * lado / 8), (gy - (myy - .25 * sy)) / (sy * 1.9 + .12 * lado / 8)); larga = r_(d_, .55, 2.1 * o['raio'])                                # elipse larga, nao segue o contorno de ninguem
     cai = cv2.resize(cv2.GaussianBlur(larga.astype(np.float32), (0, 0), .035 * lado / 8), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
     peso = np.clip(par + .62 * piso + .85 * teto + .80 * fundo_g + .38 * np.clip(1 - par - teto - piso - fundo_g, 0, 1), 0, 1); peso = G(peso.astype(np.float32), 5 * k); muro_ = G((par * r_(G(L * (1 - m), 30 * k) / np.maximum(G(1 - m, 30 * k), .05), 30, 60)).astype(np.float32), 4 * k)
-    ev_f = o['parede'] * cai * peso + o['perto'] * muro_; ev_p = o['parede'] * cai * .45; ev = (ev_f * (1 - m) + ev_p * m).astype(np.float32)                 # a parede chega ate a borda da pessoa sem filete claro
+    q_ = (m[::6, ::6] < .1); clar = float(np.median(L[::6, ::6][q_])) if q_.sum() > 200 else 40.; fz = .18 + .82 * float(r_(clar, 9, 34)); muro_ = G(muro_, 10 * k)      # fundo que ja e escuro nao cai mais
+    ev_f = fz * o['parede'] * cai * peso + o['perto'] * muro_; ev_p = fz * o['parede'] * cai * .45; ev = (ev_f * (1 - m) + ev_p * m).astype(np.float32)                 # a parede chega ate a borda da pessoa sem filete claro
     y = x ** 2.2 * (2 ** ev)[..., None]
     # tom unico para tudo: mesma curva, mesma sombra levemente quente, mesmo preto
     P = lab(y.clip(0, 1) ** (1 / 2.2)); N = P[..., 0]; pele = np.clip(np.maximum(pm[..., 0], pm[..., 1]), 0, 1); pl = G(pele, 4 * k); b1 = cv2.ximgproc.guidedFilter(N / 100, N / 100, int(40 * k), .012) * 100; b0 = G(N, 2.2 * k); N = N - (b0 - b1) * .35 * par - (N - b0) * .35 * par + np.clip(b0 - b1, -12, 12) * .20 * o['volume'] * (1 - par)
-    t = N / 100; N = 100 * (t + .026 * np.sin((t - .5) * 2 * np.pi)); N = N - 2. * (1 - r_(N, 5, 30)) * (1 - pl); esc = 1 - r_(N, 12, 55); cr = np.hypot(P[..., 1], P[..., 2]); neutro = 1 - r_(cr, 8, 20)
+    t = N / 100; N = 100 * (t + .026 * np.sin((t - .5) * 2 * np.pi)); N = N - 2. * fz * (1 - r_(N, 5, 30)) * (1 - pl); esc = 1 - r_(N, 12, 55); cr = np.hypot(P[..., 1], P[..., 2]); neutro = (1 - r_(cr, 8, 20)) * (1 - .9 * r_(-P[..., 2], .5, 4)) * fz
     P[..., 1] += .9 * esc * neutro; P[..., 2] += (1.6 - .28 * np.maximum(P[..., 2], 0)) * esc * neutro + .8 * neutro * r_(N, 40, 80); g = 1 + .05 * r_(cr, 10, 22) * (1 - r_(cr, 45, 70)) * (1 - pl); P[..., 1] *= g; P[..., 2] *= g; P[..., 0] = np.clip(N, 0, 100)
     return (cv2.cvtColor(P.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), m
 if __name__ == '__main__':
@@ -62,4 +63,7 @@ if __name__ == '__main__':
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); v, m, pm = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (v, m, pm)]
         r, mf = clima(v, m.astype(np.float32) / 255, pm.astype(np.float32) / 255, ce, **a)
         if a.get('corte'): c = a['corte']; H, W = r.shape[:2]; r = r[int(c[1] * H):int(c[3] * H), int(c[0] * W):int(c[2] * W)].copy()
-        grava(r, f'{e}/{n}', f'{sd}/{n}'); cv2.imwrite(f'{sd}/{n[:-4]}_m.png', (mf * 255).astype(np.uint8)); print(n, r.shape, flush=True)
+        grava(r, f'{e}/{n}', f'{sd}/{n}')
+        for q in (93, 91, 89):
+            if os.path.getsize(f'{sd}/{n}') > 7.25e6: grava(r, f'{e}/{n}', f'{sd}/{n}', q)   # limite de envio do Drive
+        print(n, r.shape, flush=True)
