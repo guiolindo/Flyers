@@ -34,7 +34,7 @@ def cena(o, c):
     b1 = cv2.ximgproc.guidedFilter(y1, y1, int(28 * k), 1.2e-2); y1 = y1 + g('clar', .25) * (y1 - b1) * r_(y1, .04, .25)                    # contraste local sem halo
     y1 = y1.clip(0, 1); mu = .42; y1 = np.where(y1 < mu, mu * (np.maximum(y1, 0) / mu) ** g('contr', 1.10), 1 - (1 - mu) * ((1 - y1) / (1 - mu)) ** (1 + (g('contr', 1.10) - 1) * .8)); Y = y1 * 100
     hu = np.degrees(np.arctan2(A[..., 2], A[..., 1])); cr = np.hypot(A[..., 1], A[..., 2])
-    for nome, c0 in (('verde', 155), ('roxo', -52)):
+    for nome, c0 in (('verde', 155), ('roxo', -52), ('vermelho', 30)):
         for f, ta, tb, *ar in c.get(nome, []):
             d = np.abs((hu - c0 + 180) % 360 - 180); w = (1 - r_(d, 38, 62)) * r_(cr, 5, 13) * f
             if ar: x0, y0, x1, y2 = ar; w = w * r_(xx, x0 - .02, x0 + .02) * (1 - r_(xx, x1 - .02, x1 + .02)) * r_(yy, y0 - .02, y0 + .02) * (1 - r_(yy, y2 - .02, y2 + .02))

@@ -50,3 +50,8 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - DSCN0695 · limpeza do laser alisava a testa do pai: agora tira só a cor
 - IMG_6829 · decoração escura demais: refeita
 - IMG_6811 · correção de fumaça onde não havia fumaça: desligada fora da pista
+- **Erro de cor no álbum todo, achado na 6862:** o balanço de branco automático tomava roupa clara colorida por branco (terninho rosa ficava com manchas verdes). Agora a referência é a pele do rosto, e a cor da edição antiga só vale no vestido dela. `mancha.py` mede isso. Todas as com gente foram refeitas depois dessa correção.
+- IMG_6829 · quase toda decoração: passou para receita própria em `cenas.json`
+- IMG_6852 6856 6860 6862 6863 6868 6873 · abertas; conferir de novo com a cor corrigida
+- IMG_6863 · suave de foco já na câmera
+- IMG_6871 · mancha verde de laser no rosto à esquerda, a conferir

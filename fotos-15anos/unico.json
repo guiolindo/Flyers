@@ -707,7 +707,8 @@
 "IMG_6774": {
 "ajuste": {
 "frente": 0.95,
-"temp": 3
+"temp": 3,
+"dela": false
 }
 },
 "IMG_6829": {
@@ -732,8 +733,9 @@
 ]
 ],
 "ajuste": {
-"fundo": 0.16,
-"frente": 0.35
+"fundo": 0.08,
+"frente": 0.35,
+"dela": false
 },
 "mais": [
 [
@@ -803,5 +805,113 @@
 ]
 ]
 ]
+},
+"IMG_6715": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6718": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6801": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6805": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6808": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6811": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6815": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6816": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6818": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6846": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6848": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6850": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6852": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6856": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6860": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6862": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6863": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6868": {
+"ajuste": {
+"dela": false
+}
+},
+"IMG_6871": {
+"ajuste": {
+"dela": false
+},
+"laser": [
+[
+0.1286,
+0.2915,
+0.0186,
+"s"
+]
+]
+},
+"IMG_6873": {
+"ajuste": {
+"dela": false
+}
 }
 }
