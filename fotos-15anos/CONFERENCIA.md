@@ -66,3 +66,10 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 6987, 6808 · lâmpada acesa ficava cinza ao escurecer o fundo: corrigido no motor, vale para todas
 - 6963, 6985, 6987 · suaves ou tremidas já na câmera
 - 6905 · luz verde da festa no vestido da mãe, igual à original; a decidir se tiro
+
+### Valsa com o pai (abertas uma a uma)
+- Boas: 6989 6990 6991 6992 6999 7009 7029 7032
+- 6996 6998 7005 7017 · a limpeza de fumaça era forte demais e endurecia a pele e o tecido: suavizada (vale para todas)
+- 6993 7027 7036 7039 · parte da mãe, ao fundo, estava marcada como foco: corrigido
+- 7012 · luzes coloridas da festa no paletó: ficam, fazem parte da cena
+- 7023 · ponto vermelho de laser na nuca do pai: a conferir

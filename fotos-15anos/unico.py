@@ -93,7 +93,7 @@ def nevoa(o, m, forca=None):
         for gx in range(6):
             c = (slice(gy * h // 6, (gy + 1) * h // 6), slice(gx * w // 6, (gx + 1) * w // 6)); z = m[c] > .8; q = Q[c][z]
             if z.sum() > .012 * h * w / 4 and np.median(q[:, 0]) < 34 and np.median(np.hypot(q[:, 1], q[:, 2])) < 11: pr = max(pr, float(np.percentile(q[:, 0], 8)))
-    if forca is None: forca = float(np.clip((pr - 11) / 16, 0, .68))
+    if forca is None: forca = float(np.clip((pr - 11) / 30, 0, .28))      # mais que isso endurece a pele e marca o tecido; caso extremo vai a mao
     if forca < .05: return o, 0., pr
     k = np.ones((max(9, int(.022 * w)) | 1,) * 2, np.uint8); veu = np.dstack([cv2.erode(G(p[..., i], 2), k) for i in range(3)]); veu = np.minimum(veu, veu.min(2, keepdims=True) * 1.35)      # fumaca e quase cinza: cor forte nao e fumaca
     veu = np.dstack([cv2.ximgproc.guidedFilter(p, veu[..., i], int(.05 * w), 1e-3) for i in range(3)]).clip(0, .6)
