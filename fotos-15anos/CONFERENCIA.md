@@ -33,3 +33,8 @@ Todas abertas sozinhas, original e editada. Luz no assunto, fundo recuado, branc
 
 ## Causa dos erros nas fotos com gente
 A máscara automática de "quem é o foco" está errada em várias (0707 pega convidados, 0704 corta o menino, 7114 sem o tronco, 7129 sem as flores). O foco passa a ser marcado foto por foto.
+
+## Com gente, foco marcado à mão (em `unico.json`)
+- DSCN0704, DSCN0707, IMG_7114, IMG_7129 · abertas grandes, amostra enviada ao Guilherme
+- IMG_6905, DSCN0698 · abertas; ainda sem foco marcado à mão
+- Restante das fotos com gente: **ainda não conferido uma a uma**

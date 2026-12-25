@@ -48,6 +48,16 @@ def ambiente(o, ev=None, alvo=47., teto=94.):
     mu = float(A[..., 0].mean()); A[..., 0] = np.where(A[..., 0] < mu, mu * (np.maximum(A[..., 0], 0) / mu) ** 1.06, A[..., 0])
     h, w = o.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); A[..., 0] *= 1 - .13 * r_(np.hypot((xx / w - .5) * 2, (yy / h - .5) * 2), .7, 1.45)
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), ('amb', round(ev, 2))
+def foco(o, m, c, npy):
+    """quem e o assunto, marcado foto por foto: foco = contorno(s) largos em volta das pessoas certas; mais = o que elas seguram; tira = quem aparece no meio e nao e"""
+    if not any(k in c for k in ('foco', 'mais', 'tira')): return m
+    h, w = m.shape; pol = lambda ps: G(cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.float32(p) * [w, h]) for p in ps], 1).astype(np.float32), 3)
+    if 'foco' in c:
+        p = cv2.resize(np.load(npy)[..., 1].astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); gu = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        p = r_(cv2.ximgproc.guidedFilter(gu, p, 10, 1e-4), .35, .62); m = np.maximum(p, m) * pol(c['foco'])
+    if 'mais' in c: m = np.maximum(m, pol(c['mais']))
+    if 'tira' in c: m = m * (1 - pol(c['tira']))
+    return m.astype(np.float32)
 def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34):
     o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
@@ -72,6 +82,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
         g = min(1.18, 1. / x); mu = float(L.mean()); Y = A[..., 0]; A[..., 0] = np.where(Y < mu, mu * (np.maximum(Y, 0) / mu) ** g, 100 - (100 - mu) * ((100 - Y) / (100 - mu)) ** (1 + (g - 1) * .5))
     A[..., 1:] += np.dstack([up(fc * dc[..., i]) for i in (0, 1)])
     fw = up(fundo * longe); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .55 * fw)[..., None]
+    pt = up(1 - longe); cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev)
 if __name__ == '__main__':
     e, va, mm, pp, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
@@ -82,7 +93,7 @@ if __name__ == '__main__':
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); o, v = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (o, v)]
         cfg = AJ.get(n[:-4], {}); aj = cfg.get('ajuste', {})
         if n in AMB: r, inf = ambiente(o, **aj)
-        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); r, inf = passe(o, v, cv2.resize(m, z).astype(np.float32) / 255, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
+        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); r, inf = passe(o, v, foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy'), cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)
