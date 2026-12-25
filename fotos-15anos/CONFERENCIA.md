@@ -43,3 +43,10 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - Guilherme viu **brilho em volta das pessoas**: a luz da frente vazava do contorno. Agora termina na borda, o contorno vem do `recorte.py` (BiRefNet retrato, roda local) e `halo.py` mede a sobra de luz em cada foto (6816: 16% -> 6%).
 - Balanço de branco, curva, luz da frente, tom de pele e fumaça calculados por foto; ajuste à mão em `unico.json`.
 - 7084 · fumaça deixava o cabelo azulado e recortado: corrigido
+- Abertas grandes, com o contorno novo, e boas: DSCN0696 0697 0698 0699 0701 0702 0703 0704 0707, IMG_6715 6774 6801 6805 6808 6815 6816 6818 6846 6848 6850 7084 7114
+- DSCN0701 · traço de laser no braço ficou bem mais fraco, não some todo
+- DSCN0704 · triângulo escuro no braço dela (marcação minha torta): corrigido
+- DSCN0697 · emenda na bochecha: corrigida
+- DSCN0695 · limpeza do laser alisava a testa do pai: agora tira só a cor
+- IMG_6829 · decoração escura demais: refeita
+- IMG_6811 · correção de fumaça onde não havia fumaça: desligada fora da pista

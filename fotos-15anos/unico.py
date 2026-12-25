@@ -35,7 +35,9 @@ def laser(r, pts):
             n = cv2.resize(cv2.inpaint(q, mq, 3, cv2.INPAINT_TELEA), c.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32) + np.random.default_rng(1).normal(0, 1.6, c.shape[:2])[..., None]
         else:
             l = lab(c); an = (dist > 1.3) & (dist < 2.2) & (l[..., 0] > 35) & (l[..., 1] > 6) & (l[..., 2] > 6); ref = [np.median(l[..., i][an]) for i in (1, 2)] if an.sum() > 50 else (16., 20.)
-            ex = G(r_(l[..., 1] - ref[0], 3, 14).astype(np.float32), R / 12)[..., None]; l[..., 1:] += (np.float32(ref) - l[..., 1:]) * .8 * ex; n = cv2.cvtColor(l, cv2.COLOR_LAB2RGB).clip(0, 1) * 255
+            if modo == 'n': l[..., 1:] *= .12; l[..., 0] *= .82                                 # luz colorida em roupa escura
+            else: ex = G(r_(np.hypot(l[..., 1] - ref[0], .6 * (l[..., 2] - ref[1])) * (l[..., 1] > ref[0]), 2, 8).astype(np.float32), R / 14)[..., None]; l[..., 1:] += (np.float32(ref) - l[..., 1:]) * .96 * ex; lo = cv2.medianBlur(l[..., 0].clip(0, 100).astype(np.uint8), max(5, int(R / 2)) | 1 if R < 250 else 125).astype(np.float32); l[..., 0] += np.minimum(lo - l[..., 0], 0) * (.7 if modo == 'c' else 0) * ex[..., 0]        # 's' = so a cor, para rosto
+            n = cv2.cvtColor(l, cv2.COLOR_LAB2RGB).clip(0, 1) * 255
         r[y0:y1, x0:x1] = (c * (1 - mk) + n * mk).clip(0, 255).astype(np.uint8)
     return r
 def ambiente(o, ev=None, alvo=47., teto=94.):
@@ -60,9 +62,9 @@ def foco(o, m, c, npy, bi=None):
         for i in range(1, n):
             if st[i, 4] < c.get('min', .12) * mx: m = m * (1 - cv2.dilate((l == i).astype(np.float32), np.ones((25, 25))))
         k = int(.045 * w) | 1; f = cv2.morphologyEx(cv2.resize((m > .5).astype(np.uint8), None, fx=.25, fy=.25), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(3, k // 2 | 1),) * 2)); m = np.maximum(m, p * G(cv2.resize(f, (w, h)).astype(np.float32), 4))
-    if bi is not None:                                                                    # contorno fino (recorte.py): cabelo e vaos certos; a escolha de QUEM e o foco continua sendo a de cima
+    if bi is not None and c.get('bi', 1):                                                                    # contorno fino (recorte.py): cabelo e vaos certos; a escolha de QUEM e o foco continua sendo a de cima
         q = lambda f: np.ones((max(3, int(f * w)) | 1,) * 2, np.uint8); mb = (m > .5).astype(np.uint8); reg = pol(c['foco']) if 'foco' in c else G(cv2.dilate(mb, q(.02)).astype(np.float32), 3)
-        fal = cv2.morphologyEx(((m > .5) & (bi < .4)).astype(np.uint8), cv2.MORPH_OPEN, q(c.get('furo', .05))); m = np.maximum(bi * reg, G(fal.astype(np.float32), 1) * m)
+        f0 = ((m > .5) & (bi < .4)).astype(np.uint8); el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(5, int(c.get('furo', .05) * w)) | 1,) * 2); ab = cv2.morphologyEx(f0, cv2.MORPH_OPEN, el); _, lb = cv2.connectedComponents(f0); vivos = np.unique(lb[ab > 0]); fal = (np.isin(lb, vivos[vivos > 0]) & (cv2.dilate(ab, el) > 0)).astype(np.uint8); m = np.maximum(bi * reg, G(fal.astype(np.float32), 1) * m)
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
     return m.astype(np.float32)
@@ -119,7 +121,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     if frente:
         wf = kF * frente; Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
     cr = np.hypot(A[..., 1], A[..., 2]); cs = np.where(cr > 23, 23 + (cr - 23) * .5, cr); A[..., 1:] *= (1 - up(pele) * (1 - cs / np.maximum(cr, 1)))[..., None]                       # pele de verdade: nem laranja, nem neon
-    fundo = max(.12, fundo - .14 * frente); fw = fundo * lF; Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 3. * fw * r_(A[..., 0], 6, 30)
+    fundo = max(.12, fundo - .14 * frente); fw = fundo * lF; Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 1.1 * fw * r_(A[..., 0], 6, 30)
     pt = 1 - lF; cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'veu', fz, round(prt), 'frente', round(frente, 2), 'rosto', lf and round(lf))
 if __name__ == '__main__':
@@ -130,7 +132,8 @@ if __name__ == '__main__':
     for n in so:
         o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; OH, OW = o.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; pm = cv2.resize(cv2.imread(f'{pp}/{n[:-4]}.png'), (w, h)); o = o[y:y + h, x:x + w]
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); o, v = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (o, v)]
-        cfg = AJ.get(n[:-4], {}); aj = cfg.get('ajuste', {})
+        cfg = AJ.get(n[:-4], {}); aj = dict(cfg.get('ajuste', {}))
+        if not (n.startswith('DSCN') or 6985 <= int(n[4:8]) <= 7199): aj.setdefault('veu', 0.)      # fumaca so existiu na pista
         if n in AMB: r, inf = ambiente(o, **aj)
         else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))
