@@ -84,3 +84,9 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 7149 · mancha escura no paletó do pai: corrigida
 - 7056 7061 7106 7134 · suaves ou tremidas já na câmera
 - Motor: duas marcações cruzadas se anulavam e deixavam tira clara; corrigido
+
+### Colar, dança livre e painel (abertas uma a uma)
+- Boas: 7151 7156 7164 7171 7175 7186 7188 7196 7199 7200 7203 7204 7205 7211 7212 7215
+- Convidado do fundo marcado pela metade: corrigido em 7154 7157 7159 7166 7170 7180 7184 7190
+- 7181 7187 · avó estava apagada: clareada
+- 7191 · luz do palco ficava cinza; 7207 7217 · laser na roupa; 7210 · luz roxa no rosto dela: ajustadas
