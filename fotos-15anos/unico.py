@@ -35,7 +35,9 @@ def laser(r, pts):
             n = cv2.resize(cv2.inpaint(q, mq, 3, cv2.INPAINT_TELEA), c.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32) + np.random.default_rng(1).normal(0, 1.6, c.shape[:2])[..., None]
         else:
             l = lab(c); an = (dist > 1.3) & (dist < 2.2) & (l[..., 0] > 35) & (l[..., 1] > 6) & (l[..., 2] > 6); ref = [np.median(l[..., i][an]) for i in (1, 2)] if an.sum() > 50 else (16., 20.)
-            if modo == 'n': l[..., 1:] *= .12; l[..., 0] *= .82                                 # luz colorida em roupa escura
+            if modo == 'w':                                                                  # parede: cor e brilho iguais aos da parede em volta, textura mantida
+                an = (dist > 1.35) & (dist < 2.1); bx = np.dstack([G(l[..., i], R / 3) for i in range(3)]); l += (np.float32([np.median(l[..., i][an]) for i in range(3)]) - bx) * np.float32([.9, 1, 1])
+            elif modo in 'nb': es = (1 - r_(l[..., 0], 24, 42)) if modo == 'n' else np.ones_like(l[..., 0]); l[..., 1:] *= (1 - .88 * es)[..., None]; l[..., 0] *= 1 - .18 * es                                 # luz colorida em roupa escura
             else: ex = G(r_(np.hypot(l[..., 1] - ref[0], .6 * (l[..., 2] - ref[1])) * ((l[..., 1] > ref[0]) | (modo == 's')), 2, 8).astype(np.float32), R / 14)[..., None]; l[..., 1:] += (np.float32(ref) - l[..., 1:]) * .96 * ex; lo = cv2.medianBlur(l[..., 0].clip(0, 100).astype(np.uint8), max(5, int(R / 2)) | 1 if R < 250 else 125).astype(np.float32); l[..., 0] += np.minimum(lo - l[..., 0], 0) * (.7 if modo == 'c' else 0) * ex[..., 0]        # 's' = so a cor, para rosto
             n = cv2.cvtColor(l, cv2.COLOR_LAB2RGB).clip(0, 1) * 255
         r[y0:y1, x0:x1] = (c * (1 - mk) + n * mk).clip(0, 255).astype(np.uint8)
@@ -65,6 +67,7 @@ def foco(o, m, c, npy, bi=None):
     if bi is not None and c.get('bi', 1):                                                                    # contorno fino (recorte.py): cabelo e vaos certos; a escolha de QUEM e o foco continua sendo a de cima
         q = lambda f: np.ones((max(3, int(f * w)) | 1,) * 2, np.uint8); mb = (m > .5).astype(np.uint8); reg = pol(c['foco']) if 'foco' in c else G(cv2.dilate(mb, q(.02)).astype(np.float32), 3)
         f0 = ((m > .5) & (bi < .4)).astype(np.uint8); el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(5, int(c.get('furo', .05) * w)) | 1,) * 2); ab = cv2.morphologyEx(f0, cv2.MORPH_OPEN, el); _, lb = cv2.connectedComponents(f0); vivos = np.unique(lb[ab > 0]); fal = (np.isin(lb, vivos[vivos > 0]) & (cv2.dilate(ab, el) > 0)).astype(np.uint8); m = np.maximum(bi * reg, G(fal.astype(np.float32), 1) * m)
+    if 'gente' in c: m = np.maximum(m, p * pol(c['gente']))                                  # pessoa que faltou: so a pessoa, nunca a parede em volta
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
     return m.astype(np.float32)
@@ -103,7 +106,8 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     y = A[..., 0] / 100; g1 = cv2.ximgproc.guidedFilter(y, y, max(2, int(1.4 * k)), 1.5e-4) * 100; A[..., 0] += (g1 - A[..., 0]) * .55
     for i in (1, 2): A[..., i] = cv2.ximgproc.guidedFilter(y, A[..., i], max(2, int(4 * k)), 4e-4)
     dl = luz * D[..., 0]; pes = np.clip(np.maximum(m, pele), 0, 1).astype(np.float32); w0 = (1 - G(pes, 3)) ** 2 + 1e-3; largo = G((dl * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); mb = (m > .5).astype(np.float32); k0 = np.clip((m - .15) / .8, 0, 1).astype(np.float32); yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32); sm = max(float(mb.sum()), 1.); cx, cy = float((xx_ * mb).sum() / sm), float((yy_ * mb).sum() / sm); rx, ry = [max(.22 * w, 2.4 * float(np.sqrt((((c_ - c0_) ** 2) * mb).sum() / sm))) for c_, c0_ in ((xx_, cx), (yy_, cy))]; oval = np.exp(-.5 * (((xx_ - cx) / rx) ** 2 + ((yy_ - cy) / ry) ** 2)).astype(np.float32); ref = G((a[..., 0] * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); pr = np.clip(a[..., 0] / np.maximum(ref, 1), 0, 1); largo = np.where(largo < 0, largo * pr * (1 - .75 * G(np.maximum(pele, 0).astype(np.float32), 6)), largo); dl = dl * k0 + largo * (1 - k0)   # fora da pessoa principal: campo largo, sem contorno
-    dl = np.where(dl < 0, dl * parede * (1 + .45 * (1 - .5 * oval)), dl * .6); dl = np.where(dl < 0, dl * r_(a[..., 0], 2, 26), dl); sc = .72 * ves * vestido * float(dela) * (1 - pele); dc = D[..., 1:] * sc[..., None]; ha = np.degrees(np.arctan2(a[..., 2], a[..., 1])); am = r_(ha, 72, 86) * (1 - r_(ha, 108, 122)) * (1 - pele) * (1 - .8 * G(m.astype(np.float32), 6)); dc = dc - a[..., 1:] * (.28 * G(am.astype(np.float32), 5))[..., None]
+    dl = np.where(dl < 0, dl * parede * (1 + .45 * (1 - .5 * oval)), dl * .6); dl = np.where(dl < 0, dl * r_(a[..., 0], 2, 26), dl); ho = np.degrees(np.arctan2(a[..., 2], a[..., 1])); co = np.hypot(a[..., 1], a[..., 2]); rosa = G((r_(co, 7, 14) * (1 - r_(np.abs(ho + 5), 26, 40)) * (1 - .8 * r_(co, 26, 44)) * m * (1 - pele)).astype(np.float32), 1.5); sc = np.zeros_like(pele); dc = D[..., 1:] * sc[..., None]; ha = np.degrees(np.arctan2(a[..., 2], a[..., 1])); am = r_(ha, 72, 86) * (1 - r_(ha, 108, 122)) * (1 - pele) * (1 - .8 * G(m.astype(np.float32), 6)); dc = dc - a[..., 1:] * (.28 * G(am.astype(np.float32), 5))[..., None]
+    if dela: dc = dc + a[..., 1:] * (.24 * vestido * rosa)[..., None]
     longe = ((1 - k0) * (1 - .35 * oval)).astype(np.float32)   # o que esta atras recua por igual ate a borda da pessoa; so uma oval bem larga, que nao segue o corpo, alivia o centro
     kF = k0 if k <= 1.01 else np.clip(cv2.ximgproc.guidedFilter(o.astype(np.float32) / 255, up(k0), max(3, int(3 * k)), 1e-5), 0, 1); lF = kF * 0 + (1 - kF) * (1 - .35 * up(oval))
     base = lab(pq(o)); s0, c0, p0 = base[..., 0].std(), np.hypot(base[..., 1], base[..., 2]).mean(), (base[..., 0] < 5).mean(); f = 1.; fc = 1.
@@ -137,7 +141,7 @@ if __name__ == '__main__':
         o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; OH, OW = o.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; pm = cv2.resize(cv2.imread(f'{pp}/{n[:-4]}.png'), (w, h)); o = o[y:y + h, x:x + w]
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); o, v = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (o, v)]
         cfg = AJ.get(n[:-4], {}); aj = dict(cfg.get('ajuste', {}))
-        if not (n.startswith('DSCN') or 6985 <= int(n[4:8]) <= 7199): aj.setdefault('veu', 0.)      # fumaca so existiu na pista
+        if not (n.startswith('DSCN') or 6985 <= int(n[4:8]) <= 7199): aj.setdefault('veu', 0.); aj.setdefault('fundo', .20)      # fumaca so existiu na pista
         if n in AMB: r, inf = ambiente(o, **aj)
         else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))

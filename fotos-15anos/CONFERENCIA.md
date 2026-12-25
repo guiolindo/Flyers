@@ -55,3 +55,6 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - IMG_6852 6856 6860 6862 6863 6868 6873 · abertas; conferir de novo com a cor corrigida
 - IMG_6863 · suave de foco já na câmera
 - IMG_6871 · mancha verde de laser no rosto à esquerda, a conferir
+- **Vestido dela:** estava rosa-chiclete e a cor vazava para a roupa dos pais. Agora sai da cor original, só um pouco mais viva.
+- **Fotos posadas:** fundo escurece menos que na valsa, porque a decoração faz parte da foto.
+- Abertas depois dessa correção: 6871 (aura que eu criei em volta da moça: tirada), 6876 (moça da direita clareada), 6882, 6886 e 6899 (laser na parede), 6889, 6892 (laser no cabelo), 6894, 6900 (laser nas flores), 7129
