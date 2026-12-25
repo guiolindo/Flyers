@@ -36,7 +36,7 @@ def laser(r, pts):
         else:
             l = lab(c); an = (dist > 1.3) & (dist < 2.2) & (l[..., 0] > 35) & (l[..., 1] > 6) & (l[..., 2] > 6); ref = [np.median(l[..., i][an]) for i in (1, 2)] if an.sum() > 50 else (16., 20.)
             if modo == 'w':                                                                  # parede: cor e brilho iguais aos da parede em volta, textura mantida
-                an = (dist > 1.35) & (dist < 2.1); bx = np.dstack([G(l[..., i], R / 3) for i in range(3)]); l += (np.float32([np.median(l[..., i][an]) for i in range(3)]) - bx) * np.float32([.9, 1, 1])
+                an = (dist > 1.35) & (dist < 2.1); rf = [float(np.median(l[..., i][an])) for i in range(3)]; b0 = G(l[..., 0], max(2, R / 9)); l[..., 0] += np.minimum(rf[0] * 1.04 - b0, 0) * .95; l[..., 1] = rf[1] + (l[..., 1] - G(l[..., 1], max(2, R / 9))) * .2; l[..., 2] = rf[2] + (l[..., 2] - G(l[..., 2], max(2, R / 9))) * .2
             elif modo in 'nb': es = (1 - r_(l[..., 0], 24, 42)) if modo == 'n' else np.ones_like(l[..., 0]); l[..., 1:] *= (1 - .88 * es)[..., None]; l[..., 0] *= 1 - .18 * es                                 # luz colorida em roupa escura
             else: ex = G(r_(np.hypot(l[..., 1] - ref[0], .6 * (l[..., 2] - ref[1])) * ((l[..., 1] > ref[0]) | (modo == 's')), 2, 8).astype(np.float32), R / 14)[..., None]; l[..., 1:] += (np.float32(ref) - l[..., 1:]) * .96 * ex; lo = cv2.medianBlur(l[..., 0].clip(0, 100).astype(np.uint8), max(5, int(R / 2)) | 1 if R < 250 else 125).astype(np.float32); l[..., 0] += np.minimum(lo - l[..., 0], 0) * (.7 if modo == 'c' else 0) * ex[..., 0]        # 's' = so a cor, para rosto
             n = cv2.cvtColor(l, cv2.COLOR_LAB2RGB).clip(0, 1) * 255
