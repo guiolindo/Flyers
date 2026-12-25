@@ -38,3 +38,8 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - DSCN0704, DSCN0707, IMG_7114, IMG_7129 · abertas grandes, amostra enviada ao Guilherme
 - IMG_6905, DSCN0698 · abertas; ainda sem foco marcado à mão
 - Restante das fotos com gente: **ainda não conferido uma a uma**
+
+## 25/12, fotos com gente: ferramentas novas
+- Guilherme viu **brilho em volta das pessoas**: a luz da frente vazava do contorno. Agora termina na borda, o contorno vem do `recorte.py` (BiRefNet retrato, roda local) e `halo.py` mede a sobra de luz em cada foto (6816: 16% -> 6%).
+- Balanço de branco, curva, luz da frente, tom de pele e fumaça calculados por foto; ajuste à mão em `unico.json`.
+- 7084 · fumaça deixava o cabelo azulado e recortado: corrigido

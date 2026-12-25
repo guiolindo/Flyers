@@ -48,7 +48,7 @@ def ambiente(o, ev=None, alvo=47., teto=94.):
     mu = float(A[..., 0].mean()); A[..., 0] = np.where(A[..., 0] < mu, mu * (np.maximum(A[..., 0], 0) / mu) ** 1.06, A[..., 0])
     h, w = o.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); A[..., 0] *= 1 - .13 * r_(np.hypot((xx / w - .5) * 2, (yy / h - .5) * 2), .7, 1.45)
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), ('amb', round(ev, 2))
-def foco(o, m, c, npy):
+def foco(o, m, c, npy, bi=None):
     """quem e o assunto, marcado foto por foto: foco = contorno(s) largos em volta das pessoas certas; mais = o que elas seguram; tira = quem aparece no meio e nao e"""
     h, w = m.shape; pol = lambda ps: G(cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.float32(p) * [w, h]) for p in ps], 1).astype(np.float32), 3)
     if not c.get('auto', 1): return m
@@ -60,6 +60,9 @@ def foco(o, m, c, npy):
         for i in range(1, n):
             if st[i, 4] < c.get('min', .12) * mx: m = m * (1 - cv2.dilate((l == i).astype(np.float32), np.ones((25, 25))))
         k = int(.045 * w) | 1; f = cv2.morphologyEx(cv2.resize((m > .5).astype(np.uint8), None, fx=.25, fy=.25), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(3, k // 2 | 1),) * 2)); m = np.maximum(m, p * G(cv2.resize(f, (w, h)).astype(np.float32), 4))
+    if bi is not None:                                                                    # contorno fino (recorte.py): cabelo e vaos certos; a escolha de QUEM e o foco continua sendo a de cima
+        q = lambda f: np.ones((max(3, int(f * w)) | 1,) * 2, np.uint8); mb = (m > .5).astype(np.uint8); reg = pol(c['foco']) if 'foco' in c else G(cv2.dilate(mb, q(.02)).astype(np.float32), 3)
+        fal = cv2.morphologyEx(((m > .5) & (bi < .4)).astype(np.uint8), cv2.MORPH_OPEN, q(c.get('furo', .05))); m = np.maximum(bi * reg, G(fal.astype(np.float32), 1) * m)
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
     return m.astype(np.float32)
@@ -71,7 +74,20 @@ def balanco(o, m, branco=None, temp=0., tint=0.):
     d = np.float32([d[0] - tint, d[1] - temp])
     if np.abs(d).max() < .4: return o, (0., 0.)
     A = lab(o); A[..., 1:] -= d * r_(A[..., 0], 3, 45)[..., None]; return (cv2.cvtColor(A, cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(-d[0]), 1), round(float(-d[1]), 1))
-def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34, branco=None, temp=0., tint=0., curva=None, cor=1., frente=None, rosto=62.):
+def nevoa(o, m, forca=None):
+    """fumaca da pista: tira o veu por igual na foto (canal escuro), sem recorte. A forca sai de quanto o preto das pessoas esta lavado"""
+    h, w = m.shape; p = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; Q = lab(p * 255); pr = 0.
+    for gy in range(6):                                                                    # procura o veu onde ha cabelo ou roupa escura: ali o preto teria de ser preto
+        for gx in range(6):
+            c = (slice(gy * h // 6, (gy + 1) * h // 6), slice(gx * w // 6, (gx + 1) * w // 6)); z = m[c] > .8; q = Q[c][z]
+            if z.sum() > .012 * h * w / 4 and np.median(q[:, 0]) < 34 and np.median(np.hypot(q[:, 1], q[:, 2])) < 11: pr = max(pr, float(np.percentile(q[:, 0], 8)))
+    if forca is None: forca = float(np.clip((pr - 11) / 16, 0, .68))
+    if forca < .05: return o, 0., pr
+    k = np.ones((max(9, int(.022 * w)) | 1,) * 2, np.uint8); veu = np.dstack([cv2.erode(G(p[..., i], 2), k) for i in range(3)]); veu = np.minimum(veu, veu.min(2, keepdims=True) * 1.35)      # fumaca e quase cinza: cor forte nao e fumaca
+    veu = np.dstack([cv2.ximgproc.guidedFilter(p, veu[..., i], int(.05 * w), 1e-3) for i in range(3)]).clip(0, .6)
+    V = cv2.resize((veu * forca).astype(np.float32), o.shape[1::-1], interpolation=cv2.INTER_LINEAR); x = (o.astype(np.float32) / 255 - V) / (1 - V.max(2, keepdims=True) * .9); return (x.clip(0, 1) * 255 + .5).astype(np.uint8), round(forca, 2), pr
+def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34, veu=None, branco=None, temp=0., tint=0., curva=None, cor=1., frente=None, rosto=62.):
+    o, fz, prt = nevoa(o, m, veu); fundo = fundo * (1 - .5 * fz)
     o, wb = balanco(o, m, branco, temp, tint); o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     A = lab(o); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
@@ -80,9 +96,10 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     # ruido de ISO: cor limpa, luz so de leve
     y = A[..., 0] / 100; g1 = cv2.ximgproc.guidedFilter(y, y, max(2, int(1.4 * k)), 1.5e-4) * 100; A[..., 0] += (g1 - A[..., 0]) * .55
     for i in (1, 2): A[..., i] = cv2.ximgproc.guidedFilter(y, A[..., i], max(2, int(4 * k)), 4e-4)
-    dl = luz * D[..., 0]; pes = np.clip(np.maximum(m, pele), 0, 1).astype(np.float32); w0 = (1 - G(pes, 3)) ** 2 + 1e-3; largo = G((dl * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); k0 = cv2.ximgproc.guidedFilter(guia, G(m.astype(np.float32), 4), 18, 1e-3).clip(0, 1); ref = G((a[..., 0] * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); pr = np.clip(a[..., 0] / np.maximum(ref, 1), 0, 1); largo = np.where(largo < 0, largo * pr * (1 - .75 * G(np.maximum(pele, 0).astype(np.float32), 6)), largo); dl = dl * k0 + largo * (1 - k0)   # fora da pessoa principal: campo largo, sem contorno
-    dl = np.where(dl < 0, dl * parede * (1 + .45 * (1 - G(m.astype(np.float32), 90))), dl * .6); dl = np.where(dl < 0, dl * r_(a[..., 0], 2, 26), dl); sc = .35 + .37 * ves * vestido; sc = sc * (1 - pele) + .30 * pele; dc = D[..., 1:] * sc[..., None]; ha = np.degrees(np.arctan2(a[..., 2], a[..., 1])); am = r_(ha, 72, 86) * (1 - r_(ha, 108, 122)) * (1 - pele) * (1 - .8 * G(m.astype(np.float32), 6)); dc = dc - a[..., 1:] * (.28 * G(am.astype(np.float32), 5))[..., None]
-    longe = 1 - np.maximum(k0, .55 * G(m.astype(np.float32), 70) / max(float(G(m.astype(np.float32), 70).max()), 1e-3)).clip(0, 1); longe = longe.astype(np.float32)   # o que esta atras recua: mais escuro, menos cor, menos textura; perto da pessoa a queda e suave
+    dl = luz * D[..., 0]; pes = np.clip(np.maximum(m, pele), 0, 1).astype(np.float32); w0 = (1 - G(pes, 3)) ** 2 + 1e-3; largo = G((dl * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); mb = (m > .5).astype(np.float32); k0 = np.clip((m - .15) / .8, 0, 1).astype(np.float32); yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32); sm = max(float(mb.sum()), 1.); cx, cy = float((xx_ * mb).sum() / sm), float((yy_ * mb).sum() / sm); rx, ry = [max(.22 * w, 2.4 * float(np.sqrt((((c_ - c0_) ** 2) * mb).sum() / sm))) for c_, c0_ in ((xx_, cx), (yy_, cy))]; oval = np.exp(-.5 * (((xx_ - cx) / rx) ** 2 + ((yy_ - cy) / ry) ** 2)).astype(np.float32); ref = G((a[..., 0] * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); pr = np.clip(a[..., 0] / np.maximum(ref, 1), 0, 1); largo = np.where(largo < 0, largo * pr * (1 - .75 * G(np.maximum(pele, 0).astype(np.float32), 6)), largo); dl = dl * k0 + largo * (1 - k0)   # fora da pessoa principal: campo largo, sem contorno
+    dl = np.where(dl < 0, dl * parede * (1 + .45 * (1 - .5 * oval)), dl * .6); dl = np.where(dl < 0, dl * r_(a[..., 0], 2, 26), dl); sc = .35 + .37 * ves * vestido; sc = sc * (1 - pele) + .30 * pele; dc = D[..., 1:] * sc[..., None]; ha = np.degrees(np.arctan2(a[..., 2], a[..., 1])); am = r_(ha, 72, 86) * (1 - r_(ha, 108, 122)) * (1 - pele) * (1 - .8 * G(m.astype(np.float32), 6)); dc = dc - a[..., 1:] * (.28 * G(am.astype(np.float32), 5))[..., None]
+    longe = ((1 - k0) * (1 - .35 * oval)).astype(np.float32)   # o que esta atras recua por igual ate a borda da pessoa; so uma oval bem larga, que nao segue o corpo, alivia o centro
+    kF = k0 if k <= 1.01 else np.clip(cv2.ximgproc.guidedFilter(o.astype(np.float32) / 255, up(k0), max(3, int(3 * k)), 1e-5), 0, 1); lF = kF * 0 + (1 - kF) * (1 - .35 * up(oval))
     base = lab(pq(o)); s0, c0, p0 = base[..., 0].std(), np.hypot(base[..., 1], base[..., 2]).mean(), (base[..., 0] < 5).mean(); f = 1.; fc = 1.
     fora = ves < .3
     for _ in range(12):                                                                  # freio: se passar do limite, recua ate caber
@@ -100,20 +117,22 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     pf = (pm[..., 1] > .5) & (m > .5); lf = float(np.median(cv2.resize(A[..., 0].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)[pf])) if pf.sum() > 1.2e-4 * pf.size else None
     if frente is None: yy = lambda q: ((q + 16) / 116) ** 3; frente = float(np.clip(np.log2(yy(rosto) / yy(lf)) * .85, 0, .7)) if lf else .25      # luz propria da frente, ate o rosto ficar claro
     if frente:
-        wf = up((.78 * k0 + .22 * (1 - longe)) * frente); Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
-    fundo = max(.12, fundo - .14 * frente); fw = up(fundo * longe); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 3. * fw * r_(A[..., 0], 6, 30)
-    pt = up(1 - longe); cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
-    return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'frente', round(frente, 2), 'rosto', lf and round(lf))
+        wf = kF * frente; Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
+    cr = np.hypot(A[..., 1], A[..., 2]); cs = np.where(cr > 23, 23 + (cr - 23) * .5, cr); A[..., 1:] *= (1 - up(pele) * (1 - cs / np.maximum(cr, 1)))[..., None]                       # pele de verdade: nem laranja, nem neon
+    fundo = max(.12, fundo - .14 * frente); fw = fundo * lF; Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 3. * fw * r_(A[..., 0], 6, 30)
+    pt = 1 - lF; cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
+    return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'veu', fz, round(prt), 'frente', round(frente, 2), 'rosto', lf and round(lf))
 if __name__ == '__main__':
     e, va, mm, pp, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
     import json; AJ = json.load(open('unico.json')) if os.path.exists('unico.json') else {}
     AMB = set(open('clima-fora.txt').read().split())
+    BI = os.environ.get('BI', '/tmp/claude-0/s/400216165702/scratchpad/bi')
     for n in so:
-        o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; pm = cv2.resize(cv2.imread(f'{pp}/{n[:-4]}.png'), (w, h)); o = o[y:y + h, x:x + w]
+        o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; OH, OW = o.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; pm = cv2.resize(cv2.imread(f'{pp}/{n[:-4]}.png'), (w, h)); o = o[y:y + h, x:x + w]
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); o, v = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (o, v)]
         cfg = AJ.get(n[:-4], {}); aj = cfg.get('ajuste', {})
         if n in AMB: r, inf = ambiente(o, **aj)
-        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy'); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
+        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)
