@@ -102,7 +102,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     o, fz, prt = nevoa(o, m, veu); fundo = fundo * (1 - .5 * fz)
     o, wb = balanco(o, m, branco, temp, tint, pm); o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
-    A = lab(o); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
+    A = lab(o); aceso = r_(A[..., 0], 92, 97.5) * 1.; claro0 = A[..., 0].copy(); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
     D = np.dstack([G(b[..., i], 5) - G(a[..., i], 5) for i in range(3)]).astype(np.float32); D = np.dstack([cv2.ximgproc.guidedFilter(guia, D[..., i], 14, 2e-3) for i in range(3)])     # so a direcao da luz/cor, presa nas bordas da original
     hu = np.degrees(np.arctan2(b[..., 2], b[..., 1])); cr = np.hypot(b[..., 1], b[..., 2]); pele = G(np.clip(np.maximum(pm[..., 0], pm[..., 1]), 0, 1), 2); ves = G((r_(cr, 18, 30) * (1 - r_(np.abs(hu + 8), 24, 36)) * m * (1 - pele)).astype(np.float32), 3)
     # ruido de ISO: cor limpa, luz so de leve
@@ -133,6 +133,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
         wf = kF * frente; Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
     cr = np.hypot(A[..., 1], A[..., 2]); cs = np.where(cr > 23, 23 + (cr - 23) * .5, cr); A[..., 1:] *= (1 - up(pele) * (1 - cs / np.maximum(cr, 1)))[..., None]                       # pele de verdade: nem laranja, nem neon
     fundo = max(.12, fundo - .14 * frente); fw = fundo * lF * (1 - r_(A[..., 0], 84, 96)); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 1.1 * fw * r_(A[..., 0], 6, 30)
+    la = aceso * (1 - kF); A[..., 0] += (claro0 * .985 - A[..., 0]) * la; A[..., 1:] *= (1 - .5 * la)[..., None]                       # neon e lampada: brancos como na camera
     pt = 1 - lF; cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'veu', fz, round(prt), 'frente', round(frente, 2), 'rosto', lf and round(lf))
 if __name__ == '__main__':
