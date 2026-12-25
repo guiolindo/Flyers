@@ -57,7 +57,7 @@ def ambiente(o, ev=None, alvo=47., teto=94.):
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), ('amb', round(ev, 2))
 def foco(o, m, c, npy, bi=None):
     """quem e o assunto, marcado foto por foto: foco = contorno(s) largos em volta das pessoas certas; mais = o que elas seguram; tira = quem aparece no meio e nao e"""
-    h, w = m.shape; pol = lambda ps: G(cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.float32(p) * [w, h]) for p in ps], 1).astype(np.float32), 3)
+    h, w = m.shape; pol = lambda ps: G(np.maximum.reduce([cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.float32(p) * [w, h])], 1) for p in ps]).astype(np.float32), 2)      # um de cada vez: juntos, o cruzamento de dois contornos virava buraco
     if not c.get('auto', 1): return m
     p = cv2.resize(np.load(npy)[..., 1].astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); gu = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     p = r_(cv2.ximgproc.guidedFilter(gu, p, 10, 1e-4), .35, .62)

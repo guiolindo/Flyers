@@ -73,3 +73,14 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 6993 7027 7036 7039 · parte da mãe, ao fundo, estava marcada como foco: corrigido
 - 7012 · luzes coloridas da festa no paletó: ficam, fazem parte da cena
 - 7023 · ponto vermelho de laser na nuca do pai: a conferir
+
+### Valsa com convidados, buquê e colar (abertas uma a uma)
+- Boas: 7042 7045 7049 7053 7056 7061 7062 7067 7078 7100 7108 7137 7139 7145
+- Convidado do fundo estava marcado como foco (pai, mãe, moça do microfone): corrigido em 7040 7046 7060 7066 7071 7072 7074 7092 7120 7123 7127
+- 7050 7059 · laser no rosto dela: tirado ou bem reduzido. 7023 · ponto vermelho na nuca do pai: bem reduzido
+- 7054 · cabelo dela fora da marcação: corrigido
+- 7106 · o menino que dança estava apagado: clareado. 7134 7144 · rosto do pai no escuro: clareado
+- 7132 · estrela de luz estava cinza: voltou a brilhar; buquê clareado. 7142 · flores clareadas
+- 7149 · mancha escura no paletó do pai: corrigida
+- 7056 7061 7106 7134 · suaves ou tremidas já na câmera
+- Motor: duas marcações cruzadas se anulavam e deixavam tira clara; corrigido
