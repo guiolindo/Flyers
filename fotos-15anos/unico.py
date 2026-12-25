@@ -24,14 +24,18 @@ def expoe(o, pm, m, alvo=57., ev=None, lim=(-.35, .75), fundo=36.):
         ev = float(np.clip(ev, *lim))
     x = x * 2 ** ev; j = .62; x = np.where(x > j, j + (1 - j) * (1 - np.exp(-(x - j) / (1 - j))), x) if ev > 0 else x
     return (x.clip(0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8), round(ev, 2)
-LUZ = dict(R=(1., .04, .14), G=(.06, 1., .16), B=(.26, .13, 1.), M=(.62, .07, 1.), A=(.08, 1., .40))
+LUZ = dict(R=(1., .04, .14), G=(.06, 1., .16), B=(.26, .13, 1.), M=(.62, .07, 1.), A=(.08, 1., .40), K=(1., .05, .45))
 def subtrai(r, pts):
     """tira a LUZ colorida, nao pinta por cima: cada pixel = s * cor de base + t * luz do laser; sai so a parte t. Labio, sombra e textura ficam os da foto.
     R G B M = luz vermelha, verde, azul, magenta: [x, y, raio, modo, xref, yref]; sem referencia a base e neutra (cabelo branco, flor, tenis). P = ponto ou risco forte: refaz so os pixels coloridos"""
     H, W = r.shape[:2]; f0 = r.copy()
     for x, y, d, modo, *ref in pts:
         cx, cy, R = x * W, y * H, d * W; g = 1.5 * R + 6; x0, x1, y0, y1 = [int(q) for q in (max(0, cx - g), min(W, cx + g), max(0, cy - g), min(H, cy + g))]; c = r[y0:y1, x0:x1]; yy, xx = np.mgrid[y0:y1, x0:x1]; dist = np.hypot(xx - cx, yy - cy) / R
-        if modo == 'P':
+        if modo == 'E':                                                                      # olho vermelho de flash: so a pupila perde o vermelho e escurece; o brilho do olho fica
+            l = lab(c); an = (dist > 1.1) & (dist < 1.5); d0 = l[..., 1] - np.median(l[..., 1][an]); mx = max(float(np.percentile(d0[dist < .9], 98)), 6.)      # so o que e bem mais vermelho que a pele em volta
+            w = G((r_(d0, .22 * mx, .6 * mx) * (1 - r_(dist, .8, 1.1))).astype(np.float32), max(.8, R / 9)); dentro = w > .4; br = np.percentile(l[..., 0][dentro], [88, 98]) if dentro.sum() > 20 else (90, 95)
+            l[..., 1:] *= (1 - .9 * w)[..., None]; l[..., 0] *= 1 - .5 * w * (1 - r_(l[..., 0], br[0], br[1] + 1)); o = cv2.cvtColor(l.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255
+        elif modo == 'P':
             l = lab(c); an = (dist > 1.05) & (dist < 1.45); med = [np.median(l[..., i][an]) for i in range(3)]; q = np.hypot(l[..., 1] - med[1], l[..., 2] - med[2]); m = (((l[..., 1] < -9) | (l[..., 1] > np.where(l[..., 0] < 32, 9, 30))) & (q > 10) & (dist < 1)).astype(np.uint8); k = max(3, int(W / 900)) | 1
             m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3 * k, 3 * k), np.uint8)); ct, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(m, ct, -1, 1, -1); m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1,) * 2))
             n = cv2.inpaint(c, m, 4, cv2.INPAINT_TELEA).astype(np.float32);
@@ -42,6 +46,7 @@ def subtrai(r, pts):
             if ref: px, py, pr = int(ref[0] * W), int(ref[1] * H), max(4, int(.006 * W)); b = np.median((f0[max(0, py - pr):py + pr, max(0, px - pr):px + pr].reshape(-1, 3).astype(np.float32) / 255) ** 2.2, 0)
             else: b = np.float32([1., .97, .93])
             b = b / b.max(); a11, a12, a22 = float(b @ b), float(b @ L), float(L @ L); u, v = p @ b, p @ L; t = np.maximum((a11 * v - a12 * u) / (a11 * a22 - a12 * a12), 0); t = np.minimum(t, np.min(p / np.maximum(L, .2), -1) * 6 + 0 * t); t = G(t.astype(np.float32), max(.6, W / 4500)); lim = .012 * float(p.max()); t = np.maximum(t - lim, 0); bl = G(p.astype(np.float32), max(.8, W / 2500)) + 1e-4
+            if modo in 'RK': rr = 2.6 if not ref else 1.08 * b[0] / max(b[1], .05); t = t * r_(bl[..., 0] / bl[..., 1], rr, rr * 1.35)                 # pele normal nao entra na conta do vermelho
             if modo in 'BM': t = t * r_(bl[..., 2] / bl[..., 1], .85, 1.15)
             if modo in 'GA': t = t * r_(bl[..., 1] / (.5 * (bl[..., 0] + bl[..., 2])), .98, 1.15); t = np.minimum(t, np.maximum(p[..., 1] - .92 * np.minimum(p[..., 0], p[..., 2]), 0))
             mk = 1 - r_(dist, .75, 1.4); q = np.maximum(p - (t * mk)[..., None] * L, p.min(-1, keepdims=True) * .55); q = q + (t * mk * .22)[..., None] * b; o = q.clip(0, 1) ** (1 / 2.2) * 255; o = np.where((mk > 0)[..., None], o, c)
@@ -96,6 +101,7 @@ def foco(o, m, c, npy, bi=None):
     if 'gente' in c: m = np.maximum(m, p * pol(c['gente']))                                  # pessoa que faltou: so a pessoa, nunca a parede em volta
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
+    if 'volta' in c: m = np.maximum(m, (bi if bi is not None else p) * pol(c['volta']))                # pessoa do foco que ficou debaixo de um 'tira'
     if c.get('encolhe'): m = cv2.erode(m.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * c['encolhe'] + 1,) * 2))      # parede clara atras: recua o contorno para nao sobrar linha clara
     return m.astype(np.float32)
 def balanco(o, m, branco=None, temp=0., tint=0., pm=None):
@@ -172,7 +178,7 @@ if __name__ == '__main__':
         if not (n.startswith('DSCN') or 6985 <= int(n[4:8]) <= 7199): aj.setdefault('veu', 0.); aj.setdefault('fundo', .20)      # fumaca so existiu na pista
         if n in AMB: r, inf = ambiente(o, **aj)
         else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); q_ = 1 / k; z = (int(W * q_), int(H * q_)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
-        r = subtrai(r, [q for q in cfg.get('laser', []) if q[3] in 'RGBMAP']); r = laser(r, [q for q in cfg.get('laser', []) if q[3] not in 'RGBMAP'])
+        r = subtrai(r, [q for q in cfg.get('laser', []) if q[3] in 'RGBMAPEK']); r = laser(r, [q for q in cfg.get('laser', []) if q[3] not in 'RGBMAPEK'])
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)
             if os.path.getsize(f'{sd}/{n}') < 7.25e6: break

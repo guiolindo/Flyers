@@ -114,3 +114,8 @@ Ao abrir várias seguidas, troquei números e apliquei correção na foto vizinh
 **Regra:** a imagem de conferência leva o número carimbado (`ferramentas/uma.py`) e, no fim de cada leva, rodar `ferramentas/audita.py`.
 
 **As 263 com gente foram abertas ao menos uma vez.** Falta: abrir os arquivos finais em tamanho real e refazer as especiais.
+
+### Conferência final em 100% (arquivo de entrega)
+As 295 vistas em tamanho real: foto inteira, rosto principal e um trecho de contorno ou retoque (`ferramentas/perto100.py`). Não é cada pixel de cada foto.
+- Corrigidas: luz de laser no rosto ou na pele (6905 6996 6998 7012 7027 7039 7042 7045 7046 7056 7072 7100 7132 7144 7180 7207 7256 7338 7341), olho vermelho de flash (7159 7164 7170 7171 7290), mão dela escura (7066), borda da mesa cortada (7385), rosto escuro (6775)
+- Sobra um pouco de cor de perto em 7012 7132 7144 7056 7338
