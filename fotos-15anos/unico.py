@@ -50,16 +50,29 @@ def ambiente(o, ev=None, alvo=47., teto=94.):
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), ('amb', round(ev, 2))
 def foco(o, m, c, npy):
     """quem e o assunto, marcado foto por foto: foco = contorno(s) largos em volta das pessoas certas; mais = o que elas seguram; tira = quem aparece no meio e nao e"""
-    if not any(k in c for k in ('foco', 'mais', 'tira')): return m
     h, w = m.shape; pol = lambda ps: G(cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(np.float32(p) * [w, h]) for p in ps], 1).astype(np.float32), 3)
-    if 'foco' in c:
-        p = cv2.resize(np.load(npy)[..., 1].astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); gu = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        p = r_(cv2.ximgproc.guidedFilter(gu, p, 10, 1e-4), .35, .62); m = np.maximum(p, m) * pol(c['foco'])
+    if not c.get('auto', 1): return m
+    p = cv2.resize(np.load(npy)[..., 1].astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); gu = cv2.resize(o, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    p = r_(cv2.ximgproc.guidedFilter(gu, p, 10, 1e-4), .35, .62)
+    if 'foco' in c: m = np.maximum(p, m) * pol(c['foco'])
+    else:                                                                                  # pedaco solto de convidado sai; buraco dentro da pessoa (rosto, tronco) entra
+        n, l, st, _ = cv2.connectedComponentsWithStats((m > .5).astype(np.uint8)); mx = st[1:, 4].max() if n > 1 else 0
+        for i in range(1, n):
+            if st[i, 4] < c.get('min', .12) * mx: m = m * (1 - cv2.dilate((l == i).astype(np.float32), np.ones((25, 25))))
+        k = int(.045 * w) | 1; f = cv2.morphologyEx(cv2.resize((m > .5).astype(np.uint8), None, fx=.25, fy=.25), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(3, k // 2 | 1),) * 2)); m = np.maximum(m, p * G(cv2.resize(f, (w, h)).astype(np.float32), 4))
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
     return m.astype(np.float32)
-def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34):
-    o, ev = expoe(o, pm, m, alvo, ev)
+def balanco(o, m, branco=None, temp=0., tint=0.):
+    """balanco de branco de cada foto. branco = [x, y, forca] num ponto que e branco de verdade; sem ponto, usa o que ha de quase neutro e claro na foto, com metade da forca"""
+    q = lab(cv2.resize(o, m.shape[::-1], interpolation=cv2.INTER_AREA)); h, w = m.shape
+    if branco: x, y, f = branco; R = max(3, int(.01 * w)); a = q[max(0, int(y * h) - R):int(y * h) + R, max(0, int(x * w) - R):int(x * w) + R].reshape(-1, 3); d = np.median(a, 0)[1:] * f
+    else: z = (q[..., 0] > 55) & (q[..., 0] < 96) & (np.hypot(q[..., 1], q[..., 2]) < 15); d = np.clip((np.median(q[z], 0)[1:] - [0, 3]) * .5, -4, 4) if z.sum() > .006 * z.size else np.zeros(2)
+    d = np.float32([d[0] - tint, d[1] - temp])
+    if np.abs(d).max() < .4: return o, (0., 0.)
+    A = lab(o); A[..., 1:] -= d * r_(A[..., 0], 3, 45)[..., None]; return (cv2.cvtColor(A, cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(-d[0]), 1), round(float(-d[1]), 1))
+def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34, branco=None, temp=0., tint=0., curva=None, cor=1., frente=None, rosto=62.):
+    o, wb = balanco(o, m, branco, temp, tint); o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     A = lab(o); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
     D = np.dstack([G(b[..., i], 5) - G(a[..., i], 5) for i in range(3)]).astype(np.float32); D = np.dstack([cv2.ximgproc.guidedFilter(guia, D[..., i], 14, 2e-3) for i in range(3)])     # so a direcao da luz/cor, presa nas bordas da original
@@ -81,9 +94,16 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     if x < 1.:
         g = min(1.18, 1. / x); mu = float(L.mean()); Y = A[..., 0]; A[..., 0] = np.where(Y < mu, mu * (np.maximum(Y, 0) / mu) ** g, 100 - (100 - mu) * ((100 - Y) / (100 - mu)) ** (1 + (g - 1) * .5))
     A[..., 1:] += np.dstack([up(fc * dc[..., i]) for i in (0, 1)])
-    fw = up(fundo * longe); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .55 * fw)[..., None]
+    if curva is None: fa = np.percentile(L, 98) - np.percentile(L, 3); curva = float(np.clip((78 - fa) / 160, 0, .14))                                  # foto sem forca ganha curva; foto ja contrastada, nada
+    if curva: t = A[..., 0] / 100; A[..., 0] = 100 * (t + curva * (t * t * (3 - 2 * t) - t) * r_(t, .02, .2))
+    if cor != 1.: A[..., 1:] *= cor
+    pf = (pm[..., 1] > .5) & (m > .5); lf = float(np.median(cv2.resize(A[..., 0].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)[pf])) if pf.sum() > 1.2e-4 * pf.size else None
+    if frente is None: yy = lambda q: ((q + 16) / 116) ** 3; frente = float(np.clip(np.log2(yy(rosto) / yy(lf)) * .85, 0, .7)) if lf else .25      # luz propria da frente, ate o rosto ficar claro
+    if frente:
+        wf = up((.78 * k0 + .22 * (1 - longe)) * frente); Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
+    fundo = max(.12, fundo - .14 * frente); fw = up(fundo * longe); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 3. * fw * r_(A[..., 0], 6, 30)
     pt = up(1 - longe); cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
-    return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev)
+    return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'frente', round(frente, 2), 'rosto', lf and round(lf))
 if __name__ == '__main__':
     e, va, mm, pp, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
     import json; AJ = json.load(open('unico.json')) if os.path.exists('unico.json') else {}
@@ -93,7 +113,7 @@ if __name__ == '__main__':
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); o, v = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (o, v)]
         cfg = AJ.get(n[:-4], {}); aj = cfg.get('ajuste', {})
         if n in AMB: r, inf = ambiente(o, **aj)
-        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); r, inf = passe(o, v, foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy'), cv2.resize(pm, z).astype(np.float32) / 255, **aj)
+        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy'); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)
