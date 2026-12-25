@@ -92,7 +92,8 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 7191 · luz do palco ficava cinza; 7207 7217 · laser na roupa; 7210 · luz roxa no rosto dela: ajustadas
 
 ### Painel, segunda parte (abertas uma a uma)
-- Boas: 7221 7227 7228 7230 7232 7234 7235 7237 7238 7240 7243 7244 7248 7250 7251 7253 7256 7258 7260 7263 7264 7265 7270 7274 7276 7277
-- 7219 7223 · neon do "15" ficava cinza: branco de volta (vale para todas). 7225 7247 7278 · luz roxa no rosto ou no cabelo: tirada ou reduzida
-- 7271 · mancha clara no cilindro da mesa, da minha marcação: a mesa inteira passou a contar como foco
+- Boas: 7221 7227 7228 7230 7232 7234 7235 7237 7238 7240 7243 7244 7248 7250 7251 7253 7256 7258 7260 7263 7264 7265 7271 7274 7276 7278
+- 7219 7223 · neon do "15" ficava cinza: branco de volta (vale para todas). 7225 7247 7277 · luz roxa no rosto ou no cabelo: tirada ou reduzida
+- 7270 · mancha clara no cilindro da mesa, da minha marcação: a mesa inteira passou a contar como foco
 - 7244 · riscos de luz no vestido já vieram da câmera (tremida)
+- Boas: 7281 7282 7286 7290 7293 7295 7296 7298 7299 7301 7303 7304 7305 7307 7308 7310
