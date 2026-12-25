@@ -324,3 +324,9 @@ em pessoa solo, lembra de todas as regras?"
 - Especial só entra se ganhar de verdade: 7382, 7324 e 7159 saíram da luz construída (ganho pequeno, cabelo menos nítido).
 - **Luz construída sem recortar ninguém:** recortar e recolar a pessoa deixava o cabelo esfumado em tamanho real. `luz.py` agora mantém os pixels da foto e só muda a luz por cima. Conferir sempre cabelo e coroa em 100%.
 - Super álbum: 295 fotos (264 com `clima.py`, 31 de ambiente) e 36 especiais (21 em cor, 15 em P&B). Pétala em P&B parece sujeira: a 7399 fica só em cor.
+
+### Fotos 15 anos: "você olhou foto por foto ou passou por cima?" (25/12/2026)
+- Guilherme achou o buquê da 7129 borrado e o contraste "no limite". Verdade: a revisão tinha sido em miniatura, 12 por folha. **Nunca dizer "olhei uma por uma" sem abrir cada foto sozinha, grande.**
+- Medido contra a original: contraste +30%, cor +31%, preto chapado +10 pontos. Causa: 6 edições empilhadas. É por isso que o progresso "desmanchava".
+- Regra nova: `unico.py`, **um passe só a partir da original**, com teto (contraste 1,10; cor 1,14; preto +0,02) e **sem desfoque artificial**. Nada se empilha em cima; ajuste por foto vai em `unico.json`.
+- Ele não tem pressa nem limite de esforço: capricho vem antes de rapidez.
