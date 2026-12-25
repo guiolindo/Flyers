@@ -332,3 +332,4 @@ em pessoa solo, lembra de todas as regras?"
 - Ele não tem pressa nem limite de esforço: capricho vem antes de rapidez.
 - Mesmo dia: "fotos de ambiente sem ninguém pedem edição extremamente profissional" e "pessoas de fundo ainda estão bem destacadas". Ambiente: `cenas.py` + `cenas.json`, uma receita por foto. Fundo com convidados recua (mais escuro, menos cor), sem borrar.
 - **Não corrigir um pedido desfazendo outro**: antes de mexer, reler o que ele já pediu sobre aquele tipo de foto.
+- **Entregue (25/12):** pasta nova no Drive, "15 anos Marianna - ÁLBUM NOVO", com 295 fotos e a subpasta "Especiais" (36). Conferido arquivo por arquivo contra os locais: nomes e tamanhos iguais, nada faltando nem repetido. "SUPER ÁLBUM" e "FINAL" (edições antigas) continuam lá até o Guilherme autorizar apagar. Falta ele decidir se as 5 da pasta "Dúvida" entram.
