@@ -22,8 +22,14 @@ Só entra aqui a foto que foi realmente aberta. Formato: número · ok ou o que 
 - DSCN0704 · ok
 - DSCN0707 · contorno claro na parede em volta dos convidados: tirado; rosto dos convidados clareado
 - DSCN0709 · ok
-- IMG_6702 · mancha rosa no gramado (resto de flor da edição antiga) e céu claro: refeita da original
 - IMG_6703, 6706, 6707, 6710 · refeitas direto da original; conferir na versão final
-- IMG_6711 · escura demais: clareada; conferir na versão final
-- IMG_6712 · escura demais: clareada
 - IMG_7129 · buquê borrado: refeita da original, flores nítidas
+
+## Ambiente e decoração (31), receita própria de cada uma em `cenas.json`
+Todas abertas sozinhas, original e editada. Luz no assunto, fundo recuado, branco acertado, reflexo de laser retirado.
+- 6702 6703 6706 6707 6710 6711 6712 6723 6727 6728 6732 6736 6738 6739 6742 6750 6751 6772 6775 6777 6786 6791 6793 6797 6822 6825 6830 6839 6840 6842 6843 · ok em tamanho de tela; falta olhar o arquivo final em 100%
+- Erros pegos nesta passada: alface cinza (6772), cabelo esverdeado (6775), verde na toalha (6777) e no topo do bolo (6842), cadeira do canto (6791), foto torta (6843)
+- 6732 tremida na câmera
+
+## Causa dos erros nas fotos com gente
+A máscara automática de "quem é o foco" está errada em várias (0707 pega convidados, 0704 corta o menino, 7114 sem o tronco, 7129 sem as flores). O foco passa a ser marcado foto por foto.

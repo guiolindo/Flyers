@@ -330,3 +330,5 @@ em pessoa solo, lembra de todas as regras?"
 - Medido contra a original: contraste +30%, cor +31%, preto chapado +10 pontos. Causa: 6 edições empilhadas. É por isso que o progresso "desmanchava".
 - Regra nova: `unico.py`, **um passe só a partir da original**, com teto (contraste 1,10; cor 1,14; preto +0,02) e **sem desfoque artificial**. Nada se empilha em cima; ajuste por foto vai em `unico.json`.
 - Ele não tem pressa nem limite de esforço: capricho vem antes de rapidez.
+- Mesmo dia: "fotos de ambiente sem ninguém pedem edição extremamente profissional" e "pessoas de fundo ainda estão bem destacadas". Ambiente: `cenas.py` + `cenas.json`, uma receita por foto. Fundo com convidados recua (mais escuro, menos cor), sem borrar.
+- **Não corrigir um pedido desfazendo outro**: antes de mexer, reler o que ele já pediu sobre aquele tipo de foto.

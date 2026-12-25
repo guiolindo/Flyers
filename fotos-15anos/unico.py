@@ -48,7 +48,7 @@ def ambiente(o, ev=None, alvo=47., teto=94.):
     mu = float(A[..., 0].mean()); A[..., 0] = np.where(A[..., 0] < mu, mu * (np.maximum(A[..., 0], 0) / mu) ** 1.06, A[..., 0])
     h, w = o.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); A[..., 0] *= 1 - .13 * r_(np.hypot((xx / w - .5) * 2, (yy / h - .5) * 2), .7, 1.45)
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), ('amb', round(ev, 2))
-def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1.):
+def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34):
     o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     A = lab(o); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
@@ -59,6 +59,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1.):
     for i in (1, 2): A[..., i] = cv2.ximgproc.guidedFilter(y, A[..., i], max(2, int(4 * k)), 4e-4)
     dl = luz * D[..., 0]; pes = np.clip(np.maximum(m, pele), 0, 1).astype(np.float32); w0 = (1 - G(pes, 3)) ** 2 + 1e-3; largo = G((dl * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); k0 = cv2.ximgproc.guidedFilter(guia, G(m.astype(np.float32), 4), 18, 1e-3).clip(0, 1); ref = G((a[..., 0] * w0).astype(np.float32), 110) / np.maximum(G(w0, 110), 1e-3); pr = np.clip(a[..., 0] / np.maximum(ref, 1), 0, 1); largo = np.where(largo < 0, largo * pr * (1 - .75 * G(np.maximum(pele, 0).astype(np.float32), 6)), largo); dl = dl * k0 + largo * (1 - k0)   # fora da pessoa principal: campo largo, sem contorno
     dl = np.where(dl < 0, dl * parede * (1 + .45 * (1 - G(m.astype(np.float32), 90))), dl * .6); dl = np.where(dl < 0, dl * r_(a[..., 0], 2, 26), dl); sc = .35 + .37 * ves * vestido; sc = sc * (1 - pele) + .30 * pele; dc = D[..., 1:] * sc[..., None]; ha = np.degrees(np.arctan2(a[..., 2], a[..., 1])); am = r_(ha, 72, 86) * (1 - r_(ha, 108, 122)) * (1 - pele) * (1 - .8 * G(m.astype(np.float32), 6)); dc = dc - a[..., 1:] * (.28 * G(am.astype(np.float32), 5))[..., None]
+    longe = 1 - np.maximum(k0, .55 * G(m.astype(np.float32), 70) / max(float(G(m.astype(np.float32), 70).max()), 1e-3)).clip(0, 1); longe = longe.astype(np.float32)   # o que esta atras recua: mais escuro, menos cor, menos textura; perto da pessoa a queda e suave
     base = lab(pq(o)); s0, c0, p0 = base[..., 0].std(), np.hypot(base[..., 1], base[..., 2]).mean(), (base[..., 0] < 5).mean(); f = 1.; fc = 1.
     fora = ves < .3
     for _ in range(12):                                                                  # freio: se passar do limite, recua ate caber
@@ -70,6 +71,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1.):
     if x < 1.:
         g = min(1.18, 1. / x); mu = float(L.mean()); Y = A[..., 0]; A[..., 0] = np.where(Y < mu, mu * (np.maximum(Y, 0) / mu) ** g, 100 - (100 - mu) * ((100 - Y) / (100 - mu)) ** (1 + (g - 1) * .5))
     A[..., 1:] += np.dstack([up(fc * dc[..., i]) for i in (0, 1)])
+    fw = up(fundo * longe); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .55 * fw)[..., None]
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev)
 if __name__ == '__main__':
     e, va, mm, pp, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
