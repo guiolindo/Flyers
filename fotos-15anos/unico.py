@@ -73,6 +73,7 @@ def foco(o, m, c, npy, bi=None):
     if 'gente' in c: m = np.maximum(m, p * pol(c['gente']))                                  # pessoa que faltou: so a pessoa, nunca a parede em volta
     if 'mais' in c: m = np.maximum(m, pol(c['mais']))
     if 'tira' in c: m = m * (1 - pol(c['tira']))
+    if c.get('encolhe'): m = cv2.erode(m.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * c['encolhe'] + 1,) * 2))      # parede clara atras: recua o contorno para nao sobrar linha clara
     return m.astype(np.float32)
 def balanco(o, m, branco=None, temp=0., tint=0., pm=None):
     """balanco de branco de cada foto. branco = [x, y, forca] num ponto que e branco de verdade; sem ponto, a referencia e a pele do rosto (roupa clara colorida enganava a conta e manchava)"""
@@ -100,9 +101,9 @@ def nevoa(o, m, forca=None):
     V = cv2.resize((veu * forca).astype(np.float32), o.shape[1::-1], interpolation=cv2.INTER_LINEAR); x = (o.astype(np.float32) / 255 - V) / (1 - V.max(2, keepdims=True) * .9); return (x.clip(0, 1) * 255 + .5).astype(np.uint8), round(forca, 2), pr
 def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=.34, veu=None, branco=None, temp=0., tint=0., curva=None, cor=1., frente=None, rosto=62., dela=True):
     o, fz, prt = nevoa(o, m, veu); fundo = fundo * (1 - .5 * fz)
-    o, wb = balanco(o, m, branco, temp, tint, pm); o, ev = expoe(o, pm, m, alvo, ev)
+    o, wb = balanco(o, m, branco, temp, tint, pm); claro0 = lab(o)[..., 0]; o, ev = expoe(o, pm, m, alvo, ev)
     H, W = o.shape[:2]; k = max(H, W) / 1800; q = 1 / max(1, k); w, h = int(W * q), int(H * q); pq = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
-    A = lab(o); aceso = r_(A[..., 0], 92, 97.5) * 1.; claro0 = A[..., 0].copy(); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
+    A = lab(o); aceso = r_(claro0, 93, 98.5); a, b = lab(pq(o)), lab(pq(v)); guia = pq(o).astype(np.float32) / 255
     D = np.dstack([G(b[..., i], 5) - G(a[..., i], 5) for i in range(3)]).astype(np.float32); D = np.dstack([cv2.ximgproc.guidedFilter(guia, D[..., i], 14, 2e-3) for i in range(3)])     # so a direcao da luz/cor, presa nas bordas da original
     hu = np.degrees(np.arctan2(b[..., 2], b[..., 1])); cr = np.hypot(b[..., 1], b[..., 2]); pele = G(np.clip(np.maximum(pm[..., 0], pm[..., 1]), 0, 1), 2); ves = G((r_(cr, 18, 30) * (1 - r_(np.abs(hu + 8), 24, 36)) * m * (1 - pele)).astype(np.float32), 3)
     # ruido de ISO: cor limpa, luz so de leve
@@ -147,7 +148,7 @@ if __name__ == '__main__':
         cfg = AJ.get(n[:-4], {}); aj = dict(cfg.get('ajuste', {}))
         if not (n.startswith('DSCN') or 6985 <= int(n[4:8]) <= 7199): aj.setdefault('veu', 0.); aj.setdefault('fundo', .20)      # fumaca so existiu na pista
         if n in AMB: r, inf = ambiente(o, **aj)
-        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); z = (int(W / k), int(H / k)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
+        else: H, W = o.shape[:2]; k = max(1, max(H, W) / 1800); q_ = 1 / k; z = (int(W * q_), int(H * q_)); fb = f'{BI}/{n[:-4]}.png'; bi = cv2.resize(cv2.resize(cv2.imread(fb, 0), (OW, OH))[y:y + h, x:x + w], z, interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if os.path.exists(fb) else None; mf = foco(o, cv2.resize(m, z).astype(np.float32) / 255, cfg, f'{os.path.dirname(pp)}/cena/{n[:-4]}.npy', bi); os.makedirs(f'{sd}/m', exist_ok=True); cv2.imwrite(f'{sd}/m/{n[:-4]}.png', (cv2.resize(mf, None, fx=.3, fy=.3) * 255).astype(np.uint8)); r, inf = passe(o, v, mf, cv2.resize(pm, z).astype(np.float32) / 255, **aj)
         r = laser(r, cfg.get('laser', []))
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)

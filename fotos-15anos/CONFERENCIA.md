@@ -103,3 +103,14 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 7335 · desfocada já na câmera
 - Boas: 7342 7345 7346 7351 7353 7355 7358 7360 7363 7364 7365 7367 7369 7370
 - 7341 · laser verde no braço da moça; 7356 · lâmpada do fundo cinza: corrigidas
+
+### Jardim, sinuca e deck (últimas, abertas uma a uma)
+- Boas: 7373 7375 7377 7378 7379 7393 7398 7399 7400
+- Sinuca 7381 7382 7385 7387 7388 7390 7391 · mesa e bolas estavam apagadas: clareadas; furos e manchas da parede apagados; linha clara no contorno (7390 7391): tirada
+- 7355 · lâmpada do fundo cinza: branca (o motor agora olha a original para saber o que é luz acesa)
+
+### Erro de processo: marcação na foto errada
+Ao abrir várias seguidas, troquei números e apliquei correção na foto vizinha (7270/7271, 7277/7278, 7355/7356, sinuca, 6931/6934, 6953/6956). Tudo realocado depois de conferir as 93 fotos marcadas em folhas com número e desenho da marca.
+**Regra:** a imagem de conferência leva o número carimbado (`ferramentas/uma.py`) e, no fim de cada leva, rodar `ferramentas/audita.py`.
+
+**As 263 com gente foram abertas ao menos uma vez.** Falta: abrir os arquivos finais em tamanho real e refazer as especiais.
