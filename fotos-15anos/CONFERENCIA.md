@@ -101,3 +101,5 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 7320 7321 7322 7323 · plateia: metade das pessoas ficava no escuro; agora todas contam como foco
 - 7326 7327 · mesa do bolo marcada pela metade: corrigida
 - 7335 · desfocada já na câmera
+- Boas: 7342 7345 7346 7351 7353 7355 7358 7360 7363 7364 7365 7367 7369 7370
+- 7341 · laser verde no braço da moça; 7356 · lâmpada do fundo cinza: corrigidas
