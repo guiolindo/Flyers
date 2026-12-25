@@ -119,3 +119,9 @@ Ao abrir várias seguidas, troquei números e apliquei correção na foto vizinh
 As 295 vistas em tamanho real: foto inteira, rosto principal e um trecho de contorno ou retoque (`ferramentas/perto100.py`). Não é cada pixel de cada foto.
 - Corrigidas: luz de laser no rosto ou na pele (6905 6996 6998 7012 7027 7039 7042 7045 7046 7056 7072 7100 7132 7144 7180 7207 7256 7338 7341), olho vermelho de flash (7159 7164 7170 7171 7290), mão dela escura (7066), borda da mesa cortada (7385), rosto escuro (6775)
 - Sobra um pouco de cor de perto em 7012 7132 7144 7056 7338
+
+### Especiais refeitas a partir das fotos novas (21 em cor, 15 em preto e branco)
+- 7377 · o braço dela se dissolvia na névoa (defeito que já existia na versão anterior): corrigido com o contorno novo
+- 7129 · buquê nítido também na especial. 7191 · realce do rosa pegava o cabelo: desligado nela
+- Vestido: um tom só e mais vida, sem neon (`vivo` em `luz.py`). As 11 sem luz construída mantêm o mesmo corte de antes
+- 7139 · laser na testa dela: tirado no álbum e na especial

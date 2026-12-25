@@ -34,6 +34,18 @@ RECEITA = {
  '7324': dict(fundo=(-.75, 1.), sombra=Q, luzes=[[.17, .84, .22, .30, VELA, 0, 0, 0, .60, 1.7]], contra=[.12, .74, 2.0, VELA], ev=.08),                                                                               # luz de vela vinda do bolo
  '7382': dict(fundo=(-.55, 1.), sombra=(.5, .5), luzes=[[.47, -.04, .09, .45, OURO, 5, 90, 62, .7]], contra=[.47, -.2, 1.4, OURO], poca=[.42, .66, .36, .20, .55, OURO], ev=.10),                      # luminaria sobre a mesa
  '7129': dict(fundo=(-.55, .9), sombra=(0, -4), luzes=[[.70, .42, .26, .25, OURO, 0, 0, 0, .8, 2.0]], contra=[1., .08, 2.0, OURO], poca=[.50, .95, .30, .06, .9, OURO], ev=.10),
+ # retratos: a ideia e o enquadramento fechado no gesto e o lugar mais escuro; nada foi acrescentado
+ '6894': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.094, 0.15, 0.761, 0.95]),
+ '6902': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.0, 0.244, 0.907, 1.0]),
+ '6909': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.072, 0.0, 0.906, 1.0]),
+ '6930': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.1, 0.1, 0.9, 1.0]),
+ '7036': dict(fundo=(-.70, .85), sombra=N, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.0, 0.177, 0.988, 1.0]),
+ '7120': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.1, 0.05, 0.892, 1.0]),
+ '7127': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.289, 0.05, 0.796, 1.0]),
+ '7139': dict(fundo=(-.70, .85), sombra=N, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.072, 0.167, 0.5, 0.968]),
+ '7191': dict(fundo=(.10, 1.05), sombra=(0, -2), luzes=[], contra=[.5, -.2, 0., VELA], ev=.05, corte=[0.489, 0.0, 1.0, 0.958]),
+ '7215': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.05, 0.267, 0.9, 0.975]),
+ '7250': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.0, 0.083, 0.611, 1.0]),
 }
 def recorte(n, v, m, orig, lado=1500, fx=1., cab=1.1):
     """alfa fio a fio medido na foto ORIGINAL (o cabelo ainda nitido contra a parede clara); a cor da borda sai do proprio cabelo"""
@@ -62,12 +74,20 @@ def petalas(H, W, n, sem, tam, livre, luz):
         if X1 <= X0 or Y1 <= Y0: continue
         sl = np.s_[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; C, A = out[cam]; aa = al[sl][..., None]; pu = luz[Y0:Y1, X0:X1].mean((0, 1)); C[Y0:Y1, X0:X1] = C[Y0:Y1, X0:X1] * (1 - aa) + c[sl] * (.62 + 2.4 * pu); A[Y0:Y1, X0:X1] = A[Y0:Y1, X0:X1] * (1 - aa[..., 0]) + aa[..., 0]
     return out
+def vivo(v, m, f=.38):
+    """vestido dela: o rosa da propria foto com mais vida e um tom so (a luz da festa deixava metade salmao, metade lilas)"""
+    A = cv2.cvtColor(v.astype(np.float32) / 255, cv2.COLOR_RGB2LAB); h = np.degrees(np.arctan2(A[..., 2], A[..., 1])); c = np.hypot(A[..., 1], A[..., 2]); k = max(v.shape[:2]) / 1800
+    w = G((r_(c, 7, 14) * (1 - r_(np.abs(h + 6), 22, 36)) * r_(m, .5, .9)).astype(np.float32), 1.5 * k)
+    if (w > .5).mean() < .004: return v
+    h0 = float(np.median(h[w > .5])); h2 = np.radians(h + (h0 - h) * .6 * w); c2 = c * (1 + f * w * (1 - r_(c, 30, 55))); A[..., 1], A[..., 2] = np.where(w > .01, c2 * np.cos(h2), A[..., 1]), np.where(w > .01, c2 * np.sin(h2), A[..., 2])
+    return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8)
 def luz(v, m, n, orig, **o):
     H, W = v.shape[:2]; k = max(H, W) / 1800; L = max(H, W); x = v.astype(np.float32) / 255
     if o.get('gente'):                                                                                 # par dela tambem e protagonista: entra no recorte
         from editar import pessoas
         q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [np.int32(np.array(o['gente']) * [W, H])], 255); p = cv2.resize(pessoas(v, W, H).astype(np.float32), (W, H)); m = np.maximum(m, r_(p, .3, .8) * G(q.astype(np.float32) / 255, 3 * k)).astype(np.float32)
-    m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.), cab=o.get('cab', 1.1)); F = B = x                                                 # ninguem e recortado e recolado: os pixels da foto ficam, so a luz muda (o fio do cabelo e o original)
+    if not o.get('pronta'): m, F, B = recorte(n, v, m, orig, fx=o.get('fio', 1.), cab=o.get('cab', 1.1))
+    F = B = x                                                 # ninguem e recortado e recolado: os pixels da foto ficam, so a luz muda (o fio do cabelo e o original)
     s = x ** 2.2; fu = s; mb = G(m, 6 * k); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     # um campo de luz so: o fundo cai com a distancia da fonte e das pessoas, sem degrau na borda de ninguem
     ev, sat = o['fundo']; mm = cv2.resize(m, (W // 8, H // 8), interpolation=cv2.INTER_AREA); perto = cv2.resize(cv2.GaussianBlur(mm, (0, 0), .13 * L / 8), (W, H), interpolation=cv2.INTER_CUBIC); perto = r_(perto / max(perto.max(), 1e-3), .05, .75); evf = ev * (1 - .72 * perto) * (1 - .55 * mb); b = fu * (2 ** evf)[..., None]; y = b.mean(2, keepdims=True); b = np.maximum(y + (b - y) * sat, 0)
@@ -101,9 +121,13 @@ def luz(v, m, n, orig, **o):
 if __name__ == '__main__':
     e, va, mm, sd, lado, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True); lado = int(lado)
     for n in so:
-        n = f'IMG_{n}.JPG'; o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; x, y = corte(n, o, v); m = cv2.resize(np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')), o.shape[1::-1])[y:y + h, x:x + w]; o = o[y:y + h, x:x + w]
+        n = f'IMG_{n}.JPG'; o, v = abre(f'{e}/{n}'), abre(f'{va}/{n}'); h, w = v.shape[:2]; OH, OW = o.shape[:2]; x, y = corte(n, o, v); m = np.asarray(Image.open(f'{mm}/{n[:-4]}.png').convert('L')); m = cv2.resize(m, (w, h), interpolation=cv2.INTER_CUBIC) if 'unico' in mm else cv2.resize(m, o.shape[1::-1])[y:y + h, x:x + w];      # mascara do unico.py ja vem no enquadramento o = o[y:y + h, x:x + w]
         if lado: t = lado / max(h, w); q = (int(w * t), int(h * t)); v, m, o = [cv2.resize(i, q, interpolation=cv2.INTER_AREA) for i in (v, m, o)]
-        r = luz(v, m.astype(np.float32) / 255, n[4:8], o, **RECEITA[n[4:8]])
+        m = m.astype(np.float32) / 255; bi = f'/tmp/claude-0/s/400216165702/scratchpad/bi/{n[:-4]}.png'
+        if 'unico' in mm:                                                                  # contorno fino do recorte.py; vao entre braco e corpo volta a ser fundo
+            q = np.ones((max(3, int(.004 * max(m.shape))) | 1,) * 2, np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, q)
+            if n[4:8] in ('7377', '7367', '7393', '7399', '7286'): b_ = cv2.resize(cv2.resize(cv2.imread(bi, 0), (OW, OH))[y:y + h, x:x + w], m.shape[::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255; m = np.minimum(m, b_) if n[4:8] != '7286' else m
+        r = luz(vivo(v, m) if 'unico' in mm and n[4:8] != '7191' else v, m, n[4:8], o, pronta='unico' in mm, **RECEITA[n[4:8]])
         if RECEITA[n[4:8]].get('flores'): from flor import flor; r = flor(r, RECEITA[n[4:8]]['flores'])
         for q in (95, 93, 91, 89):
             grava(r, f'{e}/{n}', f'{sd}/{n}', q)
