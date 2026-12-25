@@ -27,7 +27,7 @@ def expoe(o, pm, m, alvo=57., ev=None, lim=(-.35, .75), fundo=36.):
 def laser(r, pts):
     """x, y em fracao da largura/altura, raio em fracao da largura. 'p' = ponto pequeno (reconstroi); 'c' = mancha de luz na pele (so tira a cor)"""
     H, W = r.shape[:2]
-    for x, y, d, modo in pts:
+    for x, y, d, modo, *lim in pts:
         cx, cy, R = x * W, y * H, d * W; x0, x1, y0, y1 = [int(q) for q in (max(0, cx - 3 * R), min(W, cx + 3 * R), max(0, cy - 3 * R), min(H, cy + 3 * R))]; c = r[y0:y1, x0:x1].copy()
         yy, xx = np.mgrid[y0:y1, x0:x1]; dist = np.hypot(xx - cx, yy - cy) / R; mk = (1 - r_(dist, .7, 1.25)).astype(np.float32)[..., None]
         if modo == 'p':
@@ -35,7 +35,10 @@ def laser(r, pts):
             n = cv2.resize(cv2.inpaint(q, mq, 3, cv2.INPAINT_TELEA), c.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32) + np.random.default_rng(1).normal(0, 1.6, c.shape[:2])[..., None]
         else:
             l = lab(c); an = (dist > 1.3) & (dist < 2.2) & (l[..., 0] > 35) & (l[..., 1] > 6) & (l[..., 2] > 6); ref = [np.median(l[..., i][an]) for i in (1, 2)] if an.sum() > 50 else (16., 20.)
-            if modo == 'w':                                                                  # parede: cor e brilho iguais aos da parede em volta, textura mantida
+            if modo in ('t', 'v', 'l', 'q'):                                                                  # copia so a cor de um ponto limpo (lim = x, y) da mesma roupa/pele; luz e textura ficam
+                px, py, pr = int(lim[0] * W), int(lim[1] * H), max(4, int(.006 * W)); rf = np.median(lab(r[max(0, py - pr):py + pr, max(0, px - pr):px + pr]).reshape(-1, 3), 0)
+                fx = np.clip(l[..., 0] / max(rf[0], 1), .35, 1.15)[..., None]; al = rf[1:] * fx; df = np.hypot(*np.moveaxis(l[..., 1:] - al, -1, 0)); dv = dict(t=r_(df, 3, 9), v=r_(al[..., 0] - l[..., 1], 1.5, 5), l=r_(al[..., 1] - l[..., 2], 3, 9), q=r_(l[..., 2] - al[..., 1], 3, 9))[modo]; ex = G((dv * r_(l[..., 0], 14, 28)).astype(np.float32), max(1, R / 16))[..., None]; l[..., 1:] += (al - l[..., 1:]) * .9 * ex
+            elif modo == 'w':                                                                  # parede: cor e brilho iguais aos da parede em volta, textura mantida
                 an = (dist > 1.35) & (dist < 2.1); rf = [float(np.median(l[..., i][an])) for i in range(3)]; b0 = G(l[..., 0], max(2, R / 9)); l[..., 0] += np.minimum(rf[0] * 1.04 - b0, 0) * .95; l[..., 1] = rf[1] + (l[..., 1] - G(l[..., 1], max(2, R / 9))) * .2; l[..., 2] = rf[2] + (l[..., 2] - G(l[..., 2], max(2, R / 9))) * .2
             elif modo in 'nb': es = (1 - r_(l[..., 0], 24, 42)) if modo == 'n' else np.ones_like(l[..., 0]); l[..., 1:] *= (1 - .88 * es)[..., None]; l[..., 0] *= 1 - .18 * es                                 # luz colorida em roupa escura
             else: ex = G(r_(np.hypot(l[..., 1] - ref[0], .6 * (l[..., 2] - ref[1])) * ((l[..., 1] > ref[0]) | (modo == 's')), 2, 8).astype(np.float32), R / 14)[..., None]; l[..., 1:] += (np.float32(ref) - l[..., 1:]) * .96 * ex; lo = cv2.medianBlur(l[..., 0].clip(0, 100).astype(np.uint8), max(5, int(R / 2)) | 1 if R < 250 else 125).astype(np.float32); l[..., 0] += np.minimum(lo - l[..., 0], 0) * (.7 if modo == 'c' else 0) * ex[..., 0]        # 's' = so a cor, para rosto
@@ -129,7 +132,7 @@ def passe(o, v, m, pm, luz=.55, ev=None, alvo=57., vestido=1., parede=1., fundo=
     if frente:
         wf = kF * frente; Y = A[..., 0]; li = np.where(Y > 8, ((Y + 16) / 116) ** 3, Y / 903.3) * 2 ** (wf * r_(Y, 1, 14) * (1 - .8 * r_(Y, 52, 80))); j = .55; li = np.where(li > j, j + (1 - j) * (1 - np.exp(-(li - j) / (1 - j))), li); N = np.where(li > .008856, 116 * np.cbrt(li) - 16, 903.3 * li); A[..., 0] = np.where(wf > 0, np.maximum(N, Y) * r_(Y, 0, 1) + Y * (1 - r_(Y, 0, 1)), Y); A[..., 1:] *= (np.clip(A[..., 0] / np.maximum(Y, 4), 1, 1.35) ** .7)[..., None]
     cr = np.hypot(A[..., 1], A[..., 2]); cs = np.where(cr > 23, 23 + (cr - 23) * .5, cr); A[..., 1:] *= (1 - up(pele) * (1 - cs / np.maximum(cr, 1)))[..., None]                       # pele de verdade: nem laranja, nem neon
-    fundo = max(.12, fundo - .14 * frente); fw = fundo * lF; Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 1.1 * fw * r_(A[..., 0], 6, 30)
+    fundo = max(.12, fundo - .14 * frente); fw = fundo * lF * (1 - r_(A[..., 0], 84, 96)); Y = A[..., 0]; Y = Y + (G(Y, 9 * k) - Y) * .45 * fw; A[..., 0] = Y * (1 - fw * (.35 + .65 * r_(Y, 4, 34))); A[..., 1:] *= (1 - .75 * fw)[..., None]; A[..., 1] += 1.1 * fw * r_(A[..., 0], 6, 30)
     pt = 1 - lF; cr = np.hypot(A[..., 1], A[..., 2]); A[..., 1:] *= (1 + .10 * pt * (1 - r_(cr, 26, 55)))[..., None]; A[..., 2] += 1.8 * r_(A[..., 0], 30, 75) * (.4 + .6 * pt); A[..., 0] += 2.2 * pt * r_(A[..., 0], 18, 45) * (1 - r_(A[..., 0], 62, 85))
     return (cv2.cvtColor(A.astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1) * 255 + .5).astype(np.uint8), (round(float(x), 2), round(float(c), 2), round(float(p), 3), round(f, 2), round(fc, 2), ev, 'wb', *wb, 'curva', round(curva, 2), 'veu', fz, round(prt), 'frente', round(frente, 2), 'rosto', lf and round(lf))
 if __name__ == '__main__':

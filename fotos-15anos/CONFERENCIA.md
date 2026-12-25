@@ -58,3 +58,11 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - **Vestido dela:** estava rosa-chiclete e a cor vazava para a roupa dos pais. Agora sai da cor original, só um pouco mais viva.
 - **Fotos posadas:** fundo escurece menos que na valsa, porque a decoração faz parte da foto.
 - Abertas depois dessa correção: 6871 (aura que eu criei em volta da moça: tirada), 6876 (moça da direita clareada), 6882, 6886 e 6899 (laser na parede), 6889, 6892 (laser no cabelo), 6894, 6900 (laser nas flores), 7129
+
+### Segunda leva (abertas uma a uma, com a original ao lado)
+- Boas sem retoque extra: 6902 6905 6907 6909 6917 6918 6924 6929 6935 6938 6949 6952 6953 6959 6970 6971 6980 6985
+- Laser retirado ou bem reduzido: 6908 (calça do pai), 6912 (paletó, sobra um verde bem fraco), 6921 (ombro e manga), 6928 e 6934 (ombro), 6930, 6939 e 6961 (saia), 6941 (testa), 6943 (tênis), 6946 e 6947 (cabelo branco), 6956 (pescoço), 6960 (testa), 6962 (ombro e saia), 6966 (pescoço), 6968 (testa e cabelo)
+- 6976, 6986 · quem está com o microfone estava no escuro: clareado
+- 6987, 6808 · lâmpada acesa ficava cinza ao escurecer o fundo: corrigido no motor, vale para todas
+- 6963, 6985, 6987 · suaves ou tremidas já na câmera
+- 6905 · luz verde da festa no vestido da mãe, igual à original; a decidir se tiro
