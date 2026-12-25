@@ -97,3 +97,7 @@ A máscara automática de "quem é o foco" está errada em várias (0707 pega co
 - 7270 · mancha clara no cilindro da mesa, da minha marcação: a mesa inteira passou a contar como foco
 - 7244 · riscos de luz no vestido já vieram da câmera (tremida)
 - Boas: 7281 7282 7286 7290 7293 7295 7296 7298 7299 7301 7303 7304 7305 7307 7308 7310
+- Boas: 7311 7314 7317 7324 7329 7330 7334 7335 7338 7339
+- 7320 7321 7322 7323 · plateia: metade das pessoas ficava no escuro; agora todas contam como foco
+- 7326 7327 · mesa do bolo marcada pela metade: corrigida
+- 7335 · desfocada já na câmera
