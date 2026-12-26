@@ -1,7 +1,7 @@
 """O que e cada coisa na foto (SegFormer-B5 treinado em cenas ADE20K): parede, pessoa, teto, piso, mesa...  Roda local, a foto nao sai daqui.
 uso: cenario.py <fotos> <saida> nomes...   grava <nome>.npy com probabilidades [parede, pessoa, teto/viga, piso, planta] em 1/4 do tamanho 1600"""
 import numpy as np, cv2, os, sys, onnxruntime as ort
-from PIL import Image
+from PIL import Image, ImageOps
 G = dict(parede=[0, 1, 25, 8, 14, 32], pessoa=[12], teto=[5, 42, 93], piso=[3, 28, 6, 11, 52, 9, 13, 29], planta=[4, 17, 66, 72])
 _s = None
 def sessao():
@@ -16,4 +16,4 @@ if __name__ == '__main__':
     e, sd, *so = sys.argv[1:]; os.makedirs(sd, exist_ok=True)
     for n in so:
         if os.path.exists(f'{sd}/{n[:-4]}.npy'): continue
-        i = Image.open(f'{e}/{n}'); i.draft('RGB', (1600, 1600)); p, _ = cena(np.asarray(i.convert('RGB'))); np.save(f'{sd}/{n[:-4]}.npy', p.astype(np.float16)); print(n, flush=True)
+        i = Image.open(f'{e}/{n}'); i.draft('RGB', (1600, 1600)); p, _ = cena(np.asarray(ImageOps.exif_transpose(i).convert('RGB'))); np.save(f'{sd}/{n[:-4]}.npy', p.astype(np.float16)); print(n, flush=True)
