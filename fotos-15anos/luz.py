@@ -34,6 +34,9 @@ RECEITA = {
  '7324': dict(fundo=(-.75, 1.), sombra=Q, luzes=[[.17, .84, .22, .30, VELA, 0, 0, 0, .60, 1.7]], contra=[.12, .74, 2.0, VELA], ev=.08),                                                                               # luz de vela vinda do bolo
  '7382': dict(fundo=(-.55, 1.), sombra=(.5, .5), luzes=[[.47, -.04, .09, .45, OURO, 5, 90, 62, .7]], contra=[.47, -.2, 1.4, OURO], poca=[.42, .66, .36, .20, .55, OURO], ev=.10),                      # luminaria sobre a mesa
  '7129': dict(fundo=(-.55, .9), sombra=(0, -4), luzes=[[.70, .42, .26, .25, OURO, 0, 0, 0, .8, 2.0]], contra=[1., .08, 2.0, OURO], poca=[.50, .95, .30, .06, .9, OURO], ev=.10),
+ # 26/12: dela sozinha, no nivel da 7399 (a luz do lugar vira o clima da foto inteira)
+ '7400': dict(fundo=(.05, 1.1), sombra=N, luzes=[[.722, .332, .10, .72, AMBAR, 6, 150, 230, .34]], nevoa=[.030, (.14, .28, 1), -.2, .55], contra=[.95, .25, 2.4, AMBAR], ev=-.04),
+ '7373': dict(fundo=(.25, 1.05), sombra=N, luzes=[[.088, .682, .13, .95, AMBAR, 0, 0, 0, .85]], nevoa=[.028, (.16, .34, 1), -.1, .60], contra=[.0, .55, 2.4, AMBAR], ev=-.04),
  # retratos: a ideia e o enquadramento fechado no gesto e o lugar mais escuro; nada foi acrescentado
  '6894': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.094, 0.15, 0.761, 0.95]),
  '6902': dict(fundo=(-.70, .85), sombra=Q, luzes=[], contra=[.5, -.2, 0., VELA], ev=.10, corte=[0.0, 0.244, 0.907, 1.0]),
