@@ -350,3 +350,4 @@ em pessoa solo, lembra de todas as regras?"
 - Pedido: animado, "algo mais especial, quero algo realmente bom". No meio do trabalho: **"não precisa copiar o layout do flyer de divulgação, porque nem por profissional ele foi feito"** → layout próprio.
 - Conceito: a virada como luz nascendo na noite. ESPERANÇA nasce da água junto com o sol, fogos simulados refletem na água e acendem o ouro.
 - **Vai em parede branca, projetor BenQ de 3600 lumens**: preto vira cinza, então letra e fogo claros e grossos. O modo `parede` do script simula isso.
+- **"Fogos não sei, chama atenção demais pro projetor"** → fogos desligados (`FOGOS = False`). Ficam amanhecer, água, estrelas e luzinhas lentas. Regra: tela que fica atrás do culto se mexe devagar e não disputa com quem prega.
