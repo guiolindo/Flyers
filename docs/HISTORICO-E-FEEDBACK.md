@@ -345,3 +345,8 @@ em pessoa solo, lembra de todas as regras?"
 - Pedido a partir do print do flyer da Regiane (célula): "banner de projetor com fundo preto ou algum detalhe".
 - Fundo preto, identidade do flyer (ouro, fita "culto", coroa, rabisco de pincel); só título, versículo e referência (sem hora/endereço no telão).
 - O flyer dela traz "Colossenes": na tela foi corrigido para **Colossenses 3:16**. v1 saiu sem logo (o flyer não tem) → Guilherme: **"Faltou a logo da igreja"**. v2 com a IPDA oficial. Regra: projetor de culto sempre leva a logo. v3: logo **no meio, embaixo** (preferência dele).
+
+### 27/12 — Projetor animado "Vigília da Esperança" (qui 31/12, 22h) — `projetor/vigilia-esperanca/banner.py`
+- Pedido: animado, "algo mais especial, quero algo realmente bom". No meio do trabalho: **"não precisa copiar o layout do flyer de divulgação, porque nem por profissional ele foi feito"** → layout próprio.
+- Conceito: a virada como luz nascendo na noite. ESPERANÇA nasce da água junto com o sol, fogos simulados refletem na água e acendem o ouro.
+- **Vai em parede branca, projetor BenQ de 3600 lumens**: preto vira cinza, então letra e fogo claros e grossos. O modo `parede` do script simula isso.
