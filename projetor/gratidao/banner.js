@@ -14,7 +14,8 @@ function pincel(pts, larg, cor, n = 46, seco = .5) {
   return o;
 }
 let po = ''; for (let i = 0; i < 230; i++) { const lado = rnd() < .5, x = lado ? rnd() ** 1.6 * 620 : 1920 - rnd() ** 1.6 * 620, y = lado ? 1080 - rnd() ** 1.5 * 620 : rnd() ** 1.5 * 620; po += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.6 + rnd() ** 4 * 2.6).toFixed(1)}" fill="#ffc64a" opacity="${(.15 + .55 * rnd()).toFixed(2)}"/>`; }
-const T = { x: 250, y: 742, w: 1420 };                    // título: linha de base e largura
+const LOGO = require('fs').readFileSync(__dirname + '/../../assets/logo-ipda-oficial.png').toString('base64');   // IPDA oficial, com borda
+const T = { x: 250, y: 700, w: 1420 };                    // título: linha de base e largura
 const html = `<!doctype html><meta charset=utf8><style>*{margin:0}body{background:#000;width:1920px;height:1080px;overflow:hidden}svg{position:absolute;inset:0}</style>
 <svg width=1920 height=1080 viewBox="0 0 1920 1080"><defs>
 <linearGradient id=ouro x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#FFD257"/><stop offset=.30 stop-color="#FFB81E"/><stop offset=.52 stop-color="#D98A0A"/><stop offset=.66 stop-color="#F2A413"/><stop offset=1 stop-color="#FFC63C"/></linearGradient>
@@ -27,8 +28,8 @@ const html = `<!doctype html><meta charset=utf8><style>*{margin:0}body{backgroun
 <g id=tit filter="url(#grao)"><text id=t x="${T.x}" y="${T.y}" font-family="Anton" font-size=470 fill="url(#ouro)">GRATIDAO</text></g>
 <g id=til></g><g id=coroa></g>
 <g id=fita filter="url(#som)"></g>
-<text id=v x="${T.x}" y=846 font-family="Oswald" font-weight=500 font-size=74 fill="#FFF6E4">“cantem com gratidão a Deus em seu coração”</text>
-<g id=ref></g></svg>`;
+<text id=v x="${T.x}" y=804 font-family="Oswald" font-weight=500 font-size=74 fill="#FFF6E4">“cantem com gratidão a Deus em seu coração”</text>
+<image href="data:image/png;base64,${LOGO}" x=262 y=846 height=150 /><g id=ref></g></svg>`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
@@ -49,7 +50,7 @@ const html = `<!doctype html><meta charset=utf8><style>*{margin:0}body{backgroun
   await p.evaluate(([til, cor, fita]) => { til && (document.getElementById('til').innerHTML = til); document.getElementById('coroa').innerHTML = cor; document.getElementById('fita').innerHTML = fita; }, [til, cor, fita]);
   // versículo na largura do título; referência em pincelada à direita
   await p.evaluate(T => { const v = document.getElementById('v'); v.setAttribute('font-size', 74 * T.w / v.getComputedTextLength()); }, T);
-  s = 33; const x1 = T.x + T.w; const ref = pincel([[x1 - 440, 934], [x1 - 220, 927], [x1 + 6, 921]], 84, '#B87006', 70, .30) + `<text x="${x1 - 216}" y=946 text-anchor=middle font-family="Oswald" font-weight=600 font-size=50 fill="#fff">Colossenses 3:16</text>`;
+  s = 33; const x1 = T.x + T.w; const ref = pincel([[x1 - 440, 892], [x1 - 220, 885], [x1 + 6, 879]], 84, '#B87006', 70, .30) + `<text x="${x1 - 216}" y=904 text-anchor=middle font-family="Oswald" font-weight=600 font-size=50 fill="#fff">Colossenses 3:16</text>`;
   await p.evaluate(r => document.getElementById('ref').innerHTML = r, ref);
   await p.screenshot({ path: process.argv[2] }); await b.close();
 })();
