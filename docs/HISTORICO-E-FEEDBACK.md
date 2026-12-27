@@ -351,3 +351,4 @@ em pessoa solo, lembra de todas as regras?"
 - Conceito: a virada como luz nascendo na noite. ESPERANÇA nasce da água junto com o sol, fogos simulados refletem na água e acendem o ouro.
 - **Vai em parede branca, projetor BenQ de 3600 lumens**: preto vira cinza, então letra e fogo claros e grossos. O modo `parede` do script simula isso.
 - **"Fogos não sei, chama atenção demais pro projetor"** → fogos desligados (`FOGOS = False`). Ficam amanhecer, água, estrelas e luzinhas lentas. Regra: tela que fica atrás do culto se mexe devagar e não disputa com quem prega.
+- **"Mas é legível? Está um pouco confuso"** → brilho atrás das letras, raios, estrelas e reflexo reduzidos; sem luzes de cidade; "VIGÍLIA DA" maior, creme e com menos espaço entre letras; sombra escura isolando o título.

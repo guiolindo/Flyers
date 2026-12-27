@@ -28,7 +28,7 @@ def titulo():
     for i, k in enumerate(P): x += kern.get(i, 0); d.text((x * SS, (HZ + 5) * SS), k, font=c, fill=255, anchor='ls'); X.append(x); x += d.textlength(k, font=c) / SS + tr
     return np.asarray(im.resize((W, H), Image.LANCZOS)).astype(f32) / 255, X, x
 TIT, TX, TF = titulo(); print('titulo', [round(i) for i in TX], round(TF), file=sys.stderr) if __name__ == '__main__' else 0
-SCR, SX, SF = linha([('VIGÍLIA DA', peso(F('Cinzel', 90 * SS), 900), 0)], 960, 408, 32); ARC = np.zeros_like(SCR); SUB = np.zeros_like(SCR)
+SCR, SX, SF = linha([('VIGÍLIA DA', peso(F('Cinzel', 104 * SS), 900), 0)], 960, 402, 16); ARC = np.zeros_like(SCR); SUB = np.zeros_like(SCR)
 mo = lambda s, w: peso(ImageFont.truetype('/root/.local/share/fonts/Montserrat[wght].ttf', s * SS), w)
 INFO = [linha(p, 960, 884, 5)[0] for p in ([('31 DE DEZEMBRO  ·  22H', mo(54, 800), 0)], [('PRELETOR  ', mo(40, 700), 0), ('PB. CARLOS ALEXANDRE', mo(54, 800), 0)], [('DIRIGENTE  ', mo(40, 700), 0), ('PR. JOSÉ MARCOS', mo(54, 800), 0)])]
 lg = Image.open(f'{RZ}/assets/logo-ipda-oficial.png').convert('RGBA'); lh = 142; lg = np.asarray(lg.resize((round(lg.width * lh / lg.height), lh), Image.LANCZOS)).astype(f32) / 255; LX, LY = 960 - lg.shape[1] // 2, 914
@@ -36,8 +36,8 @@ def relevo(m, b):
     d = cv2.distanceTransform((m > .5).astype(np.uint8), 2, 5); h = np.sqrt(np.clip(1 - (1 - np.clip(d / b, 0, 1)) ** 2, 0, 1)).astype(f32); h = cv2.GaussianBlur(h, (0, 0), 1.3) * b * .55; nx, ny = -cv2.Sobel(h, 5, 1, 0) / 8 * 2, -cv2.Sobel(h, 5, 0, 1) / 8 * 2; l = np.sqrt(nx ** 2 + ny ** 2 + 1); return nx / l, ny / l, 1 / l
 MET = np.maximum(np.maximum(TIT, SCR), ARC); ys, ye = 298, HZ + 76; q = np.s_[ys:ye]; n1, n2 = relevo(TIT, 13), relevo(np.maximum(SCR, ARC), 4); sel = (np.maximum(SCR, ARC) > TIT)[..., None]; NRM = np.where(sel, np.dstack(n2), np.dstack(n1)).astype(f32)[q]
 RAMP = np.array([[0, .10, .035, .004], [.22, .36, .15, .022], [.38, 1.0, .60, .13], [.50, 1.45, .98, .30], [.68, 1.7, 1.38, .70], [.80, .95, .58, .15], [1, .55, .26, .04]], f32); mt = np.random.default_rng(3).normal(0, 1, (ye - ys, W)).astype(f32); GRAO = cv2.GaussianBlur(mt, (0, 0), 1.) * .035 + cv2.GaussianBlur(cv2.resize(mt, (W, ye - ys)), (0, 0), sigmaX=60, sigmaY=.8) * .25
-SB1, SB2 = .62 * np.clip(G(TIT, 9) * 2.2, 0, 1), .60 * np.clip(G(SCR, 22) * 3., 0, 1)
-def sombra(t): return np.clip(1 - SB1 * (1. if t >= 0 else float(r_(t, -3.7, -2.9))) - SB2 * (1. if t >= 0 else float(r_(t, -3.8, -2.6))), .16, 1)[..., None]
+SB1, SB2 = .86 * np.clip(G(TIT, 16) * 2.6, 0, 1), .85 * np.clip(G(SCR, 26) * 3.4, 0, 1)
+def sombra(t): return np.clip(1 - SB1 * (1. if t >= 0 else float(r_(t, -3.7, -2.9))) - SB2 * (1. if t >= 0 else float(r_(t, -3.8, -2.6))), .07, 1)[..., None]
 def metal(t, flashes):
     """ouro: reflexo do ceu (rampa) + duas luzes passando + clarao dos fogos vindo do lado certo"""
     nx, ny, nz = NRM[..., 0], NRM[..., 1], NRM[..., 2]; X, Y = xx[q], yy[q]; v = .475 - .46 * ny + .10 * nx + GRAO + .05 * np.sin(X / 210 + 2 * np.pi * t / 16) - .13 * np.sin((Y - 478) / 175 * np.pi * 1.15) * (Y > 438)
@@ -48,7 +48,7 @@ def metal(t, flashes):
     c += (np.exp(-((X - 960) / 560) ** 2) * np.clip(-nz * 0 + (1 - nz) * 2.2, 0, 1) * .55)[..., None] * CLARO        # sol atras: a quina das letras do meio acende
     for bx, by, f, col in flashes:
         dx, dy = bx - X, by - Y; l = np.sqrt(dx * dx + dy * dy + 260 ** 2); c += (np.clip((nx * dx + ny * dy + nz * 260) / l, 0, 1) ** 2 * f * .5 * np.exp(-l / 900))[..., None] * col
-    return c
+    return np.where(sel[q], c * 0 + f32([1.5, 1.38, 1.12]) * (.86 + .14 * nz[..., None]), c)
 # ---------------------------------------------------------------- fogos
 g = np.random.default_rng(2027)
 def esfera(n, g): z = g.uniform(-1, 1, n); a = g.uniform(0, 2 * np.pi, n); r = np.sqrt(1 - z * z); return np.c_[r * np.cos(a), r * np.sin(a)].astype(f32)
@@ -88,16 +88,16 @@ def fogos(t):
         q = r_(ts / vd, .0, .6)[..., None]; C = e['cor'] * (1 - .55 * q) + AMBAR * .55 * q; C = C + (np.exp(-ts * 7))[..., None] * f32([.6, .7, .8]); C = np.broadcast_to(C, I.shape + (3,)); ponta(b, X.ravel(), Y.ravel(), (I[..., None] * C).reshape(-1, 3).astype(f32)); fl.append((e['x'], e['y'], float(np.exp(-a * 2.6) * r_(a, -.02, .05) * (e['v'] / 520)), e['cor']))
     b = b.astype(f32); b = b * .5 + G(b, 1.5) * 4.6 + G(b, 5) * 2.4 + G(b, 24) * 1.7; return b, fl
 # ---------------------------------------------------------------- ceu, horizonte, agua
-ga = np.random.default_rng(12); NE = 420; EX, EY = ga.uniform(0, W, NE).astype(f32), (ga.uniform(0, 1, NE) ** 1.25 * (HZ - 70)).astype(f32); EB, EP, EV = ga.uniform(0, 1, NE) ** 5 * 1.6 + .10, ga.uniform(0, 6.28, NE), ga.integers(5, 26, NE)
+ga = np.random.default_rng(12); NE = 170; EX, EY = ga.uniform(0, W, NE).astype(f32), (ga.uniform(0, 1, NE) ** 1.25 * (HZ - 70)).astype(f32); EB, EP, EV = ga.uniform(0, 1, NE) ** 5 * 1.6 + .10, ga.uniform(0, 6.28, NE), ga.integers(5, 26, NE)
 xs = np.arange(W); mor = lambda a, b, c, s: (a + b * np.sin(xs / 310 + s) + c * np.sin(xs / 127 + s * 2.1) + 3 * np.sin(xs / 41 + s)).astype(f32); M1, M2 = mor(34, 15, 7, 1.2), mor(16, 7, 5, 4.)
 SERRA1, SERRA2 = r_(yy, (HZ - M1) - 1.2, (HZ - M1) + 1.2) * (yy < HZ), r_(yy, (HZ - M2) - 1.2, (HZ - M2) + 1.2) * (yy < HZ)
 NC = 190; CX = np.concatenate([ga.normal(300, 210, NC // 2), ga.normal(1610, 230, NC // 2)]).clip(3, W - 4).astype(f32); CY = (HZ - 2 - ga.uniform(0, .75, NC) * M2[CX.astype(int)]).astype(f32); CB = ga.uniform(.15, 1., NC) ** 2; CP = ga.uniform(0, 6.28, NC); CC = np.where(ga.uniform(0, 1, NC)[:, None] < .8, CHAMP, f32([.8, .9, 1]))
 ANG = np.arctan2(HZ + 30 - yy, xx - 960); DIST = np.hypot((xx - 960) / 1.5, HZ - yy)
-NP = 120; PX, PY, PV, PR, PF = ga.uniform(0, W, NP), ga.uniform(0, HZ + 200, NP), ga.integers(1, 3, NP), ga.uniform(.5, 1, NP) ** 2 * 3.4, ga.uniform(0, 6.28, NP)
+NP = 46; PX, PY, PV, PR, PF = ga.uniform(0, W, NP), ga.uniform(0, HZ + 200, NP), ga.integers(1, 3, NP), ga.uniform(.5, 1, NP) ** 2 * 3.4, ga.uniform(0, 6.28, NP)
 def ceu(t, ab):
     w = 2 * np.pi / T; s = np.zeros((H, W, 3), f32); h = (HZ - yy) / HZ; s += (np.clip(1 - h, 0, 1) ** 1.5 * .060)[..., None] * f32([.10, .26, 1.]); resp = 1 + .10 * np.sin(w * 3 * t) + .05 * np.sin(w * 7 * t)
-    s += (np.exp(-(((xx - 960) / 980) ** 2 + ((HZ - yy) / 120) ** 2)) * .52 * resp * ab)[..., None] * OURO + (np.exp(-(((xx - 960) / 430) ** 2 + ((HZ - yy) / 60) ** 2)) * 1.25 * resp * ab)[..., None] * f32([1, .72, .38]) + (np.exp(-(((xx - 960) / 1500) ** 2 + ((HZ - yy) / 250) ** 2)) * .035 * ab)[..., None] * AMBAR
-    ra = .5 + .25 * np.sin(ANG * 17 + w * 2 * t) + .25 * np.sin(ANG * 29 - w * 3 * t + 1); s += (np.clip(ra, 0, 1) ** 2.2 * np.exp(-DIST / 330) * .42 * ab)[..., None] * f32([1, .60, .27])                 # raios do amanhecer
+    s += (np.exp(-(((xx - 960) / 980) ** 2 + ((HZ - yy) / 120) ** 2)) * .34 * resp * ab)[..., None] * OURO + (np.exp(-(((xx - 960) / 430) ** 2 + ((HZ - yy) / 60) ** 2)) * .40 * resp * ab)[..., None] * f32([1, .72, .38]) + (np.exp(-(((xx - 960) / 1500) ** 2 + ((HZ - yy) / 250) ** 2)) * .035 * ab)[..., None] * AMBAR
+    ra = .5 + .25 * np.sin(ANG * 17 + w * 2 * t) + .25 * np.sin(ANG * 29 - w * 3 * t + 1); s += (np.clip(ra, 0, 1) ** 2.2 * np.exp(-DIST / 330) * .15 * ab)[..., None] * f32([1, .60, .27])                 # raios do amanhecer
     b = np.zeros((H, W, 3), np.float64); br = EB * (.62 + .38 * np.sin(EP + w * EV * t)) * np.clip((HZ - EY) / 330, 0, 1); ponta(b, EX, EY, (br[:, None] * f32([.95, .96, 1])).astype(f32)); s += (G(b.astype(f32), 1.2) * 4.2); return s
 def poeira(t):
     w = 2 * np.pi / T; b = np.zeros((H, W, 3), np.float64); y = (PY - t / T * PV * (HZ + 260)) % (HZ + 260) - 40; x = (PX + 26 * np.sin(w * 3 * t + PF)) % W; f = np.clip(y / 160, 0, 1) * (.45 + .55 * np.sin(w * 6 * t + PF * 3)) ; ponta(b, x, y, (np.clip(f, 0, 1) * PR)[:, None] * CHAMP * 1.3); b = b.astype(f32); return G(b, 1.9) * 7 + G(b, 7) * 9
@@ -105,21 +105,21 @@ CDX = TX[7] + 100; wy = np.clip(yy[HZ:] - HZ, 0, None); wx = xx[HZ:]
 def agua(s, t):
     w = 2 * np.pi / T; p = 1 / (1 + wy / 34); a = np.sin(wx * .020 * (p + .25) * 2.2 + wy * .33 * (p + .12) * 2.4 + w * 22 * t) + .7 * np.sin(-wx * .034 * (p + .2) * 2 + wy * .52 * (p + .12) * 2 - w * 31 * t + 2) + .5 * np.sin(wx * .011 + wy * .9 * (p + .1) * 1.6 + w * 43 * t + 4)
     ds = np.hypot(wx - CDX, (wy - 52) * 3.1); a = a + 2.4 * np.sin(ds * .105 - w * 40 * t) * np.exp(-ds / 95) * r_(ds, 16, 40) * (1. if t >= 0 else float(r_(t, -3.1, -2.3)))                 # a cedilha toca a agua: aneis
-    mx = wx + a * (1.2 + wy * .036); my = HZ - 2 - wy * (1.18 + wy * .0014) + a * (.9 + wy * .050); r = cv2.remap(s, mx.astype(f32), np.clip(my, 0, HZ - 1).astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); r = cv2.GaussianBlur(r, (0, 0), sigmaX=2.2, sigmaY=1.1); br = np.clip(.62 + .30 * a, .12, 1.5) * (1.05 * np.exp(-wy / 190) + .03); return r * br[..., None] * f32([.96, .95, 1.02])
+    mx = wx + a * (1.2 + wy * .036); my = HZ - 2 - wy * (1.18 + wy * .0014) + a * (.9 + wy * .050); r = cv2.remap(s, mx.astype(f32), np.clip(my, 0, HZ - 1).astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); r = cv2.GaussianBlur(r, (0, 0), sigmaX=2.2, sigmaY=1.1); br = np.clip(.62 + .30 * a, .12, 1.5) * (.34 * np.exp(-wy / 85) + .012); return r * br[..., None] * f32([.96, .95, 1.02])
 LUGAR = np.clip(1 - .72 * np.exp(-((xx - 960) / 560) ** 4 - ((yy - 878) / 46) ** 4) - .55 * np.exp(-((xx - 960) / 150) ** 4 - ((yy - (LY + lh / 2)) / 90) ** 4), .2, 1)[HZ:, :, None]
 def quadro(t):
     SOMBRA = sombra(t); ab = 1. if t >= 0 else .06 + .94 * float(r_(t, -6.6, -2.2)); en = 1. if t >= 0 else float(r_(t, -9, -7.8)); s = ceu(t, ab); fg, fl = fogos(t)
     cl = sum(f * r_(1 - np.hypot(xx - x, yy - y) / 900, 0, 1)[..., None] * c for x, y, f, c in fl) if fl else 0; s = s + cl * .030                                     # clarao na nevoa
-    s = s * (1 - SERRA1[..., None] * .96) + (SERRA1 * .0035 * ab)[..., None] * CHAMP; fz = fg * (1 - SERRA1[..., None]) * (.25 + .75 * SOMBRA) ; s = s * (.45 + .55 * SOMBRA) + fz; s = s * (1 - SERRA2[..., None] * .97)
-    b = np.zeros((H, W, 3), np.float64); w = 2 * np.pi / T; ponta(b, CX, CY, (CB * (.8 + .2 * np.sin(CP + w * 20 * t)))[:, None] * CC * 1.7); b = b.astype(f32); s += G(b, .9) * 2 + G(b, 5) * 1.6
+    s = s * (1 - SERRA1[..., None] * .96) + (SERRA1 * .0035 * ab)[..., None] * CHAMP; fz = fg * (1 - SERRA1[..., None]) * (.25 + .75 * SOMBRA) ; s = s * SOMBRA + fz; s = s * (1 - SERRA2[..., None] * .97)
+    b = np.zeros((H, W, 3), np.float64); w = 2 * np.pi / T; ponta(b, CX, CY, (0 * CB * (.8 + .2 * np.sin(CP + w * 20 * t)))[:, None] * CC * 1.7); b = b.astype(f32); s += G(b, .9) * 2 + G(b, 5) * 1.6
     # titulo
     X, Y = xx[q], yy[q]; m = metal(t, fl); at, asc, aar = TIT[q], SCR[q], ARC[q]; ga_ = 0
     if t < 0:                                                                                          # o titulo nasce da agua como o sol; depois "VIGILIA DA" acende letra a letra
         sobe = int(round(262 * (1 - float(r_(t, -6.3, -2.9)) ** .85))); tt = np.zeros_like(TIT[q]); n_ = HZ - ys; tt[sobe:n_] = TIT[ys:HZ][:n_ - sobe] if sobe < n_ else 0; mm = m.copy(); mm[sobe:n_] = m[:n_ - sobe] if sobe < n_ else 0
         ced = float(r_(t, -3.1, -2.7)); tt[n_:] = TIT[HZ:ye] * ced; br = np.exp(-(HZ - Y) / 60) * np.exp(-max(t + 3.2, 0) * 1.6) * r_(t, -6.4, -5.6); at = tt; m = np.where(Y[..., None] > 413, mm, m) + br[..., None] * CLARO * 1.3
         px = SX[0] - 40 + (t + 3.9) / 1.5 * (SF - SX[0] + 160); asc = asc * r_(px - X, 0, 90); m = m + (np.exp(-((px - X - 50) / 46) ** 2) * (asc > 0))[..., None] * CLARO * 1.8
-    al = np.maximum(np.maximum(at, asc), aar)[..., None]; tl = np.zeros((H, W, 3), f32); tl[q] = m * al; halo = G(tl, 14) * .14 + G(tl, 70) * .16; s = s + halo * (1 - .0); A = np.zeros((H, W, 1), f32); A[q] = al; so_t = A * (yy > 428)[..., None]; refl = s * (1 - so_t) + tl * (yy > 428)[..., None]; s = s * (1 - A) + tl
-    po = poeira(t) * en; s += po; refl += po
+    al = np.maximum(np.maximum(at, asc), aar)[..., None]; tl = np.zeros((H, W, 3), f32); tl[q] = m * al; halo = G(tl, 70) * .06; s = s + halo * (1 - .0); A = np.zeros((H, W, 1), f32); A[q] = al; so_t = A * (yy > 428)[..., None]; refl = s * (1 - so_t) + tl * (yy > 428)[..., None]; s = s * (1 - A) + tl
+    po = poeira(t) * en * SOMBRA ** 1.5; s += po; refl += po
     wa = agua(refl, t); s[HZ:] = wa * LUGAR; s[HZ - 1:HZ + 2] += (np.exp(-((xx[HZ - 1:HZ + 2] - 960) / 620) ** 2) * .30 * ab)[..., None] * CHAMP * (1 - A[HZ - 1:HZ + 2])
     s[HZ:ye] = s[HZ:ye] * (1 - A[HZ:ye]) + tl[HZ:ye]
     u = t % 16 if t >= 0 else 0.; vis = [1 - r_(u, 7.2, 7.8) + r_(u, 15.4, 16.), r_(u, 7.8, 8.4) * (1 - r_(u, 11.2, 11.8)), r_(u, 11.8, 12.4) * (1 - r_(u, 14.8, 15.4))]; vI = 1. if t >= 0 else float(r_(t, -2.3, -1.3))
