@@ -118,7 +118,7 @@ def quadro(t):
         sobe = int(round(262 * (1 - float(r_(t, -6.3, -2.9)) ** .85))); tt = np.zeros_like(TIT[q]); n_ = HZ - ys; tt[sobe:n_] = TIT[ys:HZ][:n_ - sobe] if sobe < n_ else 0; mm = m.copy(); mm[sobe:n_] = m[:n_ - sobe] if sobe < n_ else 0
         ced = float(r_(t, -3.1, -2.7)); tt[n_:] = TIT[HZ:ye] * ced; br = np.exp(-(HZ - Y) / 60) * np.exp(-max(t + 3.2, 0) * 1.6) * r_(t, -6.4, -5.6); at = tt; m = np.where(Y[..., None] > 413, mm, m) + br[..., None] * CLARO * 1.3
         px = SX[0] - 40 + (t + 3.9) / 1.5 * (SF - SX[0] + 160); asc = asc * r_(px - X, 0, 90); m = m + (np.exp(-((px - X - 50) / 46) ** 2) * (asc > 0))[..., None] * CLARO * 1.8
-    al = np.maximum(np.maximum(at, asc), aar)[..., None]; tl = np.zeros((H, W, 3), f32); tl[q] = m * al; halo = G(tl, 70) * .13; s = s + halo * (1 - .0); A = np.zeros((H, W, 1), f32); A[q] = al; so_t = A * (yy > 428)[..., None]; refl = s * (1 - so_t) + tl * (yy > 428)[..., None]; s = s * (1 - A) + tl
+    al = np.maximum(np.maximum(at, asc), aar)[..., None]; tl = np.zeros((H, W, 3), f32); tl[q] = m * al; halo = G(tl, 70) * .13; s = s + halo * (1 - .0); A = np.zeros((H, W, 1), f32); A[q] = al; so_t = A * (yy > 428)[..., None]; refl = G(s * (1 - .55 * so_t) + tl * .17 * (yy > 428)[..., None], 2.5); s = s * (1 - A) + tl
     po = poeira(t) * en * SOMBRA ** 1.5; s += po; refl += po
     wa = agua(refl, t); s[HZ:] = wa * LUGAR; s[HZ - 1:HZ + 2] += (np.exp(-((xx[HZ - 1:HZ + 2] - 960) / 620) ** 2) * .30 * ab)[..., None] * CHAMP * (1 - A[HZ - 1:HZ + 2])
     s[HZ:ye] = s[HZ:ye] * (1 - A[HZ:ye]) + tl[HZ:ye]
