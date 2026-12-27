@@ -29,7 +29,7 @@ const html = `<!doctype html><meta charset=utf8><style>*{margin:0}body{backgroun
 <g id=til></g><g id=coroa></g>
 <g id=fita filter="url(#som)"></g>
 <text id=v x="${T.x}" y=804 font-family="Oswald" font-weight=500 font-size=74 fill="#FFF6E4">“cantem com gratidão a Deus em seu coração”</text>
-<image href="data:image/png;base64,${LOGO}" x=262 y=846 height=150 /><g id=ref></g></svg>`;
+<image href="data:image/png;base64,${LOGO}" x=883 y=882 width=154 height=150 /><g id=ref></g></svg>`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
