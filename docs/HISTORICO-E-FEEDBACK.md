@@ -354,3 +354,4 @@ em pessoa solo, lembra de todas as regras?"
 - **"Mas é legível? Está um pouco confuso"** → brilho atrás das letras, raios, estrelas e reflexo reduzidos; sem luzes de cidade; "VIGÍLIA DA" maior, creme e com menos espaço entre letras; sombra escura isolando o título.
 - Versão limpa: **"aí está meio fraco, tem que achar o meio termo"** → luz, raios e reflexo de volta a uns 60% da primeira, mantendo "VIGÍLIA DA" branca e a sombra justa em volta das letras.
 - **"O reflexo está muito forte"** → reflexo das letras caiu para ~1/6 e desfocado; na água fica a luz do amanhecer.
+- Vídeos finais: `saida/vigilia_1-abertura_9s.mp4` e `vigilia_2-continuo_48s.mp4` (emendas conferidas em quadro bruto). Aguardando teste no projetor.
