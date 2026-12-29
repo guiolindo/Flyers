@@ -49,9 +49,10 @@ def neon(t):
     return b, I
 def disco(r): k = int(r) + 1; y, x = np.mgrid[-k:k + 1, -k:k + 1]; a = np.maximum(np.abs(x) * .866 + np.abs(y) * .5, np.abs(y)); d = np.clip(r - a + .5, 0, 1).astype(f32); d *= .75 + .5 * (a > r * .8); return d / d.sum()
 yy, xx = np.mgrid[0:H, 0:W].astype(f32); CHAO = np.clip((yy - 868) / 150, 0, 1)[..., None] ** .8
-import cena; _fm = 1500 + 330 * np.interp(np.arange(H), np.linspace(0, H, 28), np.random.default_rng(8).uniform(0, 1, 28)); RAB = (np.clip((_fm[:, None] - np.arange(W)[None]) / 900, 0, 1) ** 1.6).astype(f32)[..., None]; BO = cena.borda(A); LG = cena.logo()
+import cena; BO = cena.borda(A); LG = cena.logo()
 def quadro(t):
-    j = int(round(t * FPS)); F = lin(f'{P}/F{j:04d}.jpg') * cena.CEU * (S(t, 1.06, 1.14) - S(t, 1.62, 1.72) + S(t, 2.08, 2.16)); X = np.zeros((H, W, 3), f32)
+    km = S(t, 6.7, 8.5); mx = lambda m: cena.mistura(m, km)          # a mascara da borda so entra quando a cena final assenta (Guilherme: 'na animacao nao precisa')
+    j = int(round(t * FPS)); F = lin(f'{P}/F{j:04d}.jpg') * mx(cena.CEU) * (S(t, 1.06, 1.14) - S(t, 1.62, 1.72) + S(t, 2.08, 2.16)); X = np.zeros((H, W, 3), f32)
     r_ = 0.
     if t < 1.2:                                                                                                          # a brasa cai ate o pavio
         z = lambda s: (PAV[0] + 250 * (1 - s) ** 1.6 + 22 * np.sin(s * 7) * (1 - s), -30 + (PAV[1] + 30) * s ** 1.7); u = np.clip((t - .30) / .78, 0, 1)
@@ -61,27 +62,27 @@ def quadro(t):
     if t > 2.4 and t < 6.8:
         N, I = neon(t)
         if 5.0 < t < 5.5:                                                                                                    # a luz estica para o lado e volta
-            u = (t - 5.0) / .5; xc = int(np.interp(u, [0, .16, .55, 1], [1720, 700, 860, 1760])); f = np.sin(np.pi * np.clip(u * 1.02, 0, 1)) ** .5; j0, j1 = max(xc - 130, 0), xc + 20; tira = np.minimum(np.quantile(N[:, j0:j1:2], .62, axis=1, keepdims=True), 1.2).astype(f32); N[:, xc:] = np.maximum(N[:, xc:] * (1 - f), cv2.GaussianBlur(tira, (1, 5), .9) * 1.5 * f * RAB[:, xc:])
+            u = (t - 5.0) / .5; xc = int(np.interp(u, [0, .16, .55, 1], [1720, 700, 860, 1760])); f = np.sin(np.pi * np.clip(u * 1.02, 0, 1)) ** .5; j0, j1 = max(xc - 130, 0), xc + 20; tira = np.minimum(np.quantile(N[:, j0:j1:2], .62, axis=1, keepdims=True), 1.2).astype(f32); N[:, xc:] = np.maximum(N[:, xc:] * (1 - f), cv2.GaussianBlur(tira, (1, 5), .9) * 1.5 * f * np.linspace(1, .55, W - xc)[None, :, None].astype(f32))
         r = 17 * (S(t, 3.35, 3.62) - S(t, 3.95, 4.3))                                                                            # perde o foco e volta
         X += N; r_ = r
         if r > .8: q = cv2.resize(X * 2.2, (W // 2, H // 2), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.filter2D(np.minimum(q, 3), -1, disco(r / 2)), (W, H)) * (1 + r * .16); w = min(1, r / 5); X = X * (1 - w) + D * w * .8
-    X += fagulhas(t) * (1 - r_ / 17) * ((1 - .92 * A[..., None]) if t > 6.02 else 1); fo = min(1., r_ / 6); X = X * 1.25 + (G(X, 3) * 1.3 + G(X, 11) * 1.0 + G(X, 42) * .9 * cena.VINH ** .5) * (1 - .72 * fo)
+    X += fagulhas(t) * (1 - r_ / 17) * ((1 - .92 * A[..., None]) if t > 6.02 else 1); fo = min(1., r_ / 6); X = X * 1.25 + (G(X, 3) * 1.3 + G(X, 11) * 1.0 + G(X, 42) * .75) * (1 - .72 * fo)
     # letra: um cinza quase invisivel no escuro, e o impacto
     a = .035 * S(t, 5.55, 5.85) + .965 * S(t, 6.02, 6.12); o = F
     if a > 0: Sx = lin(f'{P}/S{j:04d}.jpg'); o = F * (1 - A[..., None] * a) + Sx * A[..., None] * a
     if t > 6.0:
         k = float(np.exp(-max(t - 6.12, 0) * 3.4) * S(t, 6.0, 6.12) + .42 * np.exp(-((t - 6.62) / .085) ** 2) + .16 * np.exp(-((t - 7.02) / .1) ** 2)) * (1 - S(t, 7.3, 8.0))
-        if k > .002: T = o * A[..., None]; o = o * (1 + .35 * k) + (G(T, 9) * .35 * (1 - A[..., None]) + G(T, 34) * .75 * cena.VPT + G(T, 110) * 1.1 * cena.VINH ** .7) * k
+        if k > .002: T = o * A[..., None]; o = o * (1 + .35 * k) + (G(T, 9) * .35 * (1 - A[..., None]) + G(T, 34) * .75 * mx(cena.VPT) + G(T, 110) * .55 * mx(cena.VINH ** .7)) * k
     o = o + X
     ch = (1 - S(t, 6.35, 6.95)) * S(t, 2.3, 3.2)                                                                               # luz no chao, so durante a escrita
-    if ch > .01: v = cv2.resize(cv2.flip(o[90:870], 0), (W, 230), interpolation=cv2.INTER_AREA); Z = np.zeros_like(o); Z[850:] = v; Z = cv2.GaussianBlur(Z, (0, 0), sigmaX=5, sigmaY=30); o = o + Z * CHAO * (.32 * ch) * cena.VPT
+    if ch > .01: v = cv2.resize(cv2.flip(o[90:870], 0), (W, 230), interpolation=cv2.INTER_AREA); Z = np.zeros_like(o); Z[850:] = v; Z = cv2.GaussianBlur(Z, (0, 0), sigmaX=5, sigmaY=30); o = o + Z * CHAO * (.32 * ch) * mx(cena.VPT)
     # a cena: durante a escrita so a luz da chama; no impacto o clarao estoura e a chama acende as outras velas, do centro para os lados
     lz = .30 * S(t, 2.2, 2.7) * (1 - .8 * S(t, 5.5, 5.9)) + 1. * S(t, 6.0, 6.12); lz += 1.0 * np.exp(-max(t - 6.12, 0) * 3.2) * S(t, 6.0, 6.12); vd = S(t, 6.15, 8.7)
-    if lz > .002: tc = (t - DUR) % 24; m = np.maximum(A * a, LG * S(t, 7.3, 8.1))[..., None]; o = o + cena.fundo(tc, lz, vd) * (1 - m)
+    if lz > .002: tc = (t - DUR) % 24; m = np.maximum(A * a, LG * S(t, 7.3, 8.1))[..., None]; o = o + cena.fundo(tc, lz, vd, km) * (1 - m)
     e = 1 + .075 * S(t, 2.3, 6.0) - .075 * (1 - (1 - np.clip((t - 6.02) / .75, 0, 1)) ** 4)                                              # camera chega perto; no impacto, assenta
     if e > 1.0004: o = cv2.warpAffine(o, f32([[e, 0, 960 * (1 - e)], [0, e, 545 * (1 - e)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if t < 7.9: j_ = .8; m = 1 - S(t, 7.4, 7.9); p_ = o.max(2, keepdims=True); np_ = np.where(p_ > j_, j_ + (1 - j_) * (1 - np.exp(-(p_ - j_) / .5)), p_); s = o * np_ / np.maximum(p_, 1e-4); br = np.clip((p_ - 1.2) / 4, 0, .55); s = s + np.maximum(np_ * f32([1, .80, .40]) - s, 0) * br; o = o * (1 - m) + s * m
-    return cena.fecha(o, S(t, 7.3, 8.1))
+    return cena.fecha(o, S(t, 7.3, 8.1), km)
 def _b(i): return quadro(i / FPS).tobytes()
 if __name__ == '__main__':
     if sys.argv[2] == 'quadro':

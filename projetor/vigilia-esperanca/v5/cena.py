@@ -42,7 +42,8 @@ def spr(lista):
     return b[40:-40, 40:-40]
 def raios(t):
     a = np.arctan2(Y2 - CY, X2 - CX); q = (.5 + .5 * np.sin(11 * a + TAU * t / T)) * (.5 + .5 * np.sin(17 * a - TAU * 2 * t / T + 1.3)) + .6 * (.5 + .5 * np.sin(7 * a - TAU * t / T + 4)) * (.5 + .5 * np.sin(23 * a + TAU * t / T)); return q ** 1.6 * np.exp(-DC / 520) * np.clip((DC - 40) / 160, 0, 1)
-def fundo(t, luz=1., vida=1.):
+def mistura(m, k): return 1 - (1 - m) * k            # k = 0: sem mascara (animacao da abertura); k = 1: mascara inteira (cena final)
+def fundo(t, luz=1., vida=1., k=1.):
     """luz: forca da chama (clarao, raios); vida: quanto da igreja e das velas ja apareceu"""
     osc = 1 + .05 * s_(t, 7, .4) + .035 * s_(t, 17, 1); o, pt = np.zeros((h_, w_, 3), f32), np.zeros((h_, w_, 3), f32); dx = 20 + 14 * s_(t, 1)
     if vida > 0:
@@ -55,7 +56,7 @@ def fundo(t, luz=1., vida=1.):
         L = []
         for n_, (x, u, n, dx_, ra, br, ph, tw) in enumerate(FA): v = (u + n * t / T) % 1; L.append((x + dx_ * v + 16 * np.sin(v * 9 + ph), 1110 - 1140 * v, *GR[n_], AMB * f32([1, 1.25, 1.6]) * br * vida * np.sin(np.pi * v) ** .6 * (.75 + .45 * s_(t, tw, ph)) * (1. if ra < 3 else .40)))
         pt += spr(L)
-    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR) * VINH * 4.6 + cv2.resize(pt, (W, H), interpolation=cv2.INTER_LINEAR) * VPT
+    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR) * (VINH * 4.6 * k + (1 - k)) + cv2.resize(pt, (W, H), interpolation=cv2.INTER_LINEAR) * mistura(VPT, k)
 YF, XF = np.mgrid[0:H, 0:W].astype(f32); DIAG = XF + (YF - 540) * .42
 QUI = [(1262, 508, 5.2), (228, 526, 9.6), (1690, 800, 13.2), (603, 490, 17.0), (1240, 274, 20.6)]                    # cintilos: ponto e instante no laco
 def cint(b, x, y, f, R=74):
@@ -89,4 +90,4 @@ VPT = np.clip(_mancha(960, 560, 905, 505, .10, 0) * 5, 0, 1) ** .55       # vela
 CHAMA = np.exp(-(((XF - CX) / 105) ** 2 + ((YF - CY + 6) / 118) ** 2) ** 1.35).astype(f32)[..., None]
 BORDA = _fim.astype(f32)[..., None]
 _L = logo()[..., None]; CEU = np.maximum(np.maximum(VINH ** .55, CHAMA), _L); _dz = np.random.default_rng(3).uniform(-.5, .5, (H, W, 1)).astype(f32)
-def fecha(o, lg=1., forte=0.): b = np.maximum(BORDA, _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
+def fecha(o, lg=1., k=1.): b = np.maximum(mistura(BORDA, k), _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
