@@ -132,7 +132,7 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
 
 ## Projetor (telão do culto)
 
-- **Bordas em preto absoluto** (técnica do Guilherme): nada encosta na beirada, para ninguém ver onde a projeção termina. A luz some num degradê longo e irregular, sem moldura reta.
+- **Bordas em preto absoluto** (técnica do Guilherme): nada encosta na beirada, para ninguém ver onde a projeção termina. A **opacidade vai aumentando da borda até o centro**, num degradê contínuo e de forma irregular (mancha, fumaça), nunca em retângulo nem com patamar cheio e queda só na ponta. Pronto em `projetor/vigilia-esperanca/v5/cena.py` (`_mancha`).
 - Só o nome do culto e a logo da igreja (embaixo, no meio). Sem preletor, data, hora ou endereço.
 - Letreiro a partir das `referencias/ref-1..9.png` **e** cena em volta (clarão, raios, fundo em penumbra, poeira, textura). Comparar com os projetores anteriores antes de entregar.
 - Fundo escuro, letras claras e grossas (parede branca), movimento lento.

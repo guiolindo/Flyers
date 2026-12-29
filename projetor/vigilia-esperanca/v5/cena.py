@@ -46,8 +46,8 @@ def fundo(t, luz=1., vida=1.):
     """luz: forca da chama (clarao, raios); vida: quanto da igreja e das velas ja apareceu"""
     osc = 1 + .05 * s_(t, 7, .4) + .035 * s_(t, 17, 1); o = np.zeros((h_, w_, 3), f32); dx = 20 + 14 * s_(t, 1)
     if vida > 0:
-        A = f32([[1, 0, -dx], [0, 1, 0]]); im = cv2.warpAffine(IG, A, (w_, h_)); o += (im * mI * vida * .135)[..., None] * f32([1, .43, .12])
-        o += spr([(v[0], v[1] + 2 * s_(t, 2, v[6]), d, k, v[3] * .95 * S(vida, .1 + .0004 * abs(v[0] - CX), .4 + .0006 * abs(v[0] - CX)) * (1 + .16 * s_(t, v[4], v[6]) + .10 * s_(t, v[5], v[6] * 2))) for v, (d, k) in zip(VEL, DIS)])
+        A = f32([[1, 0, -dx], [0, 1, 0]]); im = cv2.warpAffine(IG, A, (w_, h_)); o += (im * mI * vida * .36)[..., None] * f32([1, .43, .12])
+        o += spr([(v[0], v[1] + 2 * s_(t, 2, v[6]), d, k, v[3] * 2.7 * S(vida, .1 + .0004 * abs(v[0] - CX), .4 + .0006 * abs(v[0] - CX)) * (1 + .16 * s_(t, v[4], v[6]) + .10 * s_(t, v[5], v[6] * 2))) for v, (d, k) in zip(VEL, DIS)])
     p = int(t / T * 2 * w_) % (2 * w_); n1 = np.roll(N1, -p, 1)[:, :w_]; n2 = np.roll(N2, p, 1)[:, :w_]; pert = np.exp(-(DC / 760) ** 1.5)
     o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .36)[..., None] * f32([1, .44, .11]); o += (raios(t) * .075 * luz * osc)[..., None] * f32([1, .50, .14])
     o += clarao(.60 * (1 + .03 * s_(t, 5)), 0.) * .25 * luz * osc * f32([1, .66, .30]); o += (risco * .42 * luz * osc)[..., None] * f32([1, .50, .16])
@@ -77,10 +77,14 @@ def logo():
 
 # borda morta (ideia do Guilherme): tudo chega a preto absoluto antes da beirada, para ninguem ver onde a projecao termina
 def _r(d, a, b): u = np.clip((d - a) / (b - a), 0, 1); return u * u * u * (u * (6 * u - 15) + 10)
-_nz = cv2.resize(cv2.GaussianBlur(np.random.default_rng(12).normal(0, 1, (68, 120)).astype(f32), (0, 0), 7), (W, H), interpolation=cv2.INTER_CUBIC); _nz /= np.abs(_nz).max()
-_ax, _ay = np.abs(XF - 959.5) / 960, np.abs(YF - 539.5) / 540
-BORDA = (1 - _r(_ax ** 3.6 + _ay ** 3.6 + .05 * _nz * _ax, .40, .84)).astype(f32)[..., None]                                                  # tudo (letras em fogo, clarao): sem canto e sem linha reta
-VINH = (1 - _r(_ax ** 2.3 + _ay ** 2.5 + .20 * _nz, .22, .98)).astype(f32)[..., None]                                                        # a cena morre antes e de forma irregular
-FORA = (np.clip(1 - _r(_ax ** 2.9 + _ay ** 2.6 + .08 * _nz, .30, .93), 0, 1) ** 1.7).astype(f32)[..., None]                                    # abertura (brilho forte): degrade bem mais longo
+def _ru(g, s, k): z = cv2.resize(cv2.GaussianBlur(np.random.default_rng(k).normal(0, 1, (H // g + 2, W // g + 2)).astype(f32), (0, 0), s), (W, H), interpolation=cv2.INTER_CUBIC); return z / z.std()
+_n1, _n2 = np.clip(_ru(24, 7, 31), -2, 2) / 2, np.clip(_ru(16, 3.4, 32) * .75 + _ru(8, 2.6, 33) * .4, -2, 2) / 2                              # ondulacao larga (forma) e fumaca (textura)
+_ax, _ay = np.abs(XF - 959.5) / 960, np.abs(YF - 539.5) / 540; _fim = (1 - _r(_ax, .80, .98)) * (1 - _r(_ay, .80, .975))                          # garantia: zero na beirada
+def _mancha(px, py, forma, fumo, exp_):
+    d = np.sqrt((_ax / px) ** 2 + (np.abs(YF - 575) / 540 / py) ** 2) * (1 + forma * _n1); u = np.clip(1 - d, 0, 1); m = (u * u * (3 - 2 * u)) ** exp_; k = np.clip(4 * m * (1 - m), 0, 1) ** .5        # a fumaca so aparece na transicao
+    return (np.clip(m * (1 + fumo * _n2 * (.35 + k)), 0, 1) * _fim).astype(f32)[..., None]
+VINH = _mancha(1.10, 1.20, .20, .55, 1.15)            # cena: a opacidade so cresce da borda para o centro (jeito do Guilherme), nasce do zero devagar, sem forma reconhecivel
+FORA = np.clip(_mancha(1.46, 1.42, .16, 0., 1.0) * 1.75, 0, 1)      # brilho forte da abertura: mesmo degrade, sem fumaca (manchava as letras)
+BORDA = _fim.astype(f32)[..., None]
 _L = logo()[..., None]; _dz = np.random.default_rng(3).uniform(-.5, .5, (H, W, 1)).astype(f32)
 def fecha(o, lg=1., forte=0.): b = np.maximum(BORDA * (1 - (1 - FORA) * forte), _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
