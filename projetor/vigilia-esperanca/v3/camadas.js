@@ -1,0 +1,10 @@
+// camadas do navegador para a abertura: F = so a luz (chama, clarao, tracos), S = cena com as letras cheias, A = recorte das letras.  uso: node camadas.js <pasta>
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const D=process.argv[2],FPS=60,DUR=9,T=24,K=4,b=await chromium.launch(),L='data:image/png;base64,'+fs.readFileSync(__dirname+'/../../../assets/logo-ipda-oficial.png').toString('base64'),pg=[];
+for(let i=0;i<K;i++){const p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('file://'+__dirname+'/arte.html');const m=await p.evaluate(async L=>{const r=await monta(L);vela();risco();return r},L);if(!i)fs.writeFileSync(D+'/m.json',JSON.stringify(m));pg.push(p)}
+const mostra=(p,v)=>p.evaluate(v=>{for(const i of['V','vela','D','E','risco'])document.getElementById(i).style.visibility=v?'visible':'hidden'},v);
+await pg[0].evaluate(()=>{for(const i of['luz','chama','tracos','brasas','logo'])document.getElementById(i).style.visibility='hidden';quadro(0,24)});await pg[0].screenshot({path:D+'/A.png'});await pg[0].evaluate(()=>{for(const i of['luz','chama','tracos','brasas','logo'])document.getElementById(i).style.visibility='visible'});
+// forca da chama: pega, quase apaga, volta mais forte
+const S=(t,a,c)=>{const u=Math.min(1,Math.max(0,(t-a)/(c-a)));return u*u*(3-2*u)},f=t=>t<1.05?0:Math.max(.0,(.62*S(t,1.05,1.3)-.56*S(t,1.55,1.75)+.80*S(t,2.05,2.35)+.24*Math.exp(-(((t-2.4)/.14)**2))+.14*S(t,5.9,6.15)+.30*Math.exp(-(((t-6.2)/.16)**2))));
+const n=DUR*FPS;for(let i=0;i<n;i+=K)await Promise.all(pg.map(async(p,k)=>{const j=i+k;if(j>=n)return;const t=j/FPS;await p.evaluate(([g,T,f,tr,br,lo])=>{chama(g+T,T,f);tracos(g+T,T,tr);document.getElementById('tracos').setAttribute('opacity',tr);brasas(g+T,T,br);brilho(g+T,T);document.getElementById('logo').setAttribute('opacity',lo)},[t-DUR,T,Math.max(.0001,f(t)),S(t,6.1,6.45),S(t,6.3,7.5),S(t,7.3,8.1)]);
+const nm=String(j).padStart(4,'0');await mostra(p,false);await p.screenshot({path:`${D}/F${nm}.jpg`,type:'jpeg',quality:97});if(t>=5.0){await mostra(p,true);await p.screenshot({path:`${D}/S${nm}.jpg`,type:'jpeg',quality:98})}}));
+await b.close();console.log('ok')})()
