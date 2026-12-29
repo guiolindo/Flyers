@@ -44,18 +44,18 @@ def raios(t):
     a = np.arctan2(Y2 - CY, X2 - CX); q = (.5 + .5 * np.sin(11 * a + TAU * t / T)) * (.5 + .5 * np.sin(17 * a - TAU * 2 * t / T + 1.3)) + .6 * (.5 + .5 * np.sin(7 * a - TAU * t / T + 4)) * (.5 + .5 * np.sin(23 * a + TAU * t / T)); return q ** 1.6 * np.exp(-DC / 520) * np.clip((DC - 40) / 160, 0, 1)
 def fundo(t, luz=1., vida=1.):
     """luz: forca da chama (clarao, raios); vida: quanto da igreja e das velas ja apareceu"""
-    osc = 1 + .05 * s_(t, 7, .4) + .035 * s_(t, 17, 1); o = np.zeros((h_, w_, 3), f32); dx = 20 + 14 * s_(t, 1)
+    osc = 1 + .05 * s_(t, 7, .4) + .035 * s_(t, 17, 1); o, pt = np.zeros((h_, w_, 3), f32), np.zeros((h_, w_, 3), f32); dx = 20 + 14 * s_(t, 1)
     if vida > 0:
-        A = f32([[1, 0, -dx], [0, 1, 0]]); im = cv2.warpAffine(IG, A, (w_, h_)); o += (im * mI * vida * .36)[..., None] * f32([1, .43, .12])
-        o += spr([(v[0], v[1] + 2 * s_(t, 2, v[6]), d, k, v[3] * 2.7 * S(vida, .1 + .0004 * abs(v[0] - CX), .4 + .0006 * abs(v[0] - CX)) * (1 + .16 * s_(t, v[4], v[6]) + .10 * s_(t, v[5], v[6] * 2))) for v, (d, k) in zip(VEL, DIS)])
+        A = f32([[1, 0, -dx], [0, 1, 0]]); im = cv2.warpAffine(IG, A, (w_, h_)); o += (im * mI * vida * .26)[..., None] * f32([1, .43, .12])
+        pt += spr([(v[0], v[1] + 2 * s_(t, 2, v[6]), d, k, v[3] * 2.5 * S(vida, .1 + .0004 * abs(v[0] - CX), .4 + .0006 * abs(v[0] - CX)) * (1 + .16 * s_(t, v[4], v[6]) + .10 * s_(t, v[5], v[6] * 2))) for v, (d, k) in zip(VEL, DIS)])
     p = int(t / T * 2 * w_) % (2 * w_); n1 = np.roll(N1, -p, 1)[:, :w_]; n2 = np.roll(N2, p, 1)[:, :w_]; pert = np.exp(-(DC / 760) ** 1.5)
     o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .36)[..., None] * f32([1, .44, .11]); o += (raios(t) * .075 * luz * osc)[..., None] * f32([1, .50, .14])
     o += clarao(.60 * (1 + .03 * s_(t, 5)), 0.) * .25 * luz * osc * f32([1, .66, .30]); o += (risco * .42 * luz * osc)[..., None] * f32([1, .50, .16])
     if vida > 0:
         L = []
         for n_, (x, u, n, dx_, ra, br, ph, tw) in enumerate(FA): v = (u + n * t / T) % 1; L.append((x + dx_ * v + 16 * np.sin(v * 9 + ph), 1110 - 1140 * v, *GR[n_], AMB * f32([1, 1.25, 1.6]) * br * vida * np.sin(np.pi * v) ** .6 * (.75 + .45 * s_(t, tw, ph)) * (1. if ra < 3 else .40)))
-        o += spr(L)
-    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR) * VINH
+        pt += spr(L)
+    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR) * VINH * 4.6 + cv2.resize(pt, (W, H), interpolation=cv2.INTER_LINEAR) * VPT
 YF, XF = np.mgrid[0:H, 0:W].astype(f32); DIAG = XF + (YF - 540) * .42
 QUI = [(1262, 508, 5.2), (228, 526, 9.6), (1690, 800, 13.2), (603, 490, 17.0), (1240, 274, 20.6)]                    # cintilos: ponto e instante no laco
 def cint(b, x, y, f, R=74):
@@ -80,11 +80,13 @@ def _r(d, a, b): u = np.clip((d - a) / (b - a), 0, 1); return u * u * u * (u * (
 def _ru(g, s, k): z = cv2.resize(cv2.GaussianBlur(np.random.default_rng(k).normal(0, 1, (H // g + 2, W // g + 2)).astype(f32), (0, 0), s), (W, H), interpolation=cv2.INTER_CUBIC); return z / z.std()
 _n1, _n2 = np.clip(_ru(24, 7, 31), -2, 2) / 2, np.clip(_ru(16, 3.4, 32) * .75 + _ru(8, 2.6, 33) * .4, -2, 2) / 2                              # ondulacao larga (forma) e fumaca (textura)
 _ax, _ay = np.abs(XF - 959.5) / 960, np.abs(YF - 539.5) / 540; _fim = (1 - _r(_ax, .80, .98)) * (1 - _r(_ay, .80, .975))                          # garantia: zero na beirada
-def _mancha(px, py, forma, fumo, exp_):
-    d = np.sqrt((_ax / px) ** 2 + (np.abs(YF - 575) / 540 / py) ** 2) * (1 + forma * _n1); u = np.clip(1 - d, 0, 1); m = (u * u * (3 - 2 * u)) ** exp_; k = np.clip(4 * m * (1 - m), 0, 1) ** .5        # a fumaca so aparece na transicao
-    return (np.clip(m * (1 + fumo * _n2 * (.35 + k)), 0, 1) * _fim).astype(f32)[..., None]
-VINH = _mancha(1.10, 1.20, .20, .55, 1.15)            # cena: a opacidade so cresce da borda para o centro (jeito do Guilherme), nasce do zero devagar, sem forma reconhecivel
-FORA = np.clip(_mancha(1.46, 1.42, .16, 0., 1.0) * 1.75, 0, 1)      # brilho forte da abertura: mesmo degrade, sem fumaca (manchava as letras)
+def _mancha(cx, cy, rx, ry, forma, fumo):
+    """opacidade como no Photoshop (em luz de tela, nao linear): 0 na borda, cresce sempre ate o centro. A forma acaba sozinha antes da beirada."""
+    d = (np.abs((XF - cx) / rx) ** 2.3 + np.abs((YF - cy) / ry) ** 2.3) ** (1 / 2.3) * (1 + forma * _n1 + forma * .45 * _n2); u = np.clip(1 - d, 0, 1); m = u * u * (3 - 2 * u); k = np.clip(4 * m * (1 - m), 0, 1)
+    return (np.clip(m * (1 + fumo * _n2 * k), 0, 1) ** 2.2).astype(f32)[..., None]
+VINH = _mancha(960, 545, 850, 480, .17, .45)          # nevoa, igreja, raios, clarao
+VPT = np.clip(_mancha(960, 560, 905, 505, .10, 0) * 5, 0, 1) ** .55       # velas e fagulhas: sao pontos, cada um so vai apagando
+CHAMA = np.exp(-(((XF - CX) / 105) ** 2 + ((YF - CY + 6) / 118) ** 2) ** 1.35).astype(f32)[..., None]
 BORDA = _fim.astype(f32)[..., None]
-_L = logo()[..., None]; _dz = np.random.default_rng(3).uniform(-.5, .5, (H, W, 1)).astype(f32)
-def fecha(o, lg=1., forte=0.): b = np.maximum(BORDA * (1 - (1 - FORA) * forte), _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
+_L = logo()[..., None]; CEU = np.maximum(np.maximum(VINH ** .55, CHAMA), _L); _dz = np.random.default_rng(3).uniform(-.5, .5, (H, W, 1)).astype(f32)
+def fecha(o, lg=1., forte=0.): b = np.maximum(BORDA, _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
