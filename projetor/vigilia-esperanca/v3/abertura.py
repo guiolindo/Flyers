@@ -60,7 +60,7 @@ def quadro(t):
     if t > 2.4 and t < 6.8:
         N, I = neon(t)
         if 5.0 < t < 5.5:                                                                                                    # a luz estica para o lado e volta
-            u = (t - 5.0) / .5; xc = int(np.interp(u, [0, .16, .55, 1], [1720, 700, 860, 1760])); f = np.sin(np.pi * np.clip(u * 1.02, 0, 1)) ** .5; tira = N[:, max(xc - 3, 0):xc + 3].max(1, keepdims=True); N[:, xc:] = np.maximum(N[:, xc:] * (1 - f), cv2.GaussianBlur(tira, (1, 5), .9) * 1.5 * f * np.linspace(1, .55, W - xc)[None, :, None].astype(f32))
+            u = (t - 5.0) / .5; xc = int(np.interp(u, [0, .16, .55, 1], [1720, 700, 860, 1760])); f = np.sin(np.pi * np.clip(u * 1.02, 0, 1)) ** .5; j0, j1 = max(xc - 130, 0), xc + 20; tira = np.minimum(np.quantile(N[:, j0:j1:2], .62, axis=1, keepdims=True), 1.2).astype(f32); N[:, xc:] = np.maximum(N[:, xc:] * (1 - f), cv2.GaussianBlur(tira, (1, 5), .9) * 1.5 * f * np.linspace(1, .55, W - xc)[None, :, None].astype(f32))
         r = 17 * (S(t, 3.35, 3.62) - S(t, 3.95, 4.3))                                                                            # perde o foco e volta
         X += N; r_ = r
         if r > .8: q = cv2.resize(X * 2.2, (W // 2, H // 2), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.filter2D(np.minimum(q, 3), -1, disco(r / 2)), (W, H)) * (1 + r * .16); w = min(1, r / 5); X = X * (1 - w) + D * w * .8
@@ -84,7 +84,7 @@ if __name__ == '__main__':
         for t, n in zip(sys.argv[3::2], sys.argv[4::2]): cv2.imwrite(n, quadro(float(t))[..., ::-1])
     else:
         from multiprocessing import Pool
-        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-g', '240', '-video_track_timescale', '15360', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', sys.argv[3]], stdin=subprocess.PIPE)
+        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-g', '240', '-video_track_timescale', '15360', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', sys.argv[3]], stdin=subprocess.PIPE)
         with Pool(4) as p:
             for i, b in enumerate(p.imap(_b, range(int(DUR * FPS)), chunksize=4)):
                 ff.stdin.write(b)
