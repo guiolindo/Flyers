@@ -49,6 +49,7 @@ def neon(t):
     return b, I
 def disco(r): k = int(r) + 1; y, x = np.mgrid[-k:k + 1, -k:k + 1]; a = np.maximum(np.abs(x) * .866 + np.abs(y) * .5, np.abs(y)); d = np.clip(r - a + .5, 0, 1).astype(f32); d *= .75 + .5 * (a > r * .8); return d / d.sum()
 yy, xx = np.mgrid[0:H, 0:W].astype(f32); CHAO = np.clip((yy - 868) / 150, 0, 1)[..., None] ** .8
+import cena; BO = cena.borda(A); LG = cena.logo()
 def quadro(t):
     j = int(round(t * FPS)); F = lin(f'{P}/F{j:04d}.jpg') * (S(t, 1.06, 1.14) - S(t, 1.62, 1.72) + S(t, 2.08, 2.16)); X = np.zeros((H, W, 3), f32)
     r_ = 0.
@@ -72,8 +73,11 @@ def quadro(t):
         k = float(np.exp(-max(t - 6.12, 0) * 3.4) * S(t, 6.0, 6.12) + .42 * np.exp(-((t - 6.62) / .085) ** 2) + .16 * np.exp(-((t - 7.02) / .1) ** 2)) * (1 - S(t, 7.3, 8.0))
         if k > .002: T = o * A[..., None]; o = o * (1 + .35 * k) + (G(T, 9) * .35 * (1 - A[..., None]) + G(T, 34) * .8 + G(T, 110) * 1.2) * k
     o = o + X
-    ch = (1 - S(t, 6.7, 7.35)) * S(t, 2.3, 3.2)                                                                               # luz no chao, so durante a escrita
-    if ch > .01: v = cv2.resize(cv2.flip(o[90:870], 0), (W, 230), interpolation=cv2.INTER_AREA); Z = np.zeros_like(o); Z[850:] = v; Z = cv2.GaussianBlur(Z, (0, 0), sigmaX=5, sigmaY=30); o = o + Z * CHAO * (.55 * ch)
+    ch = (1 - S(t, 6.35, 6.95)) * S(t, 2.3, 3.2)                                                                               # luz no chao, so durante a escrita
+    if ch > .01: v = cv2.resize(cv2.flip(o[90:870], 0), (W, 230), interpolation=cv2.INTER_AREA); Z = np.zeros_like(o); Z[850:] = v; Z = cv2.GaussianBlur(Z, (0, 0), sigmaX=5, sigmaY=30); o = o + Z * CHAO * (.32 * ch)
+    # a cena: durante a escrita so a luz da chama; no impacto o clarao estoura e a chama acende as outras velas, do centro para os lados
+    lz = .30 * S(t, 2.2, 2.7) * (1 - .8 * S(t, 5.5, 5.9)) + 1. * S(t, 6.0, 6.12); lz += 1.0 * np.exp(-max(t - 6.12, 0) * 3.2) * S(t, 6.0, 6.12); vd = S(t, 6.15, 8.7)
+    if lz > .002: tc = (t - DUR) % 24; m = np.maximum(A * a, LG * S(t, 7.3, 8.1))[..., None]; o = o + cena.fundo(tc, lz, vd) * (1 - m)
     e = 1 + .075 * S(t, 2.3, 6.0) - .075 * (1 - (1 - np.clip((t - 6.02) / .75, 0, 1)) ** 4)                                              # camera chega perto; no impacto, assenta
     if e > 1.0004: o = cv2.warpAffine(o, f32([[e, 0, 960 * (1 - e)], [0, e, 545 * (1 - e)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if t < 7.9: j_ = .8; m = 1 - S(t, 7.4, 7.9); p_ = o.max(2, keepdims=True); np_ = np.where(p_ > j_, j_ + (1 - j_) * (1 - np.exp(-(p_ - j_) / .5)), p_); s = o * np_ / np.maximum(p_, 1e-4); br = np.clip((p_ - 1.2) / 4, 0, .55); s = s + np.maximum(np_ * f32([1, .80, .40]) - s, 0) * br; o = o * (1 - m) + s * m
