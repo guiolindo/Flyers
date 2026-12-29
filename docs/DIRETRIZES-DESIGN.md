@@ -129,3 +129,10 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
   ou, se trocar o fundo, usar **foto real** com luz parecida. Inventar cenário inteiro sem modelo de IA = não fazer.
 - Antes de entregar: comparar lado a lado com uma foto profissional de referência. "Melhorou em relação à anterior"
   não é critério de entrega.
+
+## Projetor (telão do culto)
+
+- **Bordas em preto absoluto** (técnica do Guilherme): nada encosta na beirada, para ninguém ver onde a projeção termina. A luz some num degradê longo e irregular, sem moldura reta.
+- Só o nome do culto e a logo da igreja (embaixo, no meio). Sem preletor, data, hora ou endereço.
+- Letreiro a partir das `referencias/ref-1..9.png` **e** cena em volta (clarão, raios, fundo em penumbra, poeira, textura). Comparar com os projetores anteriores antes de entregar.
+- Fundo escuro, letras claras e grossas (parede branca), movimento lento.

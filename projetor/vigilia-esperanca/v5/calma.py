@@ -2,7 +2,7 @@
 import sys, subprocess, numpy as np, cv2, cena
 P = sys.argv[1]; W, H, FPS, N = 1920, 1080, 60, 1440; f32 = np.float32; cv2.setNumThreads(1)
 A = np.clip(cv2.imread(P + '/A.png').astype(f32).max(2) / 90, 0, 1); B = cena.borda(A); M = np.maximum(A, cena.logo())[..., None]
-def quadro(j): t = j / FPS; o = (cv2.imread(f'{P}/L{j:04d}.jpg')[..., ::-1].astype(f32) / 255) ** 2.2; o = o + cena.fundo(t) * (1 - M) + cena.frente(t, A, B); return (np.clip(o, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
+def quadro(j): t = j / FPS; o = (cv2.imread(f'{P}/L{j:04d}.jpg')[..., ::-1].astype(f32) / 255) ** 2.2; o = o + cena.fundo(t) * (1 - M) + cena.frente(t, A, B); return cena.fecha(o)
 def _b(j): return quadro(j).tobytes()
 if __name__ == '__main__':
     from multiprocessing import Pool

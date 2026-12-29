@@ -65,13 +65,13 @@ def quadro(t):
         r = 17 * (S(t, 3.35, 3.62) - S(t, 3.95, 4.3))                                                                            # perde o foco e volta
         X += N; r_ = r
         if r > .8: q = cv2.resize(X * 2.2, (W // 2, H // 2), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.filter2D(np.minimum(q, 3), -1, disco(r / 2)), (W, H)) * (1 + r * .16); w = min(1, r / 5); X = X * (1 - w) + D * w * .8
-    X += fagulhas(t) * (1 - r_ / 17) * ((1 - .92 * A[..., None]) if t > 6.02 else 1); fo = min(1., r_ / 6); X = X * 1.25 + (G(X, 3) * 1.3 + G(X, 11) * 1.0 + G(X, 42) * 1.3) * (1 - .72 * fo)
+    X += fagulhas(t) * (1 - r_ / 17) * ((1 - .92 * A[..., None]) if t > 6.02 else 1); fo = min(1., r_ / 6); X = X * 1.25 + (G(X, 3) * 1.3 + G(X, 11) * 1.0 + G(X, 42) * .75) * (1 - .72 * fo)
     # letra: um cinza quase invisivel no escuro, e o impacto
     a = .035 * S(t, 5.55, 5.85) + .965 * S(t, 6.02, 6.12); o = F
     if a > 0: Sx = lin(f'{P}/S{j:04d}.jpg'); o = F * (1 - A[..., None] * a) + Sx * A[..., None] * a if t < 8.2 else Sx
     if t > 6.0:
         k = float(np.exp(-max(t - 6.12, 0) * 3.4) * S(t, 6.0, 6.12) + .42 * np.exp(-((t - 6.62) / .085) ** 2) + .16 * np.exp(-((t - 7.02) / .1) ** 2)) * (1 - S(t, 7.3, 8.0))
-        if k > .002: T = o * A[..., None]; o = o * (1 + .35 * k) + (G(T, 9) * .35 * (1 - A[..., None]) + G(T, 34) * .8 + G(T, 110) * 1.2) * k
+        if k > .002: T = o * A[..., None]; o = o * (1 + .35 * k) + (G(T, 9) * .35 * (1 - A[..., None]) + G(T, 34) * .75 + G(T, 110) * .50) * k
     o = o + X
     ch = (1 - S(t, 6.35, 6.95)) * S(t, 2.3, 3.2)                                                                               # luz no chao, so durante a escrita
     if ch > .01: v = cv2.resize(cv2.flip(o[90:870], 0), (W, 230), interpolation=cv2.INTER_AREA); Z = np.zeros_like(o); Z[850:] = v; Z = cv2.GaussianBlur(Z, (0, 0), sigmaX=5, sigmaY=30); o = o + Z * CHAO * (.32 * ch)
@@ -81,7 +81,7 @@ def quadro(t):
     e = 1 + .075 * S(t, 2.3, 6.0) - .075 * (1 - (1 - np.clip((t - 6.02) / .75, 0, 1)) ** 4)                                              # camera chega perto; no impacto, assenta
     if e > 1.0004: o = cv2.warpAffine(o, f32([[e, 0, 960 * (1 - e)], [0, e, 545 * (1 - e)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if t < 7.9: j_ = .8; m = 1 - S(t, 7.4, 7.9); p_ = o.max(2, keepdims=True); np_ = np.where(p_ > j_, j_ + (1 - j_) * (1 - np.exp(-(p_ - j_) / .5)), p_); s = o * np_ / np.maximum(p_, 1e-4); br = np.clip((p_ - 1.2) / 4, 0, .55); s = s + np.maximum(np_ * f32([1, .80, .40]) - s, 0) * br; o = o * (1 - m) + s * m
-    return (np.clip(o, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
+    return cena.fecha(o, S(t, 7.3, 8.1), S(t, 2.1, 2.5) * (1 - S(t, 6.6, 8.0)))
 def _b(i): return quadro(i / FPS).tobytes()
 if __name__ == '__main__':
     if sys.argv[2] == 'quadro':

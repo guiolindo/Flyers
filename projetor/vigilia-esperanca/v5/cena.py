@@ -20,7 +20,7 @@ risco = np.exp(-(np.abs(Y2 - CY) / 3.2) ** 1.1) * np.exp(-(np.abs(X2 - CX) / 620
 # velas fora de foco: um povo com vela na mao; maiores e mais apagadas perto da camera, longe do centro para nao brigar com a leitura
 r = np.random.default_rng(21); VEL = []
 for _ in range(3000):
-    y = 868 + 215 * r.random() ** .8; x = r.uniform(-10, 1930); lado = abs(x - 960) / 960; p = (y - 868) / 215; alt = 5.5 + 15 * p ** 1.6 * r.uniform(.75, 1.25)      # mais perto da camera: maior e mais desfocada
+    y = 862 + 172 * r.random() ** .85; x = r.uniform(70, 1850); lado = abs(x - 960) / 960; p = (y - 862) / 172; alt = 5.5 + 15 * p ** 1.6 * r.uniform(.75, 1.25)      # mais perto da camera: maior e mais desfocada
     if (abs(x - 960) < 125 and y > 850) or (1400 < x < 1560 and y < 935) or (320 < x < 600 and y < 900): continue
     if all(np.hypot((x - v[0]) * .8, y - v[1]) > 15 + (alt + v[2]) * 1.55 for v in VEL): VEL.append((x, y, alt, r.uniform(.5, 1) * (1 - .35 * p), r.integers(3, 9), r.integers(11, 27), r.uniform(0, 9)))
     if len(VEL) >= 86: break
@@ -55,7 +55,7 @@ def fundo(t, luz=1., vida=1.):
         L = []
         for n_, (x, u, n, dx_, ra, br, ph, tw) in enumerate(FA): v = (u + n * t / T) % 1; L.append((x + dx_ * v + 16 * np.sin(v * 9 + ph), 1110 - 1140 * v, *GR[n_], AMB * f32([1, 1.25, 1.6]) * br * vida * np.sin(np.pi * v) ** .6 * (.75 + .45 * s_(t, tw, ph)) * (1. if ra < 3 else .40)))
         o += spr(L)
-    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR)
+    return cv2.resize(o, (W, H), interpolation=cv2.INTER_LINEAR) * VINH
 YF, XF = np.mgrid[0:H, 0:W].astype(f32); DIAG = XF + (YF - 540) * .42
 QUI = [(1262, 508, 5.2), (228, 526, 9.6), (1690, 800, 13.2), (603, 490, 17.0), (1240, 274, 20.6)]                    # cintilos: ponto e instante no laco
 def cint(b, x, y, f, R=74):
@@ -74,3 +74,13 @@ def borda(A): e = cv2.erode(A, np.ones((5, 5), np.uint8)); return cv2.GaussianBl
 def logo():
     """recorte real da logo da igreja na tela (para o fundo nao passar por cima dela)"""
     a = cv2.imread(D + '/../../../assets/logo-ipda-oficial.png', -1)[..., 3].astype(f32) / 255; k = min(140 / a.shape[1], 130 / a.shape[0]); a = cv2.resize(a, (round(a.shape[1] * k), round(a.shape[0] * k)), interpolation=cv2.INTER_AREA); L = np.zeros((H, W), f32); y, x = round(918 + 65 - a.shape[0] / 2), round(960 - a.shape[1] / 2); L[y:y + a.shape[0], x:x + a.shape[1]] = a; return L
+
+# borda morta (ideia do Guilherme): tudo chega a preto absoluto antes da beirada, para ninguem ver onde a projecao termina
+def _r(d, a, b): u = np.clip((d - a) / (b - a), 0, 1); return u * u * u * (u * (6 * u - 15) + 10)
+_nz = cv2.resize(cv2.GaussianBlur(np.random.default_rng(12).normal(0, 1, (68, 120)).astype(f32), (0, 0), 7), (W, H), interpolation=cv2.INTER_CUBIC); _nz /= np.abs(_nz).max()
+_ax, _ay = np.abs(XF - 959.5) / 960, np.abs(YF - 539.5) / 540
+BORDA = (1 - _r(_ax ** 3.6 + _ay ** 3.6 + .05 * _nz * _ax, .40, .84)).astype(f32)[..., None]                                                  # tudo (letras em fogo, clarao): sem canto e sem linha reta
+VINH = (1 - _r(_ax ** 2.3 + _ay ** 2.5 + .20 * _nz, .22, .98)).astype(f32)[..., None]                                                        # a cena morre antes e de forma irregular
+FORA = (np.clip(1 - _r(_ax ** 2.9 + _ay ** 2.6 + .08 * _nz, .30, .93), 0, 1) ** 1.7).astype(f32)[..., None]                                    # abertura (brilho forte): degrade bem mais longo
+_L = logo()[..., None]; _dz = np.random.default_rng(3).uniform(-.5, .5, (H, W, 1)).astype(f32)
+def fecha(o, lg=1., forte=0.): b = np.maximum(BORDA * (1 - (1 - FORA) * forte), _L * lg); q = np.clip(o * b, 0, 1) ** (1 / 2.2) * 255; return np.clip(q + _dz * (q > .6) + .5, 0, 255).astype(np.uint8)   # pontilhado minimo contra faixas no degrade
