@@ -2,7 +2,7 @@
 fagulhas em varias profundidades, reflexo de luz passando nas letras e cintilos nas quinas. Tudo em luz linear, somado."""
 import os, json, numpy as np, cv2
 D = os.path.dirname(os.path.abspath(__file__)); AC = D + '/../../../assets/packs/'; W, H, T = 1920, 1080, 24.; w_, h_ = W // 2, H // 2; f32 = np.float32; TAU = 2 * np.pi
-M = json.load(open(D + '/m.json')); CX, CY = M['cx'], M['tV'] - 88
+M = json.load(open(D + '/m.json')); CX, CY = M['cx'] + float(os.environ.get('LUZ_DX', 0)), M['tV'] - 88 + float(os.environ.get('LUZ_DY', 0))
 le = lambda p, g=0: cv2.imdecode(np.fromfile(AC + p, np.uint8), g)
 S = lambda t, a, b: float(np.clip((t - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((t - a) / (b - a), 0, 1)))
 yy, xx = np.mgrid[0:h_, 0:w_].astype(f32); X2, Y2 = xx * 2, yy * 2; DC = np.hypot(X2 - CX, (Y2 - CY)); s_ = lambda t, n, a=0.: np.sin(TAU * n * t / T + a)
