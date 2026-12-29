@@ -78,7 +78,7 @@ def quadro(t):
     if e > 1.0004: o = cv2.warpAffine(o, f32([[e, 0, 960 * (1 - e)], [0, e, 545 * (1 - e)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if t < 7.9: j_ = .8; m = 1 - S(t, 7.4, 7.9); p_ = o.max(2, keepdims=True); np_ = np.where(p_ > j_, j_ + (1 - j_) * (1 - np.exp(-(p_ - j_) / .5)), p_); s = o * np_ / np.maximum(p_, 1e-4); br = np.clip((p_ - 1.2) / 4, 0, .55); s = s + np.maximum(np_ * f32([1, .80, .40]) - s, 0) * br; o = o * (1 - m) + s * m
     return (np.clip(o, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
-_b = lambda i: quadro(i / FPS).tobytes()
+def _b(i): return quadro(i / FPS).tobytes()
 if __name__ == '__main__':
     if sys.argv[2] == 'quadro':
         for t, n in zip(sys.argv[3::2], sys.argv[4::2]): cv2.imwrite(n, quadro(float(t))[..., ::-1])
