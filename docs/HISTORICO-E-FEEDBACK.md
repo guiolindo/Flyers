@@ -355,3 +355,6 @@ em pessoa solo, lembra de todas as regras?"
 - Versão limpa: **"aí está meio fraco, tem que achar o meio termo"** → luz, raios e reflexo de volta a uns 60% da primeira, mantendo "VIGÍLIA DA" branca e a sombra justa em volta das letras.
 - **"O reflexo está muito forte"** → reflexo das letras caiu para ~1/6 e desfocado; na água fica a luz do amanhecer.
 - Vídeos finais: `saida/vigilia_1-abertura_9s.mp4` e `vigilia_2-continuo_48s.mp4` (emendas conferidas em quadro bruto). Aguardando teste no projetor.
+- **29/12, sobre a versão da água: "Ficou ruim. Você já está na igreja, pra que precisa saber o nome de preletor e pastor, já que são apresentados durante o culto? E o do Culto Gratidão fez algo bom de primeira, por que do nada decai o nível?"**
+  Reprovada (ficou em `reprovada/`). Lições: (1) **telão do culto: só o nome do culto e a logo**; nada de preletor, dirigente, data, hora ou endereço; (2) efeito (metal, água, raios, partículas) não substitui ideia: o que ele aprova é **lettering grande e chapado, fundo preto, desenho à mão e UM conceito**; (3) depois de duas correções no mesmo layout, recomeçar em vez de remendar.
+- v2 (`v2/arte.html`, `v2/video.js`): "vigília é manter a chama acesa": o Í de VIGÍLIA é uma vela e o acento é a chama. Abertura 5 s (a vela acende e a luz revela o nome) + contínuo 24 s. Aguardando retorno.

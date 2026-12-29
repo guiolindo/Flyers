@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:An;src:url(Anton-Regular.ttf)}@font-face{font-family:Ka;src:url(KaushanScript-Regular.ttf)}
+*{margin:0}body{background:#000;width:1920px;height:1080px;overflow:hidden}svg{position:absolute;inset:0}</style>
+<svg id=S width=1920 height=1080 viewBox="0 0 1920 1080"><defs>
+<radialGradient id=gE gradientUnits=userSpaceOnUse cx=0 cy=0 r=1100><stop offset=.15 stop-color="#FFE07A"/><stop offset=.45 stop-color="#FFB92B"/><stop offset=1 stop-color="#FF8A14"/></radialGradient>
+<radialGradient id=gV gradientUnits=userSpaceOnUse cx=0 cy=0 r=900><stop offset=0 stop-color="#FFFFFF"/><stop offset=.5 stop-color="#FFF6E2"/><stop offset=1 stop-color="#F5DFB8"/></radialGradient>
+<radialGradient id=gL><stop offset=0 stop-color="#FF9A1F" stop-opacity=.62 /><stop offset=.28 stop-color="#FF7A08" stop-opacity=.26 /><stop offset=.62 stop-color="#C24A00" stop-opacity=.07 /><stop offset=1 stop-color="#000" stop-opacity=0 /></radialGradient>
+
+</defs>
+<ellipse id=luz rx=900 ry=640 fill="url(#gL)"/>
+<g><g id=V font-family=An fill="url(#gV)"></g><text id=E font-family=An fill="url(#gE)">ESPERANÇA</text></g>
+<g id=vela></g><g id=chama></g><g id=tracos></g>
+<text id=D font-family=Ka fill="#FFB92B">da</text>
+<g id=risco></g><g id=brasas></g><image id=logo height=142 />
+</svg><script>
+const $=i=>document.getElementById(i),X0=250,LG=1420;let P={};
+function pincel(p,larg,cor,n,seco,s,corte=1){const rnd=()=>(s=(s*16807)%2147483647)/2147483647,Q=[];for(let i=0;i<p.length-1;i++){const[a,b,c,d]=[p[Math.max(0,i-1)],p[i],p[i+1],p[Math.min(p.length-1,i+2)]];for(let t=0;t<1;t+=1/40){const f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);Q.push([f(0),f(1)])}}
+const N=Q.map((q,i)=>{const a=Q[Math.min(Q.length-1,i+1)],b=Q[Math.max(0,i-1)],x=a[0]-b[0],y=a[1]-b[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]});let o='';
+for(let j=0;j<n;j++){const u=(j+.5)/n*2-1,e=Math.abs(u),ini=Math.floor(Q.length*.03*rnd()*(.3+e)),fim=Math.floor((Q.length-Q.length*(.02+.16*rnd()*(.25+e))));let d='',on=1,z=0;for(let i=ini;i<fim;i++){const g=i/Q.length;if(z--<=0){on=rnd()>seco*(.1+.75*e*e)*(.35+1.1*g);z=5+rnd()*22}if(g>corte)break;const w=larg/2*u*(.55+.45*Math.sin(Math.PI*Math.min(1,g*1.25+.12)));d+=(on&&d?'L':'M')+(Q[i][0]+N[i][0]*w).toFixed(1)+' '+(Q[i][1]+N[i][1]*w).toFixed(1)}if(d)o+=`<path d="${d}" fill=none stroke="${cor}" stroke-width="${(larg/n*1.9).toFixed(2)}" stroke-linecap=round />`}return o}
+async function monta(logo){await document.fonts.load('40px An');await document.fonts.load('40px Ka');
+ const E=$('E');E.setAttribute('font-size',400);let k=LG/E.getComputedTextLength();E.setAttribute('font-size',400*k);const cE=400*k*.861;P.bE=842;P.tE=P.bE-cE;E.setAttribute('x',X0);E.setAttribute('y',P.bE);
+ // linha de cima: letra por letra, com a vela (o I acentuado) desenhada a mao e folga em volta dela
+ P.bV=P.tE-46;const cap=262,fs=cap/.861,mede=document.createElementNS('http://www.w3.org/2000/svg','text');mede.setAttribute('font-family','An');mede.setAttribute('font-size',fs);$('S').appendChild(mede);const la=c=>{mede.textContent=c;return mede.getComputedTextLength()};P.tV=P.bV-cap;
+ const tr=11,pares=[['V',0],['I',0],['G',0],['*',22],['L',22],['I',0],['A',0]],LD=300;let tot=0;for(const[c,g]of pares)tot+=la(c=='*'?'I':c)+tr+g;tot+=58+LD;let x=X0+(LG-tot)/2,o='';
+ for(const[c,g]of pares){x+=g;const l=la(c=='*'?'I':c);if(c=='*'){P.ix=x+l*.04;P.iw=l*.92;P.cx=x+l/2}else o+=`<text x="${x}" y="${P.bV}" font-size="${fs}">${c}</text>`;x+=l+tr}$('V').innerHTML=o;mede.remove();P.xd=x+46;
+ for(const g of['gE','gV']){$(g).setAttribute('cx',P.cx);$(g).setAttribute('cy',P.tV-40)}
+ $('luz').setAttribute('cx',P.cx);$('luz').setAttribute('cy',P.tV-20);
+ const D=$('D');D.setAttribute('font-size',318);D.setAttribute('x',P.xd);D.setAttribute('y',P.bV-30);D.setAttribute('transform',`rotate(-5 ${P.xd+140} ${P.bV-60})`);
+ $('logo').setAttribute('href',logo);$('logo').setAttribute('x',960-77);$('logo').setAttribute('width',154);$('logo').setAttribute('y',902);return P}
+// chama: forma chapada desenhada, balanca por somas de seno que fecham no loop
+function chama(t,T,f=1){const w=2*Math.PI/T,s=(n,a)=>Math.sin(w*n*t+a),b=.6*s(7,0)+.4*s(13,1.3)+.25*s(29,.5),h=(1+.05*s(11,2)+.03*s(23,.7))*f,cx=P.cx,y=P.tV+2,g=(H,W,ox)=>{const x=cx+ox,tx=x+26*H/215+b*15*H/215,ty=y-H*h;return`M${x} ${y} C${x-W*.95} ${y-4} ${x-W*1.05-b*3} ${y-H*.42*h} ${x-W*.28+b*5} ${y-H*.62*h} C${x+b*7} ${y-H*.78*h} ${tx-10} ${y-H*.86*h} ${tx} ${ty} C${tx+12} ${y-H*.74*h} ${x+W*1.12+b*7} ${y-H*.60*h} ${x+W*.98+b*3} ${y-H*.30*h} C${x+W*.9} ${y-H*.08} ${x+W*.45} ${y} ${x} ${y}Z`};
+ $('chama').innerHTML=`<path d="${g(168,56,0)}" fill="#FF7A0F"/><path d="${g(122,39,1)}" fill="#FFC52E"/><path d="${g(70,21,1)}" fill="#FFF9E3"/>`;
+ $('chama').setAttribute('opacity',f>0?1:0);const l=(1+.05*s(7,.4)+.035*s(17,1))*f;$('luz').setAttribute('transform',`translate(${P.cx} ${P.tV}) scale(${l}) translate(${-P.cx} ${-P.tV})`);$('luz').setAttribute('opacity',Math.min(1,f*(.94+.06*s(13,0))))}
+function vela(){const a=P.ix,b=P.ix+P.iw,y=P.tV,c=P.cx;$('vela').innerHTML=`<path d="M${a} ${P.bV} V${y+96} C${a} ${y+110} ${a-15} ${y+110} ${a-15} ${y+94} V${y+30} C${a-15} ${y+12} ${a-4} ${y+8} ${a+12} ${y+11} Q${c} ${y+21} ${b-12} ${y+11} C${b+4} ${y+8} ${b+17} ${y+12} ${b+17} ${y+32} V${y+158} C${b+17} ${y+176} ${b} ${y+176} ${b} ${y+158} V${P.bV}Z" fill="url(#gV)"/><path d="M${b-15} ${y+44} V${y+118}" stroke="#E9BE7C" stroke-width=7 stroke-linecap=round /><path d="M${c} ${y+20} q3 -12 0 -26" stroke="#4a1a02" stroke-width=9 stroke-linecap=round fill=none />`}
+function tracos(t,T,f=1){const w=2*Math.PI/T;let o='';[-162,-137,-43,-18,-187,7].forEach((a,i)=>{a=a*Math.PI/180;const p=.5+.5*Math.sin(w*4*t-Math.abs(i-2.5)*.9),r0=108+6*p,L=(i%2?44:56)*(.72+.28*p),cy=P.tV-66,c=Math.cos(a),s=Math.sin(a);o+=`<path d="M${P.cx+14+c*r0} ${cy+s*r0*.98} L${P.cx+14+c*(r0+L*f)} ${cy+s*(r0+L*f)}" stroke="#FFB92B" stroke-width=13 stroke-linecap=round opacity="${f>0?1:0}"/>`});$('tracos').innerHTML=o}
+function risco(c=1){const y=P.bV+13,x=P.xd-14;$('risco').innerHTML=pincel([[x,y-4],[x+110,y-17],[x+230,y-19],[x+345,y-30]],22,'#FF8A14',26,.5,11,c)}
+// brasas: poucas, saem da chama e apagam subindo; tudo fecha em T
+const BR=[...Array(9)].map((_,i)=>({f:(i*.618)%1,n:3+(i%3),dx:-60+((i*47)%120),r:3+(i*2.3)%3.5}));
+function brasas(t,T,f=1){$('brasas').innerHTML=BR.map(b=>{const u=((t/T*b.n+b.f)%1),v=u*2.2;if(v>1)return'';const x=P.cx+16+b.dx*v+14*Math.sin(v*9+b.f*20),y=P.tV-150-250*v*(.6+b.r/9);return`<circle cx="${x}" cy="${y}" r="${b.r*(1-.5*v)}" fill="#FFB22A" opacity="${(Math.sin(Math.PI*Math.min(1,v*1.02))*f).toFixed(3)}"/>`}).join('')}
+function brilho(t,T){const w=2*Math.PI/T,l=1+.07*Math.sin(w*7*t+.4)+.05*Math.sin(w*17*t+1);$('gE').setAttribute('r',1100*l);$('gV').setAttribute('r',900*l)}
+function quadro(t,T){chama(t,T);tracos(t,T);brasas(t,T);brilho(t,T)}
+// abertura: escuro > a vela acende > a luz revela VIGILIA > ESPERANCA sobe letra a letra
+const S01=(t,a,b)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)},BACK=u=>{u=Math.min(1,Math.max(0,u));const c=1.4;return 1+(c+1)*(u-1)**3+c*(u-1)**2};let EL=null;
+function abre(t,DUR,T){const g=t-DUR;/* fase igual a do loop */if(!EL){const E=$('E'),n=E.getNumberOfChars(),o=[];for(let i=0;i<n;i++)o.push([E.textContent[i],E.getStartPositionOfChar(i).x]);const G=document.createElementNS('http://www.w3.org/2000/svg','g');G.id='EL';G.innerHTML=o.map(([c,x])=>`<text x="${x}" y="${P.bE}" font-family=An font-size="${E.getAttribute('font-size')}" fill="url(#gE)">${c}</text>`).join('');E.after(G);E.style.display='none';EL=[...G.children];
+ const d=document.querySelector('defs');d.insertAdjacentHTML('beforeend',`<radialGradient id=mk gradientUnits=userSpaceOnUse cx="${P.cx}" cy="${P.tV-60}" r=1><stop offset=.72 stop-color="#fff"/><stop offset=1 stop-color="#000"/></radialGradient><mask id=mv maskUnits=userSpaceOnUse x=0 y=0 width=1920 height=1080><rect width=1920 height=1080 fill="url(#mk)"/></mask>`);$('V').setAttribute('mask','url(#mv)');$('D').setAttribute('mask','url(#mv)');$('vela').setAttribute('mask','url(#mv)')}
+ const f=BACK((t-.7)/.7);chama(g+T,T,t<.7?0:Math.max(.02,f));tracos(g+T,T,S01(t,1.3,1.8)||0);$('tracos').setAttribute('opacity',S01(t,1.25,1.5));brasas(g+T,T,S01(t,1.5,3));brilho(g+T,T);
+ $('mk').setAttribute('r',Math.max(1,1500*S01(t,.8,3.0)));EL.forEach((e,i)=>{const u=(t-2.1-i*.09)/.6,b=BACK(u);e.setAttribute('transform',`translate(0 ${(1-b)*90})`);e.setAttribute('opacity',Math.min(1,Math.max(0,u*2.2)))});risco(Math.max(.001,S01(t,2.6,3.3)));$('logo').setAttribute('opacity',S01(t,3.5,4.3))}
+</script>
