@@ -373,3 +373,4 @@ em pessoa solo, lembra de todas as regras?"
 - v5 final entregue (abertura 9 s, calma 24 s, arquivo de 15 min). Aguardando teste no projetor da igreja.
 - **"Dá pra substituir a vela por outra coisa?" / "Faz os 3, é melhor eu vendo a referência"** → três imagens (`v5/variacoes.py`): 1 estrela da manhã com amanhecer, 2 lamparina bíblica de barro (a 1ª saiu com cara de lâmpada do Aladim: não usar bico curvo com tampa), 3 só a chama. Aguardando a escolha dele. Lição: escolha visual se oferece em imagem, não em texto.
 - Escolheu a **1 (estrela da manhã)** → `v6/` (`cena.py`, `abertura.py`, `calma.py`; não depende mais do navegador): uma luz cruza o céu, para no acento do Í, quase some, volta estrela, escreve o nome; no impacto o amanhecer sobe atrás do povo de mãos levantadas. Máscara da borda só no fim.
+- v6 (estrela) entregue: `saida/`; a versão da vela ficou em `saida/versao-vela/`. Aguardando teste no projetor.
