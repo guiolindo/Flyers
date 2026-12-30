@@ -116,7 +116,7 @@ def quadro(t):
             for K, gn in ((fi, 1.), (qu, 1.5), (el, 1.1)): tr = np.minimum(np.quantile(K[:, j0:j1:2], .66, axis=1, keepdims=True), 1.2).astype(f32); K[:, xc:] = np.maximum(K[:, xc:] * (1 - f), cv2.GaussianBlur(tr, (1, 5), .9) * gn * f * np.linspace(1, .5, W - xc)[None].astype(f32))
         N = fi[..., None] * OURO * .85 + qu[..., None] * QTE * 2.3 + el[..., None] * AZ * 1.5
         r = 18 * (S(t, 3.35, 3.62) - S(t, 3.95, 4.3)); r_ = r
-        if r > .8: q = cv2.resize(N * 1.9, (W // 2, H // 2), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.filter2D(np.minimum(q, 3.2), -1, disco(r / 2)), (W, H)) * (1 + r * .16); w = min(1, r / 5); N = N * (1 - w) + D * w * .8
+        if r > .8: Nd = fi[..., None] * OURO * 1.1 + qu[..., None] * f32([1, .52, .15]) * 1.7 + el[..., None] * f32([.10, .36, 1.]) * 2.4 + (G(qu, 3) * np.clip(ru2(X1 * 1., t * 2, 110, 91), 0, 1)[None])[..., None] * BRASA * 1.6; q = cv2.resize(Nd * 1.35, (W // 2, H // 2), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.filter2D(np.minimum(q, 3.2), -1, disco(r / 2)), (W, H)) * (1 + r * .16); w = min(1, r / 5); N = N * (1 - w) + D * w * .8
         fo = 1 - .72 * min(1., r_ / 6); X += N * 1.1
         X += ((G(qu, 4) * 1.7)[..., None] * OURO + (G(qu, 15) * 1.6)[..., None] * f32([1, .40, .09]) + (G(qu, 60) * 1.2)[..., None] * f32([1, .36, .10]) + (G(el, 4) * 1.3)[..., None] * AZ + (G(el, 20) * 2.6)[..., None] * AZF + (G(el, 70) * 1.6)[..., None] * AZF) * fo
         esc = np.clip(G((fi > .05).astype(f32), 26) * 5, 0, 1); man = np.clip(.5 + .9 * ru2(X1 * 1.0 + t * 70, t * 1.6, 110, 23), 0, 1)[None] ; X += (MIO * esc * man * I * .30 * fo)[..., None] * BRASA                         # brasa por dentro
@@ -130,7 +130,7 @@ def quadro(t):
         if cz > .01:                                                                                                       # o fio que atravessa a palavra apagada
             ld = np.zeros((H, W), f32); xs = np.arange(180, 1740, 5); cx_ = 180 + 1560 * S(t, 5.60, 5.98); g = np.exp(-np.clip(cx_ - xs, 0, None) / 700.) * (xs < cx_)
             for y0, k in ((672, 1), (366, 9)): yl = y0 + ru2(xs * 1., t * 12, 42, 40 + k) * 15 + ru2(xs * 1., t * 16, 15, 41 + k) * 8 + ru2(xs * 1., t * 18, 6, 42 + k) * 4; fios(ld, np.c_[xs, yl].astype(f32), g * 1.2, 3)
-            ld = ld * (.03 + .97 * A); X += (ld[..., None] * QTE * 2.4 + (G(ld, 6) * 2.6)[..., None] * OURO + (G(ld, 24) * 2.6)[..., None] * f32([1, .42, .1])) * cz
+            ld = ld * np.clip(cv2.GaussianBlur(A, (0, 0), 12) * 2.2 - .15, 0, 1); X += (ld[..., None] * QTE * 2.4 + (G(ld, 6) * 2.6)[..., None] * OURO + (G(ld, 24) * 2.6)[..., None] * f32([1, .42, .1])) * cz
     fg = fagulhas(t) * (1 - min(1, r_ / 17)) * ((1 - .92 * A[..., None]) if t > 6.02 else 1); X += fg * 1.3 + G(fg, 3) * 1.3 + G(fg, 12) * 1.0
     a = .032 * S(t, 2.9, 3.6) * (1 - .5 * S(t, 4.4, 4.7)) + .035 * S(t, 5.55, 5.75) + .965 * S(t, 6.0, 6.07); a = min(a, 1.)
     if t < 6: a *= float(np.clip(1 - r_ / 6, 0, 1))
