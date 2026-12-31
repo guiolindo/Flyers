@@ -30,6 +30,11 @@ def maquina(r, pu, q):
     """aneis do relogio: bisel polido, coroa dentada que da um tranco por segundo, aro fino de 240 marcas em sentido contrario, arcos de luz"""
     f = np.ceil(r) - r; passo = (10 - np.ceil(r)) + en.S(f, 0, .16) + .10 * np.sin(np.pi * np.clip(f / .3, 0, 1)) * np.exp(-f * 6); g1, g2 = passo * 6., -passo * 9. - (10 - r) * 1.5
     corpo = np.maximum(anel(R + 9, 7), anel(R + 78, 3)); dt = dentes(R + 84, R + 104, 60, g1, .52); fin = dentes(R + 34, R + 52, 240, g2, .22) * .8; arc = anel(R + 128, 2.2) * ((((ANG - g2 * 1.4) % 120) < 74)); arc2 = anel(R + 150, 1.2) * ((((ANG + g1 * 2.) % 90) < 40)); return corpo, dt, fin, np.maximum(arc, arc2 * .7)
+def _sinal(d):
+    m = NUM[d][0]; r = []
+    for pt, nn in CON[d]: q = np.clip((pt + nn * 6).round().astype(int), 0, [W - 1, H - 1]); r.append(-1. if np.median(m[q[:, 1], q[:, 0]]) > .5 else 1.)
+    return r
+SINAL = {d: _sinal(d) for d in NUM}                    # lado de fora de cada contorno
 def radial(T, cx, cy, n=8, f=.022):
     q = cv2.resize(T, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
     for i in range(n): e = 1 + f * 2 ** i / 8; q = q * .52 + cv2.warpAffine(q, f32([[e, 0, cx / 2 * (1 - e)], [0, e, cy / 2 * (1 - e)]]), (W // 2, H // 2)) * .52
@@ -60,12 +65,24 @@ def dez(r):
     R0 = 180 + 1500 * (1 - np.exp(-f * 2.2)); o = o + (np.exp(-((RAD - R0) / (6 + 20 * f)) ** 2) * (1 - f) ** 2 * (.55 + .75 * q))[..., None] * f32([1, .70, .36])                                            # onda de luz a cada batida
     m, h = NUM[n]; esc = 1 + .42 * (1 - S(f, 0, .17)) ** 2 - .045 * f; al = S(f, 0, .05) * (1 - S(f, .93, 1.) * (n > 1)); M_ = f32([[esc, 0, CX * (1 - esc)], [0, esc, CC * (1 - esc)]]); mm = cv2.warpAffine(m, M_, (W, H)); c = p.material(mm, 'ouro', CC - h / 2, CC + h / 2, 1.05); mm = mm * al; a = mm[..., None]; T = c * a
     sm = np.clip(G(mm, 20) * 1.5, 0, 1); o = o * (1 - .72 * sm * (1 - .5 * pu))[..., None]; o = o * (1 - a) + T * (1 + .55 * pu * (f < .3)); bd = np.clip(cena.borda(mm) * 1.5, 0, 1)[..., None]; o = o + (radial(T * (.03 + 1.5 * bd), CX, CC) * (.22 + .45 * q + 1.0 * pu) * f32([1, .66, .28])) * (1 - a) + (G(T, 10) * (.10 + .8 * pu) + G(T, 36) * (.12 + 1.1 * pu) + G(T, 110) * (.12 + .8 * pu)) * f32([1, .72, .40]) * (1 - .94 * a)
-    I = float(np.clip((q - .25) * 1.5, 0, 1.1)) * al                                                                         # a energia aparece no 7 e vai crescendo
+    # energia em volta do numero: quanto menor o numero, mais (ideia do Guilherme). 10 = um fio; 1 = tres camadas e raios ate o relogio
+    en_ = ((10 - n) + .75 * f) / 9.75; I = (.30 + .85 * en_ ** .9) * al
     if I > .02:
-        qu = np.zeros((H, W), f32)
+        qu = np.zeros((H, W), f32); fo = np.zeros((H, W), f32); ra = np.zeros((H, W), f32); todos = []
         for i, (pt, nn) in enumerate(CON[n]):
-            s = np.arange(len(pt)) * 4. + i * 733 + n * 1711; v = np.clip((en.ru2(s - t * 300, t * 3.2, 110, 3) * .62 + en.ru2(s, t * 6, 42, 5) * .42 + .25) * 1.6, 0, 1.3); d = (en.ru2(s, t * 14, 6, 7) * 3 + en.ru2(s, t * 10, 15, 9) * 6) * (.4 + .6 * q); P = pt + nn * d[:, None]; P = np.r_[P, P[:1]] * esc + f32([CX, CC]) * (1 - esc); en.fios(qu, P.astype(f32), v * I, np.clip(1 + v * 4, 1, 6).round())
-        o = o + qu[..., None] * QTE * 1.9 + ((G(qu, 5) * 1.5)[..., None] * OURO + (G(qu, 20) * 1.9)[..., None] * LAR) * (1 - .75 * a)
+            s = np.arange(len(pt)) * 4. + i * 733 + n * 1711
+            v = np.clip((en.ru2(s - t * 300, t * 3.2, 110, 3) * .62 + en.ru2(s, t * 6, 42, 5) * .42 + .05 + .75 * en_) * 1.5, 0, 1.4); d = (en.ru2(s, t * 14, 6, 7) * 3 + en.ru2(s, t * 10, 15, 9) * 6) * (.35 + .9 * en_); P = pt + nn * d[:, None]; P = np.r_[P, P[:1]] * esc + f32([CX, CC]) * (1 - esc); en.fios(qu, P.astype(f32), v * I, np.clip(1 + v * (2.5 + 3 * en_), 1, 7).round())
+            for c_ in range(1 + (en_ > .30) + (en_ > .62)):                                                             # fios soltos, cada vez mais longe da letra
+                if len(pt) < 160: continue
+                k = (7 + 13 * c_) * (.5 + .9 * en_); d = np.abs(en.ru2(s, t * (9 + 3 * c_), 42, 21 + c_)) * k * 1.5 + k * .55 + en.ru2(s, t * 17, 6, 31 + c_) * (2 + 3.5 * en_) + en.ru2(s, t * 12, 15, 41 + c_) * (3 + 7 * en_); w_ = np.clip((en.ru2(s + (1 - 2 * (c_ % 2)) * t * 240, t * 3.5, 110, 51 + c_) + .10 + .75 * en_) * 1.2, 0, 1.1); P = pt + nn * SINAL[n][i] * d[:, None]; P = np.r_[P, P[:1]] * esc + f32([CX, CC]) * (1 - esc); en.fios(fo, P.astype(f32), w_ * I * (.95 - .2 * c_), np.where(w_ > .7, 2, 1))
+            todos.append(pt)
+        todos = np.concatenate(todos); nr = int(np.clip(round((en_ - .30) * 13), 0, 9))                                 # raios do numero ate o aro
+        for m_ in range(nr):
+            ep = t * 7.5 + m_ * .37; e0 = int(np.floor(ep)); fa = ep - e0; rg = np.random.default_rng(abs(e0) * 31 + m_ * 977 + n); a0 = rg.uniform(0, 2 * np.pi); u_ = np.array([np.cos(a0), np.sin(a0)]); c0 = todos[np.argmax((todos - [CX, CC]) @ u_)] * esc + np.array([CX, CC]) * (1 - esc); rb = R - 6; b1 = np.array([CX, CC]) + rb * u_; D_ = b1 - c0; L_ = np.hypot(*D_)
+            if L_ < 40 or ((c0 - [CX, CC]) @ u_) > rb - 30: continue
+            N_ = max(10, int(L_ / 8)); w2 = np.linspace(0, 1, N_); pe = np.array([-D_[1], D_[0]]) / L_; j_ = (en.ru2(w2 * L_ + m_ * 401, t * 13, 42, m_) * 15 + en.ru2(w2 * L_, t * 17, 15, m_ + 3) * 8 + en.ru2(w2 * L_, t * 21, 6, m_ + 5) * 4) * np.sin(np.pi * w2) ** .5; br_ = float(np.sin(np.pi * fa) ** .7) * I * 1.05; en.fios(ra, (c0 + w2[:, None] * D_ + pe * j_[:, None]).astype(f32), np.full(N_, br_), 3 if m_ % 3 == 0 else 2)
+        o = o + qu[..., None] * QTE * 1.9 + ((G(qu, 5) * 1.5)[..., None] * OURO + (G(qu, 20) * 1.9)[..., None] * LAR) * (1 - .75 * a); ext = 1 - .92 * a; o = o + ((fo * 1.5)[..., None] * QTE + (G(fo, 4) * 1.5)[..., None] * OURO + (G(fo, 16) * 2.0)[..., None] * LAR) * ext + ((ra * 2.0)[..., None] * f32([1, .95, .84]) + (G(ra, 5) * 2.0)[..., None] * OURO + (G(ra, 22) * 2.6)[..., None] * LAR) * ext
+        o = o + (G(mm, 48) * (1 - mm) * (.05 + .42 * en_ ** 1.6) * (.85 + .15 * np.sin(t * 31)))[..., None] * f32([1, .46, .10])
     fg = faiscas(f, int(130 + 520 * q), .8 + .5 * q); fg = fg * (1 - .97 * a); o = o + fg + G(fg, 4) * 1.3; o = cena.estrela(o, t, 1 + .28 * q + .35 * pu)
     if r < .35: o = o * (1 + 1.6 * S(.35 - r, 0, .35)) + G(o, 60) * 1.2 * S(.35 - r, 0, .35)
     o = lente(o, t, pu, .35 + .95 * q); return cena.fecha(tom(o), 0., float(1 - ent))
