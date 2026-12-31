@@ -20,7 +20,9 @@ def texto(ch, alt, prof, m_face):
     if ch not in _dim: c.body = '0' if ch in ':' else ch; bpy.context.view_layer.update(); _dim[ch] = (o.dimensions.y, min(v[1] for v in o.bound_box), (min(v[0] for v in o.bound_box) + max(v[0] for v in o.bound_box)) / 2, o.dimensions.x); c.body = ch
     h, y0, cx, w = _dim[ch]; k = alt / h; c.size = k; c.extrude = prof / 2 - .05; c.bevel_depth = .05; c.bevel_resolution = 5; c.offset = -.03; c.materials.append(m_face); o['w'] = w * k; o['y0'] = y0 * k; o['cx'] = cx * k; NUMC.objects.link(o); return o
 def bloco(a, b, giro, alt, prof, m, x=0.):
-    """bloco giratorio: frente a, verso b"""
+    """bloco giratorio: mostra a ate ficar de lado (90 graus) e b dali em diante, para nunca aparecer um atras do outro"""
+    if b and giro >= 90: a, giro = b, giro - 180
+    b = ''
     e = bpy.data.objects.new('eixo', None); bpy.context.collection.objects.link(e); e.location = (x, 0, 0); w = 0
     for k, tx in enumerate((a, b)):
         if not tx: continue
@@ -45,7 +47,7 @@ def relogio(p, seg):
     br = mat('bronze', (.62, .34, .12), 1, .22, bump=.03, escala=30); ac = mat('aceso', (1, .72, .34), 1, .22, emi=(1, .55, .16), forca=1.7); apg = mat('apagado', (.20, .12, .06), 1, .42); RR, z0, y = 3.42, 2.62, 1.3
     bpy.ops.mesh.primitive_torus_add(major_radius=RR, minor_radius=.045, major_segments=256, minor_segments=20, location=(0, y, z0), rotation=(R(90), 0, 0)); bpy.context.object.data.materials.append(br); bpy.ops.object.shade_smooth(); NUMC.objects.link(bpy.context.object)
     for k in range(60):
-        if 24 < k < 36: continue
+        if 23 < k < 37: continue
         big = k % 5 == 0; a = R(k * 6); L = .34 if big else .17; r = RR - .13 - L / 2; bpy.ops.mesh.primitive_cube_add(size=1, location=(r * math.sin(a), y, z0 + r * math.cos(a)), rotation=(0, a, 0)); o = bpy.context.object; o.scale = (.075 if big else .032, .09, L); o.data.materials.append(ac if (0 < k <= seg) else apg); bv = o.modifiers.new('b', 'BEVEL'); bv.width = .012; bv.segments = 2
     a = R(seg * 6); L = .95; r = RR + .12 - L / 2; bpy.ops.mesh.primitive_cube_add(size=1, location=(r * math.sin(a), y - .16, z0 + r * math.cos(a)), rotation=(0, a, 0)); o = bpy.context.object; o.scale = (.05, .05, L); o.data.materials.append(mat('pont', (1, .9, .75), 1, .15, emi=(1, .82, .55), forca=5))
 def monta(tela, p):
@@ -58,7 +60,7 @@ def monta(tela, p):
     else:                                                                                  # a:2026[:giro:7]  ano; so o ultimo bloco gira
         alt = 3.45; xs = [-3.06, -1.02, 1.02, 3.06]
         if 'FELIZ' in tela:                                                               # palavras em 3D, flutuando acima
-            cr = ouro; c = bpy.data.curves.new('f', 'FONT'); c.body = 'FELIZ ANO NOVO'; c.font = bpy.data.fonts.load(AQ + '/Anton-Regular.ttf', check_existing=True); c.align_x = 'CENTER'; c.size = 1.2; c.extrude = .10; c.bevel_depth = .014; c.offset = -.008; c.bevel_resolution = 4; c.resolution_u = 24; c.space_character = 1.16; c.materials.append(cr); o = bpy.data.objects.new('f', c); bpy.context.collection.objects.link(o); NUMC.objects.link(o); o.rotation_euler = (R(90), 0, 0); o.location = (0, -.1, 4.22)
+            cr = ouro; c = bpy.data.curves.new('f', 'FONT'); c.body = 'FELIZ ANO NOVO'; c.font = bpy.data.fonts.load(AQ + '/Anton-Regular.ttf', check_existing=True); c.align_x = 'CENTER'; c.size = 1.36; c.extrude = .07; c.bevel_depth = .016; c.offset = .010; c.bevel_resolution = 4; c.resolution_u = 24; c.space_character = 1.16; c.materials.append(cr); o = bpy.data.objects.new('f', c); bpy.context.collection.objects.link(o); NUMC.objects.link(o); o.rotation_euler = (R(90), 0, 0); o.location = (0, -.1, 4.16)
         for k, (q, x) in enumerate(zip(t, xs)): bloco(q, pd[3] if k == 3 and len(pd) > 3 else '', giro if k == 3 else 0, alt, 1.0, ouro, x)
     bpy.ops.mesh.primitive_plane_add(size=130, location=(0, 25, 0)); g = bpy.context.object; g.data.materials.append(mat('pedra', (.012, .011, .013), 0, .17, bump=.55, escala=.9))
     ceu(p); contra = area((0, 7, 3.4 + 1.2 * p), (0, 0, 2.6), 11, 5, (1, .50, .18), 500 + 2600 * p)          # contraluz do sol: so no numero e no relogio
