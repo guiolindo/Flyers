@@ -45,15 +45,21 @@ def raios(t):
 def mistura(m, k): return 1 - (1 - m) * k            # k = 0: sem mascara (animacao da abertura); k = 1: mascara inteira (cena final)
 _r2 = np.random.default_rng(5); EST = [(_r2.uniform(40, 1880), _r2.uniform(25, 700), _r2.random() ** 3, _r2.integers(3, 15), _r2.uniform(0, 9)) for _ in range(190)]
 EST = [e for e in EST if np.hypot(e[0] - CX, e[1] - CY) > 90]; GE = [grao(1.3 + 2.0 * e[2]) for e in EST]
+def _nuv(n, esc, k0): a = le(f'Fumaça, névoa e poeira/Resource Boy - Fog Textures/{n}.jpg').astype(f32) / 255; a = cv2.resize(a, (w_, int(h_ * esc))); a = np.vstack([np.zeros((max(0, h_ - a.shape[0]), w_), f32), a])[-h_:]; a = cv2.GaussianBlur(a, (0, 0), sigmaX=5, sigmaY=1.6); a = np.clip((a - k0) / .42, 0, 1.2); return np.hstack([a, a[:, ::-1]])
+NUV1, NUV2 = _nuv('04', .72, .05), _nuv('03', .60, .05)
+_xr = np.arange(w_) * 2.; _hr = np.random.default_rng(14); RID = 922 - 26 * np.sin(_xr / 610 + .9) - 15 * np.sin(_xr / 233 + 2.) - 6 * np.sin(_xr / 97 + 4) - cv2.GaussianBlur(_hr.normal(0, 1, (1, w_)).astype(f32), (0, 0), 7)[0] * 9; RID = RID[None].astype(f32)
+MON = (1 - .94 / (1 + np.exp(np.clip(-(Y2 - RID) / 1.6, -50, 50))))[..., None].astype(f32)                    # montes em silhueta
 def fundo(t, luz=1., vida=1., k=1.):
     """luz: forca da estrela (clarao, raios); vida: 0 noite, 1 amanhecer; k: mascara da borda"""
-    osc = 1 + .035 * s_(t, 5, .4) + .02 * s_(t, 11, 1); o, pt, cr = (np.zeros((h_, w_, 3), f32) for _ in range(3)); dx = 20 + 14 * s_(t, 1); im = cv2.warpAffine(IG, f32([[1, 0, -dx], [0, 1, 0]]), (w_, h_)); sil = np.clip(.10 + im * 1.5, 0, 1)[..., None]
+    osc = 1 + .035 * s_(t, 5, .4) + .02 * s_(t, 11, 1); o, pt, cr = (np.zeros((h_, w_, 3), f32) for _ in range(3)); dx = 20 + 14 * s_(t, 1); sh = int(t / T * 2 * w_); nu = np.roll(NUV1, -sh, 1)[:, :w_] * .75 + np.roll(NUV2, -(2 * w_ - sh) % (2 * w_), 1)[:, :w_] * .45; sil = np.clip(.26 + nu * 1.15, 0, 1.25)[..., None]       # nuvens do amanhecer (sem pessoas: pedido do Guilherme)
     ceu = np.clip((Y2 - 360) / 560, 0, 1)[..., None]; cr += f32([.010, .026, .085]) * 2.2 * (1 - ceu) * (.34 * min(luz, 1) + .66 * vida)
     if vida > 0:
         y0 = 905 + 190 * (1 - vida); am = np.exp(-((Y2 - y0) / (175 - 60 * (1 - vida))) ** 2)[..., None] * (.35 + .65 * np.exp(-((X2 - 960) / 640) ** 2))[..., None] * (1 + .05 * s_(t, 2)); cr += (am * f32([1, .32, .06]) * 2.6 + am ** 3 * f32([1, .58, .22]) * 1.5) * sil * vida      # a claridade nasce de baixo
+        cr += (np.exp(-np.abs(Y2 - RID) / 9.) * np.exp(-((X2 - 960) / 520) ** 2) * (Y2 < RID + 2) * vida ** 1.5 * .55)[..., None] * f32([1, .62, .28])                                        # fio de luz no alto dos montes
     p = int(t / T * 2 * w_) % (2 * w_); n1 = np.roll(N1, -p, 1)[:, :w_]; n2 = np.roll(N2, p, 1)[:, :w_]; pert = np.exp(-(DC / 760) ** 1.5)
     o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .30)[..., None] * f32([.80, .66, .62]); o += (raios(t) * .062 * luz * osc)[..., None] * f32([1, .72, .46])
     o += clarao(.60 * (1 + .02 * s_(t, 5)), 0.) * .17 * luz * osc * f32([1, .84, .66]); o += (risco * .30 * luz * osc)[..., None] * f32([1, .76, .46])
+    cr *= MON; o *= .35 + .65 * MON
     ap = .45 * min(luz, 1) + .55 * vida; pt += spr([(x, y, *GE[n_], f32([.80, .90, 1.05]) * (.30 + 1.1 * b) * ap * (.72 + .28 * s_(t, tw, ph))) for n_, (x, y, b, tw, ph) in enumerate(EST)])
     if vida > 0:
         L = []
