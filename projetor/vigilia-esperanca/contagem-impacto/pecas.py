@@ -43,9 +43,9 @@ def relevo(m, r):
 def tiras(u, v, t):
     q = u * .80 + v * .62 - t; b = lambda c, l, e: 1 / (1 + (np.abs((q - c + 1.5) % 3. - 1.5) / l) ** e); return .24 + 1.05 * b(0, .21, 3.2) + .50 * b(.46, .05, 3) + .50 * b(-.80, .26, 3) + .30 * b(1.2, .10, 3) - .26 * v
 _OU = ([-.1, .10, .28, .52, .85, 1.3], [(.13, .05, .01), (.50, .235, .045), (.80, .43, .085), (.985, .665, .19), (1., .87, .50), (1., .985, .90)]); _CR = ([-.1, .15, .45, .9, 1.3], [(.30, .25, .22), (.52, .45, .40), (.82, .75, .67), (1., .955, .89), (1., 1., .98)])
-def material(m, tipo, y0=0, y1=1, forca=1.):
+def material(m, tipo, y0=0, y1=1, forca=1., rel=None):
     """metal polido: chanfro largo refletindo tiras de luz; nas quinas, a luz da estrela"""
-    b = BISEL if tipo == 'ouro' else 5; nx, ny, d = relevo(m, b); l = tiras(_SX + _WX - nx * 1.25, _SY + _WY - ny * 1.25, TEMPO) * (1 + GRAO * .03); X, C = _OU if tipo == 'ouro' else _CR; o = np.dstack([np.interp(l, X, [c[k] for c in C]) for k in range(3)]).astype(f32)
+    b = BISEL if tipo == 'ouro' else 5; nx, ny, d = rel if rel is not None else relevo(m, b); l = tiras(_SX + _WX - nx * 1.25, _SY + _WY - ny * 1.25, TEMPO) * (1 + GRAO * .03); X, C = _OU if tipo == 'ouro' else _CR; o = np.dstack([np.interp(l, X, [c[k] for c in C]) for k in range(3)]).astype(f32)
     lx, ly = CX - xx, CY - yy; q = np.clip(-(nx * lx + ny * ly) / (np.hypot(lx, ly) + 1), 0, 1); fio = np.exp(-((d - 1.4) / 1.1) ** 2); o = o + (q * .45 + fio * .22)[..., None] * f32([1, .86, .56]); return np.clip(o, 0, 1.12) ** 2.2 * forca
 def por(o, m, tipo, y0=0, y1=1, forca=1., brilho=0.):
     c = material(m, tipo, y0, y1, forca); M_ = m[..., None]; o = o * (1 - M_) + c * M_

@@ -58,7 +58,7 @@ def dez(r):
     co, dt, fin, arc = maquina(r, pu, q); o = p.por(o, np.clip(co, 0, 1), 'ouro', 0, 1, .95); o = p.por(o, dt * .92, 'ouro', 0, 1, .80); o = o * (1 - fin[..., None] * .8) + fin[..., None] * f32([.62, .50, .36]); o = o + arc[..., None] * f32([1, .62, .24]) * (.75 + 1.6 * pu) + (G(arc, 8) * .7)[..., None] * LAR * (.6 + pu)
     o = p.por(o, NUMS * .9, 'creme'); o = p.por(o, TT * .50, 'creme'); o = p.por(o, tr(0, int(60 - r) + 1), 'ouro', 100, 990, 1.1, .25 + .5 * pu); ac = np.exp(-((RAD - R - 20) / 2.0) ** 2) * np.where(ANG <= g, .45 + 1.9 * np.exp(-dg / 50.), .0); o = o + ac[..., None] * OURO + (G((ac * (ANG <= g)).astype(f32), 14) * 1.7)[..., None] * LAR
     R0 = 180 + 1500 * (1 - np.exp(-f * 2.2)); o = o + (np.exp(-((RAD - R0) / (6 + 20 * f)) ** 2) * (1 - f) ** 2 * (.55 + .75 * q))[..., None] * f32([1, .70, .36])                                            # onda de luz a cada batida
-    m, h = NUM[n]; esc = 1 + .42 * (1 - S(f, 0, .17)) ** 2 - .045 * f; al = S(f, 0, .05) * (1 - S(f, .91, 1.)); M_ = f32([[esc, 0, CX * (1 - esc)], [0, esc, CC * (1 - esc)]]); mm = cv2.warpAffine(m, M_, (W, H)) * al; c = p.material(mm, 'ouro', CC - h / 2, CC + h / 2, 1.05); a = mm[..., None]; T = c * a
+    m, h = NUM[n]; esc = 1 + .42 * (1 - S(f, 0, .17)) ** 2 - .045 * f; al = S(f, 0, .05) * (1 - S(f, .93, 1.) * (n > 1)); M_ = f32([[esc, 0, CX * (1 - esc)], [0, esc, CC * (1 - esc)]]); mm = cv2.warpAffine(m, M_, (W, H)); c = p.material(mm, 'ouro', CC - h / 2, CC + h / 2, 1.05); mm = mm * al; a = mm[..., None]; T = c * a
     sm = np.clip(G(mm, 20) * 1.5, 0, 1); o = o * (1 - .72 * sm * (1 - .5 * pu))[..., None]; o = o * (1 - a) + T * (1 + .55 * pu * (f < .3)); bd = np.clip(cena.borda(mm) * 1.5, 0, 1)[..., None]; o = o + (radial(T * (.03 + 1.5 * bd), CX, CC) * (.22 + .45 * q + 1.0 * pu) * f32([1, .66, .28])) * (1 - a) + (G(T, 10) * (.10 + .8 * pu) + G(T, 36) * (.12 + 1.1 * pu) + G(T, 110) * (.12 + .8 * pu)) * f32([1, .72, .40]) * (1 - .94 * a)
     I = float(np.clip((q - .25) * 1.5, 0, 1.1)) * al                                                                         # a energia aparece no 7 e vai crescendo
     if I > .02:
@@ -96,5 +96,5 @@ if __name__ == '__main__':
         from multiprocessing import Pool
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '960x540', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ARG[1]], stdin=subprocess.PIPE)
         with Pool(4) as po:
-            for b in po.imap(_b, range(20 * 30), chunksize=2): ff.stdin.write(b)
+            for b in po.imap(_b, range(*(map(int, ARG[2:4]) if len(ARG) > 3 else (0, 600))), chunksize=2): ff.stdin.write(b)
         ff.stdin.close(); ff.wait(); print('ok')
