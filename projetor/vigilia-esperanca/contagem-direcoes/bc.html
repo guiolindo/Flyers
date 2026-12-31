@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:An;src:url(Anybody.ttf);font-weight:100 900;font-stretch:50% 150%}@font-face{font-family:Se;src:url(InstrumentSerif-Regular.ttf)}@font-face{font-family:It;src:url(InterTight.ttf);font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;background:#000;position:relative}.t{position:absolute;transform-origin:0 0;white-space:pre;line-height:1}.m{position:absolute;font:500 30px It;letter-spacing:.01em;color:#F4EBDD}
+canvas{position:absolute;inset:0}</style><body><script>
+const q=new URLSearchParams(location.search),T=q.get('t'),X=q.get('x'),L=q.get('logo')||'../../../assets/logo-ipda-oficial.png';
+function cx(s,fam,w,st,x,y,W,H,cor,extra=''){const d=document.createElement('div');d.className='t';d.textContent=s;d.style.cssText=`font-family:${fam};font-weight:${w};font-stretch:${st}%;font-size:400px;color:${cor};${extra}`;document.body.append(d);const c=document.createElement('canvas').getContext('2d');c.font=`${w} 400px ${fam}`;c.fontStretch='normal';const m=c.measureText(s),r=d.getBoundingClientRect(),asc=m.actualBoundingBoxAscent,desc=m.actualBoundingBoxDescent;const rg=document.createRange();rg.selectNodeContents(d);const ww=rg.getBoundingClientRect().width;const base=(400-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent,top=base-asc,h=asc+desc,sx=W/(ww*.965),sy=H/h;d.style.transform=`translate(${x-ww*.0175*sx}px,${y-top*sy}px) scale(${sx},${sy})`;return d}
+function txt(s,x,y,css=''){const d=document.createElement('div');d.className='m';d.textContent=s;d.style.cssText=`left:${x}px;top:${y}px;${css}`;document.body.append(d)}
+function logo(x,y,h){const i=new Image;i.src=L;i.style.cssText=`position:absolute;left:${x}px;top:${y}px;height:${h}px`;document.body.append(i)}
+document.fonts.load('900 40px An').then(()=>document.fonts.load('40px Se')).then(()=>document.fonts.load('500 40px It')).then(()=>{
+ const O='#FF5A1F',C='#F4EBDD';
+ if(T=='b'){ // tipografia que estica: cada algarismo ocupa a tela, a largura e o tempo que falta
+  if(X=='tempo'){cx('9',"An",900,60,60,70,330,800,C);cx('4',"An",900,150,440,70,960,800,C);cx('6',"An",900,60,1450,70,410,800,O);txt('Faltam 9 minutos e 46 segundos',64,952);txt('2026',1450,952,'color:'+O);}
+  if(X=='7'){document.body.style.background=O;cx('7',"An",900,150,60,60,1800,960,'#0B0706');}
+  if(X=='3'){cx('3',"An",900,150,60,60,1800,960,C)}
+  if(X=='fim'){document.body.style.background=O;cx('20',"An",900,60,60,60,520,760,'#0B0706');cx('27',"An",900,150,640,60,1220,760,'#0B0706');txt('Feliz ano novo',60,872,"font:600 104px It;letter-spacing:-.03em;color:#0B0706");logo(1738,880,132)}
+ }else{ // C: horizonte de luz granulado, numero em serifa grande
+  const p=X=='tempo'?.12:X=='7'?.45:X=='3'?.75:1,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;document.body.append(cv);const g=cv.getContext('2d'),im=g.createImageData(1920,1080),D=im.data;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const pal=[[0,[255,236,206]],[.10,[255,186,112]],[.24,[250,104,44]],[.42,[176,34,40]],[.62,[62,16,52]],[.85,[10,8,26]],[1,[0,0,0]]];const cy=1080+520-p*700,R=560+p*760;
+  for(let y=0;y<1080;y++)for(let x=0;x<1920;x++){const d=Math.hypot((x-960)*.66,y-cy);let u=d-R*.86;u=(Math.sqrt(u*u+110*110)-110)/(u<0?R*.80:400+p*260);u=Math.min(1,u*(1.25-.35*p)+.03);const hx=Math.min(1,Math.abs(x-960)/930),e=1-hx*hx*hx*(hx*(6*hx-15)+10);u=1-(1-u)*Math.pow(e,.55);u+=(rnd()-.5)*.16*Math.min(1,(1-u)*4);u=Math.max(0,Math.min(1,u));let k=1;while(pal[k][0]<u)k++;const a=pal[k-1],b=pal[k],f=(u-a[0])/(b[0]-a[0]),i=(y*1920+x)*4;for(let c=0;c<3;c++)D[i+c]=a[1][c]+(b[1][c]-a[1][c])*f;D[i+3]=255}g.putImageData(im,0,0);
+  const S=(s,fs,y,ls='-.045em')=>{const d=document.createElement('div');d.textContent=s;d.style.cssText=`position:absolute;left:0;width:1920px;text-align:center;top:${y}px;font:400 ${fs}px/1 Se;letter-spacing:${ls};color:#FFF6E8`;document.body.append(d)};
+  if(X=='tempo'){S('9:46',620,150);S('para 2027',64,790,'0')}if(X=='7')S('7',1080,-40);if(X=='3')S('3',1080,-40);if(X=='fim'){S('2027',700,110);S('Feliz ano novo',92,800,'-.01em');logo(904,928,116)}
+ }document.title='ok'})
+</script>
