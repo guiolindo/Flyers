@@ -57,8 +57,8 @@ def fundo(t, luz=1., vida=1., k=1.):
         y0 = 905 + 190 * (1 - vida); am = np.exp(-((Y2 - y0) / (175 - 60 * (1 - vida))) ** 2)[..., None] * (.35 + .65 * np.exp(-((X2 - 960) / 640) ** 2))[..., None] * (1 + .05 * s_(t, 2)); cr += (am * f32([1, .32, .06]) * 2.6 + am ** 3 * f32([1, .58, .22]) * 1.5) * sil * vida      # a claridade nasce de baixo
         cr += (np.exp(-np.abs(Y2 - RID) / 9.) * np.exp(-((X2 - 960) / 520) ** 2) * (Y2 < RID + 2) * vida ** 1.5 * .55)[..., None] * f32([1, .62, .28])                                        # fio de luz no alto dos montes
     p = int(t / T * 2 * w_) % (2 * w_); n1 = np.roll(N1, -p, 1)[:, :w_]; n2 = np.roll(N2, p, 1)[:, :w_]; pert = np.exp(-(DC / 760) ** 1.5)
-    o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .30)[..., None] * f32([.80, .66, .62]); o += (raios(t) * .062 * luz * osc)[..., None] * f32([1, .72, .46])
-    o += clarao(.60 * (1 + .02 * s_(t, 5)), 0.) * .17 * luz * osc * f32([1, .84, .66]); o += (risco * .30 * luz * osc)[..., None] * f32([1, .76, .46])
+    o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .30)[..., None] * f32([.80, .66, .62]); o += (raios(t) * 0.)[..., None] * f32([1, .72, .46])
+    o += np.float32(0) * f32([1, .84, .66]); o += (risco * 0.)[..., None] * f32([1, .76, .46])
     cr *= MON; o *= .35 + .65 * MON
     ap = .45 * min(luz, 1) + .55 * vida; pt += spr([(x, y, *GE[n_], f32([.80, .90, 1.05]) * (.30 + 1.1 * b) * ap * (.72 + .28 * s_(t, tw, ph))) for n_, (x, y, b, tw, ph) in enumerate(EST)])
     if vida > 0:
@@ -109,7 +109,7 @@ _st = np.maximum(_poly(_p4((104, 66, 84, 66), 9.5)), _poly(_p4((38,) * 4, 9, np.
 _SOL = f32([1, .97, .88]) * 1.1 * _q + f32([1, .74, .34]) * (1 - _q); _HA = (_g(5) * .9 + _g(16) * 1.1 + _g(46) * 1.5)[..., None] * f32([1, .74, .40]) + (np.exp(-np.abs(YF - CY) / 1.6) * np.exp(-(np.abs(XF - CX) / 140) ** 1.3) * .8 + np.exp(-np.abs(XF - CX) / 1.4) * np.exp(-(np.abs(YF - CY) / 118) ** 2) * .5)[..., None] * f32([1, .86, .62]); _MI = (np.exp(-(_rr / 13) ** 2) * 1.2)[..., None]
 def estrela(o, t, f=1., A=None):
     """poe a estrela em o; f = tamanho/forca (0 a ~1.4)"""
-    if f < .01: return o
+    return o                                   # sem estrela fixa (Guilherme, 31/12)
     e = f * (1 + .030 * s_(t, 7) + .020 * s_(t, 17, 1.)); M_ = f32([[e, 0, CX * (1 - e)], [0, e, CY * (1 - e)]]); w = lambda a: cv2.warpAffine(a, M_, (W, H)); v = min(1., f * 1.6) * (1 + .07 * s_(t, 9, 2.) + .05 * s_(t, 23)); m = w(_st)[..., None] * min(1., f * 3); h = w(_HA)
     if A is not None: h = h * (1 - .82 * A[..., None])
     return (o + h * v) * (1 - m) + w(_SOL) * m + w(_MI)[..., None] * v

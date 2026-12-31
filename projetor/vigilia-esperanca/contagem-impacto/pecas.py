@@ -52,7 +52,7 @@ def por(o, m, tipo, y0=0, y1=1, forca=1., brilho=0.):
     if brilho > .002: T = c * M_; o = o + (G(T, 12) * .5 * (1 - M_) + G(T, 40) * .7) * brilho
     return o
 # ---- estrelinhas do dois-pontos
-def estrelinha(x, y, R, q): return cena._poly([[x + (R if i % 2 == 0 else q) * np.sin(i * np.pi / 4), y - (R * 1.25 if i % 4 == 0 else R * .85 if i % 2 == 0 else q) * np.cos(i * np.pi / 4)] for i in range(8)])
+def estrelinha(x, y, R, q): return np.clip(R * .62 - np.hypot(xx - x, yy - y) + .5, 0, 1).astype(f32)            # ponto redondo do relogio
 HD, BD = 372, 742; CEL = max(letra('A', str(d), HD, 1.06)[0].shape[1] for d in range(10)); GAP = 16; PX = 112
 def relogio_digital(mm, ss):
     x = 960 - (4 * CEL + 2 * GAP + PX) / 2; m = np.zeros((H, W), f32)

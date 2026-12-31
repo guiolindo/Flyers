@@ -393,3 +393,4 @@ em pessoa solo, lembra de todas as regras?"
 - Correção: **"A estrela não fica lá em cima o tempo todo... de vez em quando dá uma passada no fundo"** → sem estrela fixa nem raios; o Í ganhou acento desenhado; a estrela grande cruza 2x a cada 96 s.
 - **"Não tem uma energia em volta dos números? Achei interessante. Quanto menor o número, mais energia"** → reforçada em `virada.py`: um fio no 10, três camadas e raios até o aro no 1.
 - Countdown completo entregue (15min22s, meia-noite em 10:00; dar play às 23:50) + versão leve de 30 qps. No repo ficam os trechos finais (`contagem-impacto/saida`); os 10 minutos se refazem com `rapido.py` em ~40 min. Fundo do altar: `fundo-vigilia/saida`.
+- **"Não ter estrela nesses vídeos, estrela fixa"** (countdown) → estrela, raios e risco removidos também na contagem; 12 no topo do relógio; dois-pontos redondo.

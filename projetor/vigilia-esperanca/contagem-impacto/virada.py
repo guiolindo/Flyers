@@ -9,7 +9,7 @@ pol = lambda r, g: (CX + r * np.sin(np.deg2rad(g)), CC - r * np.cos(np.deg2rad(g
 def tr(ini, fim, w=(5, 11)):
     m = np.zeros((H, W), f32)
     for k in range(ini, fim):
-        if k % 60 == 0: continue
+        if k % 60 == 0 and fim < 60: continue
         b = k % 5 == 0; a, c = pol(R - (40 if b else 22), k * 6), pol(R - 4, k * 6); cv2.line(m, tuple(int(v * 16) for v in a), tuple(int(v * 16) for v in c), 1., w[1] if b else w[0], cv2.LINE_AA, 4)
     return m
 TT = tr(0, 60); CIR = np.exp(-((RAD - R - 9) / 2.4) ** 2)
@@ -22,7 +22,7 @@ for d in range(1, 11):
         if len(c) > 100: n = len(c); q = cv2.GaussianBlur(np.tile(c, (3, 1)).reshape(-1, 1, 2), (1, 9), 2.2).reshape(-1, 2)[n:2 * n][::4]; v = np.roll(q, -2, 0) - np.roll(q, 2, 0); L.append((q, np.c_[-v[:, 1], v[:, 0]] / (np.hypot(*v.T)[:, None] + 1e-6)))
     CON[d] = L
 NUMS = np.zeros((H, W), f32)
-for k in range(1, 12): tn, _ = p.linha([('A', c, 1, 0, 0, 1.06) for c in str(k)], 34, 540, .06); X_, Y_ = pol(R - 76, k * 30); NUMS = np.maximum(NUMS, cv2.warpAffine(tn, f32([[1, 0, X_ - 960], [0, 1, Y_ + 17 - 540]]), (W, H)))
+for k in range(1, 13): tn, _ = p.linha([('A', c, 1, 0, 0, 1.06) for c in str(k)], 34, 540, .06); X_, Y_ = pol(R - 76, k * 30); NUMS = np.maximum(NUMS, cv2.warpAffine(tn, f32([[1, 0, X_ - 960], [0, 1, Y_ + 17 - 540]]), (W, H)))
 def anel(r, l): return np.exp(-(np.abs(RAD - r) / l) ** 4).astype(f32)
 def dentes(r0, r1, n, giro, frac):
     a = ((ANG - giro) % (360. / n)) * n / 360.; bw = np.clip((frac / 2 - np.abs(a - .5)) * (2 * np.pi * RAD / n) + .5, 0, 1); return (bw * np.clip(RAD - r0 + .5, 0, 1) * np.clip(r1 - RAD + .5, 0, 1)).astype(f32)

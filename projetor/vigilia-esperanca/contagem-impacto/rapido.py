@@ -25,6 +25,7 @@ def ceu(k):
     return _ce[k]
 X0, X1, Y1 = 20, 1900, 640; _s = np.s_[:Y1, X0:X1]; ST, SO, HA_, MI_ = (np.ascontiguousarray(a[_s]).astype(f32) for a in (cena._st, cena._SOL, cena._HA, cena._MI))
 def estrela(o, t, f):
+    return
     e = f * (1 + .030 * cena.s_(t, 7) + .020 * cena.s_(t, 17, 1.)); cx = cena.CX - X0; M = f32([[e, 0, cx * (1 - e)], [0, e, cena.CY * (1 - e)]]); w = lambda a: cv2.warpAffine(a, M, (X1 - X0, Y1)); vv = min(1., f * 1.6) * (1 + .07 * cena.s_(t, 9, 2.) + .05 * cena.s_(t, 23)); m = w(ST)[..., None] * min(1., f * 3); r = o[_s]; r[:] = (r + w(HA_) * vv) * (1 - m) + w(SO) * m + w(MI_)[..., None] * vv
 BOR = np.maximum(cena.mistura(cena.BORDA, 1.), cena._L).astype(f32); DZ = cena._dz.astype(f32) + .5
 _nu = {}

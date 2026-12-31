@@ -137,3 +137,5 @@ O Guilherme disse: "é disso que estou falando desde o primeiro flyer, coisas ne
 - Letreiro a partir das `referencias/ref-1..9.png` **e** cena em volta (clarão, raios, fundo em penumbra, poeira, textura). Comparar com os projetores anteriores antes de entregar.
 - Fundo escuro, letras claras e grossas (parede branca), movimento lento.
 - **Tela de altar é reverente**: animação lenta e contínua, sem raio, tremor, falha ou clarão. Esse repertório é para evento jovem (Camp, Flow), nunca para vigília ou culto da igreja toda.
+- **Nada de estrela/flare fixo na tela** (31/12/2026): elemento luminoso só aparece para um gesto (virar o símbolo) ou de passagem.
+- **Render longo**: otimizar antes e avisar o prazo; ele precisa dos arquivos horas antes do evento.
