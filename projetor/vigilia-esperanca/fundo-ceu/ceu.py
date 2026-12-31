@@ -60,7 +60,7 @@ def ceu(t, k=1., linhas=1.):
     return o, b * mx(PTO)
 # ---- simbolo da igreja
 _l = cv2.imread(AQ + '/../../../assets/logo-ipda-oficial.png', -1); LH = 336; _k = LH / _l.shape[0]; _l = cv2.resize(_l, (round(_l.shape[1] * _k), LH), interpolation=cv2.INTER_AREA).astype(f32) / 255; LX, LY = CX - _l.shape[1] // 2, CY - LH // 2
-LM = np.zeros((H, W), f32); LC = np.zeros((H, W, 3), f32); LM[LY:LY + LH, LX:LX + _l.shape[1]] = _l[..., 3]; LC[LY:LY + LH, LX:LX + _l.shape[1]] = _l[..., 2::-1] ** 2.2; HAL = np.clip(G(LM, 60) * .55 + G(LM, 130) * .75, 0, 1); BOR = np.clip(G(LM, 5) * 1.6 - LM, 0, 1); SOM = np.clip(G(LM, 34) * 1.3, 0, 1); RL = np.hypot(xx - CX, yy - CY)
+LM = np.zeros((H, W), f32); LC = np.zeros((H, W, 3), f32); LM[LY:LY + LH, LX:LX + _l.shape[1]] = _l[..., 3]; LC[LY:LY + LH, LX:LX + _l.shape[1]] = _l[..., 2::-1] ** 2.2; HAL = np.clip(G(LM, 60) * .55 + G(LM, 130) * .75, 0, 1) * np.clip(1 - np.hypot((xx - CX) / 760, (yy - CY) / 470), 0, 1) ** 1.2; BOR = np.clip(G(LM, 5) * 1.6 - LM, 0, 1); SOM = np.clip(G(LM, 34) * 1.3, 0, 1); RL = np.hypot(xx - CX, yy - CY)
 def astro(f, giro=0.):
     """a estrela da vigilia (quatro pontas longas, quatro curtas)"""
     dx, dy = np.abs(xx - CX), np.abs(yy - CY); r = np.hypot(dx, dy) + 1e-3; e = max(f, .02); p = lambda a, b, L, l: np.clip(1 - a / (L * e), 0, 1) ** 1.6 * np.exp(-(b / (l * e * (np.clip(1 - a / (L * e), 0, 1) ** .8) + .35)) ** 2); d1, d2 = np.abs(dx + dy) / 1.4142, np.abs(dx - dy) / 1.4142; m = np.maximum.reduce([p(dy, dx, 230, 8.5), p(dx, dy, 150, 8.5), p(d1, d2, 74, 7), np.exp(-(r / (17 * e)) ** 2)])
