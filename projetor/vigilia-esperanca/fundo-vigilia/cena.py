@@ -57,8 +57,8 @@ def fundo(t, luz=1., vida=1., k=1.):
         y0 = 905 + 190 * (1 - vida); am = np.exp(-((Y2 - y0) / (175 - 60 * (1 - vida))) ** 2)[..., None] * (.35 + .65 * np.exp(-((X2 - 960) / 640) ** 2))[..., None] * (1 + .05 * s_(t, 2)); cr += (am * f32([1, .32, .06]) * 2.6 + am ** 3 * f32([1, .58, .22]) * 1.5) * sil * vida      # a claridade nasce de baixo
         cr += (np.exp(-np.abs(Y2 - RID) / 9.) * np.exp(-((X2 - 960) / 520) ** 2) * (Y2 < RID + 2) * vida ** 1.5 * .55)[..., None] * f32([1, .62, .28])                                        # fio de luz no alto dos montes
     p = int(t / T * 2 * w_) % (2 * w_); n1 = np.roll(N1, -p, 1)[:, :w_]; n2 = np.roll(N2, p, 1)[:, :w_]; pert = np.exp(-(DC / 760) ** 1.5)
-    o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .30)[..., None] * f32([.80, .66, .62]); o += (raios(t) * .062 * luz * osc)[..., None] * f32([1, .72, .46])
-    o += clarao(.60 * (1 + .02 * s_(t, 5)), 0.) * .17 * luz * osc * f32([1, .84, .66]); o += (risco * .30 * luz * osc)[..., None] * f32([1, .76, .46])
+    o += ((n1 * .30 + n2 * .24) * (.07 * vida + .52 * pert * luz) * .30)[..., None] * f32([.80, .66, .62]); o += (raios(t) * 0. * luz * osc)[..., None] * f32([1, .72, .46])
+    o += np.float32(0) * f32([1, .84, .66]); o += (risco * 0.)[..., None] * f32([1, .76, .46])
     cr *= MON; o *= .35 + .65 * MON
     ap = .45 * min(luz, 1) + .55 * vida; pt += spr([(x, y, *GE[n_], f32([.80, .90, 1.05]) * (.30 + 1.1 * b) * ap * (.72 + .28 * s_(t, tw, ph))) for n_, (x, y, b, tw, ph) in enumerate(EST)])
     if vida > 0:

@@ -27,15 +27,15 @@ def astro(cx, cy, f, largo=1.):
     """a estrela grande: quatro pontas longas e quatro curtas"""
     dx, dy = np.abs(xx - cx), np.abs(yy - cy); r = np.hypot(dx, dy) + 1e-3; e = max(f, .02); p = lambda a, b, L, l: np.clip(1 - a / (L * e), 0, 1) ** 1.6 * np.exp(-(b / (l * e * (np.clip(1 - a / (L * e), 0, 1) ** .8) + .35)) ** 2); d1, d2 = np.abs(dx + dy) / 1.4142, np.abs(dx - dy) / 1.4142; m = np.maximum.reduce([p(dy, dx, 230, 8.5), p(dx, dy, 150, 8.5), p(d1, d2, 74, 7), np.exp(-(r / (17 * e)) ** 2)])
     return ((m * 1.5 + np.exp(-r / (46 * e)) * .75 * min(f, 1.6) + np.exp(-r / (170 * e)) * .16 * min(f, 1.6) * largo + np.exp(-dy / 1.5) * np.exp(-(dx / (520 * e)) ** 1.3) * .45 * min(f, 1.4))[..., None] * f32([1, .87, .64])).astype(f32)
-PAS = [(22., 9., (2080, 330), (-140, 760), 150), (68., 9., (-140, 300), (2060, 560), 120)]                                       # passadas da estrela grande: instante, duracao, de, para, curva
+PAS = [(20., 10., (2090, 330), (-150, 520), 200), (66., 10., (-150, 420), (2090, 640), 130)]                                       # passadas da estrela grande: instante, duracao, de, para, curva
 def passada(q, t):
     for t0, d, a, b, cv in PAS:
         u = (t - t0) / d
         if 0 < u < 1:
-            x, y = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - cv * np.sin(np.pi * u); s = astro(x, y, .86, 0.) * np.clip(1 - np.hypot(xx - x, yy - y) / 420, 0, 1)[..., None] ** 1.5 * 1.35 * (OCU * VS)[..., None] * float(np.sin(np.pi * u) ** .5); i = np.flatnonzero(s.max(2).ravel() > 2e-6); Q = q.reshape(-1, 3); Q[i] = np.clip(cv2.pow(cv2.pow(Q[i].astype(f32) / 255, 2.2) + s.reshape(-1, 3)[i], 1 / 2.2) * 255 + .5, 0, 255)
+            x, y = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - cv * np.sin(np.pi * u); s = astro(x, y, 1.0, 0.) * np.clip(1 - np.hypot(xx - x, yy - y) / 470, 0, 1)[..., None] ** 1.3 * 1.7 * (OCU * VS)[..., None] * float(np.sin(np.pi * u) ** .5); i = np.flatnonzero(s.max(2).ravel() > 2e-6); Q = q.reshape(-1, 3); Q[i] = np.clip(cv2.pow(cv2.pow(Q[i].astype(f32) / 255, 2.2) + s.reshape(-1, 3)[i], 1 / 2.2) * 255 + .5, 0, 255)
             hl = np.exp(-(((xx - x) / 260) ** 2 + ((yy - y) / 200) ** 2)) * (.10 * A + .85 * B) * float(np.sin(np.pi * u)); i = np.flatnonzero(hl.ravel() > 1e-4); Q[i] = np.clip(cv2.pow(cv2.pow(Q[i].astype(f32) / 255, 2.2) + hl.ravel()[i][:, None] * f32([1, .87, .60]) * .8, 1 / 2.2) * 255 + .5, 0, 255)      # ela acende a quina das letras por onde passa
     return q
-def base(t): o = cena.LOGO + cena.fundo(t) * (1 - MT); o = o * (1 - AA) + cena.letras(t) * AA; o = cena.estrela(o, t, 1., A); return cena.fecha(o + cena.frente(t, A, B))
+def base(t): o = cena.LOGO + cena.fundo(t) * (1 - MT); o = o * (1 - AA) + cena.letras(t) * AA; return cena.fecha(o + cena.frente(t, A, B))
 def laco(t, b=None): q = (base(t % 24) if b is None else b).copy(); return estrelas(passada(q, t), t)
 # ---- simbolo em qualquer tamanho/lugar
 _l = cv2.imread(AQ + '/../../../assets/logo-ipda-oficial.png', -1); _k = 520 / _l.shape[0]; _l = cv2.resize(_l, (round(_l.shape[1] * _k), 520), interpolation=cv2.INTER_AREA).astype(f32) / 255; _lc = np.dstack([_l[..., 2::-1] ** 2.2 * _l[..., 3:], _l[..., 3]]); ys, xs = np.where(LG > .5); LHF = ys.max() - ys.min() + 1; LYF = (ys.max() + ys.min()) / 2
@@ -47,7 +47,6 @@ def abertura(s):
     fr = 60 + 1300 * SU(a, 7.8, 10.8); m = np.clip((fr - RL) / 280, 0, 1) * (a > 7.7); m = (m * m * (3 - 2 * m)).astype(f32); Am = (A * m)[..., None]; o = o * (1 - Am) + cena.letras(tb) * Am; T_ = cena.letras(tb) * Am; q = SU(a, 8.2, 9.4) * (1 - SU(a, 9.6, 11.6)) * .30
     if q > .003: o = o + cv2.resize(G(cv2.resize(T_, (W // 8, H // 8), interpolation=cv2.INTER_AREA), 4), (W, H)) * q
     if al.max() > 0: hal = cv2.resize(G(cv2.resize(L[..., 3], (W // 8, H // 8), interpolation=cv2.INTER_AREA), 9), (W, H)) * lg; g = (.16 * (1 - mv) + 1. * min(ac, 1)); o = o + (hal * g)[..., None] * f32([1, .82, .56]) * (1 - al); cor = L[..., :3] / np.maximum(L[..., 3:], 1e-3); o = o * (1 - al) + (cor * (1 - min(ac, 1)) + f32([1.6, 1.4, 1.05]) * min(ac, 1)) * al
-    o = cena.estrela(o, tb, SU(a, 8.6, 10.2), A * m) if a > 8.6 else o
     if est > .01: o = o + astro(cx, cy, est)
     if a > 9.: o = o + cena.frente(tb, A, B) * SU(a, 10.5, 11.5)
     q = cena.fecha(o, SU(a, 11.2, 12.), k); liv = (1 - cv2.dilate(np.maximum(A * m, al[..., 0]), np.ones((3, 3)))) * (1 - SU(a, 6.6, 9.) * (1 - np.clip((MON - .06) / .94, 0, 1))); return estrelas(q, t, k, SU(a, .8, 4.), liv.astype(f32))
