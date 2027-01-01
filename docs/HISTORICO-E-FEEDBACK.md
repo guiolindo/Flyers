@@ -394,3 +394,4 @@ em pessoa solo, lembra de todas as regras?"
 - **"Não tem uma energia em volta dos números? Achei interessante. Quanto menor o número, mais energia"** → reforçada em `virada.py`: um fio no 10, três camadas e raios até o aro no 1.
 - Countdown completo entregue (15min22s, meia-noite em 10:00; dar play às 23:50) + versão leve de 30 qps. No repo ficam os trechos finais (`contagem-impacto/saida`); os 10 minutos se refazem com `rapido.py` em ~40 min. Fundo do altar: `fundo-vigilia/saida`.
 - **"Não ter estrela nesses vídeos, estrela fixa"** (countdown) → estrela, raios e risco removidos também na contagem; 12 no topo do relógio; dois-pontos redondo.
+- Pediu **fundo em vídeo para as músicas no Holyrics** (22h, no culto) → `fundo-vigilia/musica.py`: mesmo céu, sem nome/símbolo/estrela grande, centro escuro, laço de 96 s. Lembrar de oferecer isso junto nos próximos cultos.
